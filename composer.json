@@ -60,7 +60,6 @@
       "drutiny/bulk": "*",
       "drutiny/cloudflare": "*",
       "drutiny/codeclimate": "*",
-      "drutiny/content": "*",
       "drutiny/domo": "*",
       "drutiny/junit": "*",
       "drutiny/local-php-security-checker": "*",
