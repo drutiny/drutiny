@@ -6,20 +6,19 @@ use Drutiny\Attribute\PluginField;
 use Drutiny\Plugin;
 use Drutiny\Plugin\FieldType;
 use Drutiny\Plugin\Question;
-use Drutiny\Settings;
+use Drutiny\PluginFactory;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  *
  */
 class PluginSetupCommand extends Command
 {
-    public function __construct(protected Settings $settings, protected ContainerInterface $container)
+    public function __construct(protected PluginFactory $plugins)
     {
         parent::__construct();
     }
@@ -46,14 +45,12 @@ class PluginSetupCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $namespace = $input->getArgument('namespace');
-        $registry = $this->settings->get('plugin.registry');
-
-        if (!isset($registry[$namespace])) {
+        if (!$this->plugins->has($namespace)) {
             $io->error("No such plugin found: $namespace.");
             return 1;
         }
 
-        $plugin = $this->container->get($registry[$namespace]);
+        $plugin = $this->plugins->getEntry($namespace);
 
         $values = [];
         foreach ($plugin->getFieldAttributes() as $field) {

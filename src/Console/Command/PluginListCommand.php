@@ -4,13 +4,10 @@ namespace Drutiny\Console\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Drutiny\Plugin\PluginRequiredException;
-use Drutiny\Settings;
-use Psr\Container\ContainerInterface;
+use Drutiny\PluginFactory;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -19,8 +16,7 @@ use Symfony\Component\Yaml\Yaml;
 class PluginListCommand extends Command
 {
     public function __construct(
-        protected Settings $settings,
-        protected ContainerInterface $container
+        protected PluginFactory $plugins
     ) {
         parent::__construct();
     }
@@ -44,9 +40,7 @@ class PluginListCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         $rows = [];
-        foreach ($this->settings->get('plugin.registry') as $name => $id) {
-            $plugin = $this->container->get($id);
-            
+        foreach ($this->plugins->all() as $name => $plugin) {
             if ($plugin->isHidden()) {
                 continue;
             }

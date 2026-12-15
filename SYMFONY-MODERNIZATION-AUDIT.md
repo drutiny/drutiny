@@ -61,6 +61,8 @@ Prefer private services by default, constructor injection of the concrete depend
 
 The Console application now receives its logger and log handler directly instead of fetching them from the container. Its PHP error logger is created lazily for each command, retaining the current handlers. The updater's configured factory also receives explicit dependencies; its old container-based factory remains available for compatibility.
 
+The HTTP client receives its logger directly and uses a middleware-only locator. Plugin commands use `PluginFactory`, backed by a locator built from the plugin registry after extension compiler passes. Manually constructed `Http\Client` instances now require a logger as the fourth constructor argument, and manually constructed plugin commands require a `PluginFactory`; container-managed services are wired automatically.
+
 ### 2. Replace hand-built registries with tagged iterators/locators where possible
 
 The project builds several registries by scanning service tags and storing IDs in container parameters. `CacheFactory`, `DomainSource`, `StoreFactory`, `FormatFactory`, and `TargetFactory` now receive narrow Symfony service locators built from those registries, preserving service IDs, extension-defined keys, and service lifetimes while avoiding access to unrelated services. The registry parameters remain available for compatibility. Other registries still use `TagCollectionPass` ([source](src/DependencyInjection/TagCollectionPass.php)) and can be evaluated individually for tagged iterators or locators.

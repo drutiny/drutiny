@@ -11,16 +11,18 @@ use GuzzleHttp\MessageFormatter;
 use Kevinrob\GuzzleCache\CacheMiddleware;
 use Kevinrob\GuzzleCache\Storage\Psr6CacheStorage;
 use Kevinrob\GuzzleCache\Strategy\PrivateCacheStrategy;
+use Psr\Container\ContainerInterface;
 use Psr\Http\Message\RequestInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class Client
 {
     public function __construct(
         protected Settings $settings,
         protected FilesystemAdapter $cache,
-        protected ContainerInterface $container
+        protected ContainerInterface $container,
+        protected LoggerInterface $logger,
     ) {
     }
 
@@ -43,7 +45,7 @@ class Client
         $message_format = "{code} {phrase} {uri} {error}\n\n{res_headers}\n\n{res_body}";
         //"\n\nHTTP Request\n\n{req_headers}\n\n{req_body}";
         $formatter = new MessageFormatter($message_format);
-        $config['handler']->push(Middleware::log($this->container->get('logger'), $formatter));
+        $config['handler']->push(Middleware::log($this->logger, $formatter));
 
         $config['handler']->unshift(cache_middleware($this->cache), 'cache');
 

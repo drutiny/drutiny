@@ -6,8 +6,8 @@ compiler_pass:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
     args: ['cache', 'cache.registry', Drutiny\CacheFactory]
   http.middleware:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['http.middleware', 'http.middleware.registry']
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['http.middleware', 'http.middleware.registry', [http.client, Drutiny\Http\Client]]
   source.cache:
     class: Drutiny\DependencyInjection\TagCollectionPass
     args: ['source.cache', 'source.cache.registry']
@@ -33,6 +33,7 @@ compiler_pass:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
     args: ['domain_list', 'domain_list.registry', Drutiny\DomainSource, Drutiny\Attribute\Name]
   plugin.arguments: Drutiny\DependencyInjection\PluginArgumentsPass
+  plugin.locator: Drutiny\DependencyInjection\PluginLocatorPass
   plugin.command: Drutiny\DependencyInjection\AddPluginCommandsPass
   twig.eval: Drutiny\DependencyInjection\TwigEvaluatorPass
   plugin: Drutiny\DependencyInjection\InstalledPluginPass

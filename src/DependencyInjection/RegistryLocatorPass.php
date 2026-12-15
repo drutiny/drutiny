@@ -12,7 +12,7 @@ class RegistryLocatorPass extends TagCollectionPass
     public function __construct(
         string $tag,
         string $parameter,
-        private string $consumer,
+        private string|array $consumer,
         string $keyableInterface = KeyableAttributeInterface::class,
     ) {
         parent::__construct($tag, $parameter, $keyableInterface);
@@ -26,6 +26,8 @@ class RegistryLocatorPass extends TagCollectionPass
         foreach ($container->getParameter($this->parameter) as $id) {
             $services[$id] = new Reference($id);
         }
-        $container->findDefinition($this->consumer)->setArgument('$container', new ServiceLocatorArgument($services));
+        foreach ((array) $this->consumer as $consumer) {
+            $container->findDefinition($consumer)->setArgument('$container', new ServiceLocatorArgument($services));
+        }
     }
 }

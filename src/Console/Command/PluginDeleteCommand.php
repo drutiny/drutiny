@@ -2,21 +2,20 @@
 
 namespace Drutiny\Console\Command;
 
-use Drutiny\Settings;
+use Drutiny\PluginFactory;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  *
  */
 class PluginDeleteCommand extends Command
 {
-    public function __construct(protected ContainerInterface $container, protected Settings $settings)
+    public function __construct(protected PluginFactory $plugins)
     {
         parent::__construct();
     }
@@ -43,14 +42,12 @@ class PluginDeleteCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $namespace = $input->getArgument('namespace');
-        $registry = $this->settings->get('plugin.registry');
-        
-        if (!isset($registry[$namespace])) {
+        if (!$this->plugins->has($namespace)) {
             $io->error("No such plugin found: $namespace.");
             return 1;
         }
 
-        $plugin = $this->container->get($registry[$namespace]);
+        $plugin = $this->plugins->getEntry($namespace);
 
         if (!$plugin->isInstalled()) {
             $io->error('Plugin is not installed. Run `plugin:setup '.$namespace.'` to install it.');
