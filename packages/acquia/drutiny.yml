@@ -1,0 +1,70 @@
+parameters:
+    acquia.api.base_uri: https://cskb.acquia.com/
+    amplitude.api_key: 85ec40a1b0b929c4bf96de44f824fc46
+services:
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        public: true
+
+    acquia.templates:
+      class: Twig\Loader\FilesystemLoader
+      arguments: [ '%acquia.twig_dir%' ] # See drutiny.php
+      tags: [twig.loader]
+
+    target.acquia:
+      class: Drutiny\Acquia\AcquiaTarget
+
+    Drutiny\Acquia\Command\AcsfSetupCommand:
+      tags: [command]
+    Drutiny\Acquia\Command\AcsfListCommand:
+      tags: [command]
+
+    Drutiny\Acquia\Api\SourceApi:
+
+    Drutiny\Acquia\Api\CloudApi:
+
+    acquia.cloud.api:
+      class: Drutiny\Acquia\Api\CloudApi
+
+    acquia.lift.api:
+      class: Drutiny\Acquia\Api\LiftProfileManagerClient
+      factory: ['Drutiny\Acquia\Api\LiftProfileManagerClient', 'create']
+
+    Drutiny\Acquia\Source\PolicySource:
+      tags: [policy.source]
+
+    domain_list.acsf:
+      class: Drutiny\Acquia\DomainList\AcquiaSiteFactoryDomainList
+      tags: [domain_list]
+
+    domain_list.ac:
+      class: Drutiny\Acquia\DomainList\AcquiaCloudDomainList
+      tags: [domain_list]
+
+    Drutiny\Acquia\Source\ProfileSource:
+      tags: [profile.source]
+
+    Drutiny\Acquia\PropertyBridge\CloudBridge:
+      tags: [drutiny.event_subscriber]
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    Drutiny\Acquia\Audit\:
+        resource: 'src/Audit/*'
+
+    Drutiny\Acquia\Plugin\:
+        resource: 'src/Plugin/*'
+        tags: [plugin]
+        shared: false
+
+    Drutiny\Acquia\AcquiaEnvExpressionFunction:
+        tags: [drutiny.expression_language.function]
+
+    Drutiny\Acquia\EventSubscriber\Drutiny:
+        tags: [drutiny.event_subscriber]
+
+    Zumba\Amplitude\Amplitude:
+        calls:
+          - [getInstance]
+          - [init, ['%amplitude.api_key%']]
+          - [logQueuedEvents]
