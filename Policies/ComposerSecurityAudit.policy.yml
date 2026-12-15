@@ -1,0 +1,28 @@
+title: Composer dependencies have no known security advisories
+class: Drutiny\Audit\Composer\SecurityAudit
+name: Composer:SecurityAudit
+tags:
+  - Security
+description: |
+  Runs `composer audit` against the target's composer.lock to check installed
+  PHP dependencies against the Packagist security advisory database. Fails if any
+  dependency has a known, unresolved security advisory.
+
+  This replaces the deprecated local-php-security-checker tooling; `composer
+  audit` is built into Composer 2.4 and later.
+success: |
+  No known security advisories were found across the project's Composer dependencies.
+failure: |
+  {{ advisory_count }} security advisor{{ advisory_count == 1 ? 'y was' : 'ies were' }} found in the project's Composer dependencies
+  ({{ severity_counts.critical }} critical, {{ severity_counts.high }} high, {{ severity_counts.medium }} medium, {{ severity_counts.low }} low).
+
+  | Package | Severity | Advisory | CVE | Affected |
+  | ------- | -------- | -------- | --- | -------- |
+  {% for a in advisories %}| {{ a.package }} | {{ a.severity }} | [{{ a.title }}]({{ a.link }}) | {{ a.cve ?? 'n/a' }} | {{ a.affectedVersions }} |
+  {% endfor %}
+remediation: |
+  Update the affected packages to a patched version (e.g. `composer update <package>`)
+  and re-run the audit. Review each advisory link for the fixed version range.
+severity: high
+parameters:
+  expression: 'advisory_count == 0'

@@ -58,7 +58,6 @@ Additional Drutiny policies, audits, profiles and commands can be installed with
 
 Official Drutiny plugins include:
 
--   [Acquia](https://github.com/drutiny/plugin-acquia)
 -   [Pantheon](https://github.com/drutiny/plugin-pantheon)
 -   [Sumologic](https://github.com/drutiny/sumologic)
 -   [Cloudflare](https://github.com/drutiny/cloudflare)

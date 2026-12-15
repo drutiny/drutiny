@@ -10,9 +10,10 @@ services:
     tags: [command]
   Drutiny\Bulk\Commands\QueueCommand:
     tags: [command]
-  Drutiny\Bulk\Commands\RunQueueServiceCommand:
-    tags: [command]
-  
+  # RunQueueServiceCommand is AMQP-specific (it uses the queue:amqp plugin and
+  # spins up a local RabbitMQ container); it is registered in drutiny.php only
+  # when the AMQP transport is available.
+
   bulk.logger:
     class: Monolog\Logger
     arguments:
@@ -31,8 +32,9 @@ services:
       - '%log.max_files%'
 
   Monolog\Formatter\JsonFormatter:
-  Drutiny\Bulk\QueueService\AmqpService:
-  Drutiny\Bulk\QueueService\AwsSqsService:
+  # The AmqpService and AwsSqsService transports are registered conditionally in
+  # drutiny.php, gated on their respective SDKs being installed, so the container
+  # never references classes from an absent dependency.
   Drutiny\Bulk\QueueService\QueueServiceFactory:
   Drutiny\Bulk\EventDispatcher\BulkEventSubscriber:
     tags: [kernel.event_subscriber]

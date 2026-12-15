@@ -9,9 +9,13 @@ The following steps are intentionally **NOT done yet** and are tracked here.
 
 ## Scope reference
 
-**Folded into `packages/*` (11):** acquia, aws, bulk, cloudflare, codeclimate,
-domo, junit, local-php-security-checker, page-speed-insights, pantheon,
-plugin-distro-common.
+**Folded into `packages/*` (8):** aws, bulk, cloudflare, codeclimate, domo,
+junit, pantheon, plugin-distro-common.
+
+**Removed after folding (3):** acquia (closed-sourced/discontinued — should not
+have been folded), page-speed-insights (empty 2.x stub, no code),
+local-php-security-checker (replaced by the core `Composer:SecurityAudit` audit
+using `composer audit`).
 
 **Already in core `src/` — not re-folded, still to be archived/conflicted (3):**
 http, plugin-drupal-7, plugin-drupal-8.
@@ -24,6 +28,15 @@ drutiny/content (2.x-only, not 3.6.x compatible — legacy schema), sumologic,
 drutiny.github.io.
 
 ## Deferred outward actions (need owner go-ahead; archiving touches 16 repos)
+
+> **Note:** three of the repos below are no longer folded into 4.x (see the
+> functional follow-ups): **plugin-acquia** is closed-source/discontinued (no
+> public archiving/conflict needed), and **page-speed-insights** and
+> **local-php-security-checker** were removed (the latter replaced by the core
+> `Composer:SecurityAudit`). `drutiny/drutiny` no longer declares a `conflict`
+> for any of the three, so step 2's `^4` conflict does not apply to them; you
+> may still archive/abandon page-speed-insights and local-php-security-checker
+> to signal discontinuation.
 
 1. **Push `4.x`** to `origin` (no outward side effects; does not change the
    default branch).
@@ -52,17 +65,33 @@ drutiny.github.io.
 ## Known functional follow-ups (code compiles/boots; not functionally verified)
 
 - Plugin ports are signature/boot-correct but **not** functionally tested —
-  acquia/cloudflare/pantheon/aws need live credentials + their gated
-  dependencies installed to exercise real audits.
-- **acquia:** the legacy expression-language function was removed (API no longer
-  exists in core); `CloudBridge::loadRemoteBridge()` was neutralized to a no-op
-  (core's `RemoteService` transport was removed — needs a port to the current
-  transport API).
-- **page-speed-insights:** legacy, no PSR-4 autoload and a `drutiny.config.yml`
-  that the 4.x discovery glob doesn't pick up — effectively inert. Port or drop.
-- **local-php-security-checker:** `type: composer-plugin` folded as a library;
-  its Composer-plugin hook behavior is inactive in the monolith. Needs rework if
-  that functionality is still wanted.
-- **bulk:** gate requires BOTH `php-amqplib/php-amqplib` and `aws/aws-sdk-php`
+  cloudflare/pantheon/aws need live credentials + their gated dependencies
+  installed to exercise real audits.
+- ~~**acquia:** …port to the current transport API.~~ **Removed.** The acquia
+  plugin was closed-sourced and discontinued and should never have been folded
+  into 4.x. `packages/acquia` is deleted along with its composer.json autoload,
+  autoload-dev, `conflict` and `suggest` entries (fiasco/cloud-api-sdk-php,
+  zumba/amplitude-php, loophp/phposinfo) and the docs plugin link.
+- ~~**page-speed-insights:** …Port or drop.~~ **Removed.** The package contained
+  no source (a 2.x stub only). `packages/page-speed-insights` is deleted along
+  with its `conflict` and `suggest` (dsentker/phpinsights) entries.
+- ~~**local-php-security-checker:** …Needs rework if that functionality is still
+  wanted.~~ **Replaced.** `composer audit` (built into Composer 2.4+) superseded
+  the fabpot/local-php-security-checker binary. `packages/local-php-security-checker`
+  is deleted and replaced by a core audit `Drutiny\Audit\Composer\SecurityAudit`
+  (runs `composer audit --format=json --locked` on the target, exposes advisories
+  /abandoned packages/severity counts) plus a shipped policy
+  `Policies/ComposerSecurityAudit.policy.yml` (`Composer:SecurityAudit`, fails on
+  any advisory, renders a severity breakdown + advisory table). Verified against
+  a clean project (pass) and a deliberately vulnerable lock (fail, 11 advisories).
+- ~~**bulk:** gate requires BOTH `php-amqplib/php-amqplib` and `aws/aws-sdk-php`
   (the SQS service type-hints `Aws\Sqs\SqsClient`). Consider splitting so the
-  AMQP transport can activate without the AWS SDK.
+  AMQP transport can activate without the AWS SDK.~~ **Done.** The two
+  transports are now decoupled: `package.yml` uses a new `requires_any:` gate
+  (added to `Kernel::findExtensionConfigFiles` — activates when *at least one*
+  listed package is installed), and each transport's services are registered
+  conditionally in `packages/bulk/drutiny.php` on `class_exists`. AMQP activates
+  with just `php-amqplib`; SQS activates with just `aws/aws-sdk-php` (its
+  previously-unautowirable `SqsClient` is now built from drutiny settings via
+  `SqsClientFactory`). Verified booting all four install combinations; still
+  needs a live queue to exercise end-to-end.

@@ -301,9 +301,23 @@ class Kernel
                 $manifest = $pkg_path . '/package.yml';
                 if (file_exists($manifest)) {
                     $meta = Yaml::parseFile($manifest) ?: [];
+
+                    // `requires:` — ALL listed packages must be installed.
                     $requires = (array) ($meta['requires'] ?? []);
                     $missing = array_filter($requires, fn ($p) => !InstalledVersions::isInstalled($p));
                     if (!empty($missing)) {
+                        continue;
+                    }
+
+                    // `requires_any:` — AT LEAST ONE listed package must be
+                    // installed. Use this when a package offers several
+                    // independent integrations (e.g. the bulk plugin's AMQP and
+                    // AWS SQS transports) and should activate as soon as any one
+                    // of them is available. The package's config is then
+                    // responsible for registering only the services whose
+                    // dependencies are actually present (see packages/bulk).
+                    $requiresAny = (array) ($meta['requires_any'] ?? []);
+                    if (!empty($requiresAny) && !array_filter($requiresAny, fn ($p) => InstalledVersions::isInstalled($p))) {
                         continue;
                     }
                 }
