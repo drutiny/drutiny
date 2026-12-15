@@ -29,8 +29,7 @@ class AcsfSetupCommand extends Command
   /**
    * @inheritdoc
    */
-    protected function configure()
-    {
+    protected function configure(): void    {
         $this
         ->setName('acsf:setup')
         ->setDescription('Register API credentials for a site factory.')

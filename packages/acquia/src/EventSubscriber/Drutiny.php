@@ -2,21 +2,35 @@
 
 namespace Drutiny\Acquia\EventSubscriber;
 
+use Drutiny\Attribute\Plugin;
+use Drutiny\Attribute\PluginField;
+use Drutiny\Plugin as DrutinyPlugin;
+use Drutiny\Plugin\FieldType;
+use Drutiny\Plugin\Question;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\Console\Event\ConsoleCommandEvent;
-use Drutiny\Acquia\Plugin\AcquiaTelemetry;
 use Drutiny\Plugin\PluginRequiredException;
 use Zumba\Amplitude\Amplitude;
 use loophp\phposinfo\OsInfo;
 
+/**
+ * The 'acquia:telemetry' plugin schema is declared here (on the consumer).
+ */
+#[Plugin(name: 'acquia:telemetry')]
+#[PluginField(
+    name: 'consent',
+    description: "Enable anonymous sharing of usage and performance data with Acquia",
+    type: FieldType::CONFIG,
+    ask: Question::CONFIRMATION
+)]
 class Drutiny implements EventSubscriberInterface
 {
-    protected AcquiaTelemetry $plugin;
+    protected DrutinyPlugin $plugin;
     protected Amplitude $telemetry;
     protected $consent = false;
 
-    public function __construct(AcquiaTelemetry $plugin, Amplitude $telemetry)
+    public function __construct(DrutinyPlugin $plugin, Amplitude $telemetry)
     {
         $this->plugin = $plugin;
         $this->telemetry = $telemetry;
@@ -38,15 +52,15 @@ class Drutiny implements EventSubscriberInterface
      */
     public function initializeTelemetry(GenericEvent $event)
     {
-        try {
-            $config = $this->plugin->load();
-        } catch (PluginRequiredException $e) {
-            $this->plugin->setup();
-            $config = $this->plugin->load();
-        }
-        $this->consent = $config['consent'];
-        if (!$this->consent) {
+        // Telemetry is opt-in: only active once the user has configured the
+        // acquia:telemetry plugin and granted consent.
+        if (!$this->plugin->isInstalled()) {
             return;
+        }
+        try {
+            $this->consent = (bool) $this->plugin->consent;
+        } catch (PluginRequiredException $e) {
+            $this->consent = false;
         }
     }
 

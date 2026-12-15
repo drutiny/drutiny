@@ -5,8 +5,6 @@ namespace Drutiny\Acquia\PropertyBridge;
 use Drutiny\Acquia\Api\CloudApi;
 use Drutiny\Entity\Exception\DataNotFoundException;
 use Drutiny\Event\DataBagEvent;
-use Drutiny\Target\Service\RemoteService;
-use Drutiny\Target\InvalidTargetException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -74,25 +72,15 @@ class CloudBridge implements EventSubscriberInterface
         }
     }
 
+    /**
+     * Previously registered a RemoteService SSH handler on the target's
+     * execution service. That remote-exec service API was removed in drutiny
+     * 4.x; this bridge is retained as a no-op pending a port to the current
+     * transport API. See drutiny/drutiny packages/acquia.
+     */
     public static function loadRemoteBridge(DataBagEvent $event)
     {
-        $ssh_url = $event->getValue();
-        $target = $event->getDatabag()->getObject();
-
-        list($user, $host) = explode('@', $ssh_url, 2);
-
-        try {
-            $service = new RemoteService($target['service.exec']->get('local'));
-            $service->setConfig('User', $user);
-            $service->setConfig('Host', $host);
-            $target['service.exec']->addHandler($service, 'acquia');
-        }
-        // If the config doesn't exist then do nothing.
-        catch (DataNotFoundException $e) {
-            $this->logger->error($e->getMessage());
-            return;
-        }
-        $target['drush.alias'] = "@$user";
+        return;
     }
 
     protected function findApplication($realm, $site)

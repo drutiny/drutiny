@@ -1,5 +1,3 @@
-parameters:
-
 services:
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.
@@ -8,3 +6,7 @@ services:
 
     target.pantheon:
       class: Drutiny\Pantheon\PantheonTarget
+      # _instanceof in core drutiny.yml is file-scoped, so the 'target' tag that
+      # registers this with the TargetFactory must be declared explicitly here.
+      # The target name ('pantheon') comes from the #[AsTarget] attribute.
+      tags: [target]

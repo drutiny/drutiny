@@ -2,23 +2,37 @@
 
 namespace Drutiny\Acquia\Source;
 
-use Drutiny\Policy;
-use Drutiny\PolicySource\PolicySourceInterface;
 use Drutiny\Acquia\Api\SourceApi;
+use Drutiny\Attribute\AsSource;
 use Drutiny\LanguageManager;
+use Drutiny\Policy;
+use Drutiny\PolicySource\AbstractPolicySource;
+use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Component\Yaml\Yaml;
 
 /**
  * Load policies from CSKB.
  */
-class PolicySource extends SourceBase implements PolicySourceInterface {
+#[AsSource(name: 'acquia', weight: -80)]
+class PolicySource extends AbstractPolicySource {
+
+  use SourceBase;
 
   const API_ENDPOINT = 'jsonapi/node/policy';
+
+  public function __construct(
+    protected SourceApi $client,
+    protected LanguageManager $languageManager,
+    CacheInterface $cache,
+    AsSource $source
+  ) {
+    parent::__construct(source: $source, cache: $cache);
+  }
 
   /**
    * {@inheritdoc}
    */
-  public function getList(LanguageManager $languageManager) {
+  protected function doGetList(LanguageManager $languageManager): array {
     $list = [];
     $params = $this->getRequestParams();
     $params['query']['fields[node--policy]'] = 'field_name,field_class,title';
@@ -40,7 +54,7 @@ class PolicySource extends SourceBase implements PolicySourceInterface {
   /**
    * {@inheritdoc}
    */
-  public function load(array $definition) {
+  protected function doLoad(array $definition): Policy {
     $query = $this->getRequestParams();
     $query['query']['include'] = 'field_tags';
     $endpoint = $this->getApiPrefix().self::API_ENDPOINT.'/'.$definition['uuid'];
@@ -84,30 +98,15 @@ class PolicySource extends SourceBase implements PolicySourceInterface {
 
     unset($definition['source']);
 
-    switch ($definition['severity'] ?? false) {
-        case Policy::SEVERITY_LOW:
-        case 'low':
-            $definition['severity'] = 'low';
-            break;
-        case Policy::SEVERITY_NORMAL:
-        case 'normal':
-            $definition['severity'] = 'normal';
-            break;
-        case Policy::SEVERITY_HIGH:
-        case 'high':
-            $definition['severity'] = 'high';
-            break;
-        case Policy::SEVERITY_CRITICAL:
-        case 'critical':
-            $definition['severity'] = 'critical';
-            break;
-        default:
-            $definition['severity'] = 'normal';
-            break;
-    }
+    $definition['severity'] = match ($definition['severity'] ?? false) {
+        'low' => 'low',
+        'high' => 'high',
+        'critical' => 'critical',
+        default => 'normal',
+    };
 
-    $policy = new Policy();
-    return $policy->setProperties($definition);
+    // Delegate to the core base, which constructs a Policy from the definition.
+    return parent::doLoad($definition);
   }
 
 }

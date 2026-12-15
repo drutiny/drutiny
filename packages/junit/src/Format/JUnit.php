@@ -2,79 +2,73 @@
 
 namespace Drutiny\JUnit\Format;
 
-use Drutiny\Report\Format;
+use Drutiny\Attribute\AsFormat;
 use Drutiny\Report\FilesystemFormatInterface;
-use Drutiny\Report\FormatInterface;
-use Drutiny\Profile;
-use Drutiny\AssessmentInterface;
+use Drutiny\Report\Format\FilesystemFormat;
+use Drutiny\Report\RenderedReport;
+use Drutiny\Report\Report;
 use Llaumgui\JunitXml\JunitXmlTestSuites;
-use Llaumgui\JunitXml\JunitXmlValidation;
-use Symfony\Component\Console\Output\StreamOutput;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Twig\Environment;
 
-class JUnit extends Format implements FilesystemFormatInterface {
-  protected string $name = 'junit';
-  protected string $extension = 'xml';
-  protected JunitXmlTestSuites $testSuite;
-  protected string $directory;
+#[AsFormat(
+    name: 'junit',
+    extension: 'xml'
+)]
+class JUnit extends FilesystemFormat implements FilesystemFormatInterface
+{
+    protected JunitXmlTestSuites $testSuite;
 
-  /**
-   * {@inheritdoc}
-   */
-  public function setWriteableDirectory(string $dir):void
-  {
-    $this->directory = $dir;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getExtension():string
-  {
-    return $this->extension;
-  }
-
-  protected function configure()
-  {
-      $this->twig = $this->container->get('twig');
-      $this->testSuite = new JunitXmlTestSuites('Test results');
-  }
-
-  public function render(Profile $profile, AssessmentInterface $assessment):FormatInterface
-  {
-    $suite = $this->testSuite->addTestSuite($profile->title);
-
-    foreach ($assessment->getResults() as $response) {
-      $policy = $response->getPolicy();
-
-      $test = $suite->addTest($policy->title);
-      $test->incAssertions();
-
-      switch ($response->getType()) {
-        case 'not-applicable':
-          $test->addSkipped($policy->title.': Not applicable.');
-          break;
-
-        case 'error':
-          $test->addError($policy->title.strtr(': exception', $response->getTokens()));
-
-        case 'failure':
-          $test->addFailure($this->twig->createTemplate($policy->failure)->render($response->getTokens()));
-          break;
-      }
-
-      $test->finish();
+    public function __construct(
+        protected Environment $twig,
+        OutputInterface $output,
+        LoggerInterface $logger
+    ) {
+        parent::__construct($output, $logger);
     }
-    $suite->finish();
-    return $this;
-  }
 
-  public function write():iterable
-  {
-    $filepath = $this->directory . '/' . $this->namespace . '.' . $this->extension;
-    $stream = new StreamOutput(fopen($filepath, 'w'));
-    $junit = $this->testSuite->getXml();
-    $stream->write($junit);
-    yield $filepath;
-  }
+    protected function configure()
+    {
+        $this->testSuite = new JunitXmlTestSuites('Test results');
+    }
 
+    /**
+     * {@inheritdoc}
+     */
+    public function render(Report $report):iterable
+    {
+        $suite = $this->testSuite->addTestSuite($report->profile->title);
+
+        foreach ($report->results as $response) {
+            $policy = $response->policy;
+
+            $test = $suite->addTest($policy->title);
+            $test->incAssertions();
+
+            switch ($response->getType()) {
+                case 'not-applicable':
+                    $test->addSkipped($policy->title . ': Not applicable.');
+                    break;
+
+                case 'error':
+                    $test->addError($policy->title . strtr(': exception', $response->getTokens()));
+                    // fall through to record a failure as well.
+
+                case 'failure':
+                    $test->addFailure($this->twig->createTemplate($policy->failure)->render($response->getTokens()));
+                    break;
+            }
+
+            $test->finish();
+        }
+        $suite->finish();
+
+        $this->buffer->write($this->testSuite->getXml());
+
+        yield new RenderedReport(
+            ($this->namespace ?? $report->getName()),
+            $this->buffer
+        );
+    }
 }

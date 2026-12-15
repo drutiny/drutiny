@@ -27,8 +27,7 @@ class AcsfListCommand extends Command
   /**
    * @inheritdoc
    */
-    protected function configure()
-    {
+    protected function configure(): void    {
         $this
         ->setName('acsf:list')
         ->setDescription('List the Site Factory instances setup with Drutiny.');

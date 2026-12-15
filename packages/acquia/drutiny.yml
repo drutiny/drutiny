@@ -20,13 +20,16 @@ services:
     Drutiny\Acquia\Command\AcsfListCommand:
       tags: [command]
 
+    # Carries the cskb:endpoint plugin attribute (see SourceApi).
     Drutiny\Acquia\Api\SourceApi:
 
+    # Carries the acquia:cloud plugin attribute (see CloudApi).
     Drutiny\Acquia\Api\CloudApi:
 
     acquia.cloud.api:
       class: Drutiny\Acquia\Api\CloudApi
 
+    # Carries the acquia:lift plugin attribute (see LiftProfileManagerClient).
     acquia.lift.api:
       class: Drutiny\Acquia\Api\LiftProfileManagerClient
       factory: ['Drutiny\Acquia\Api\LiftProfileManagerClient', 'create']
@@ -46,22 +49,13 @@ services:
       tags: [profile.source]
 
     Drutiny\Acquia\PropertyBridge\CloudBridge:
-      tags: [drutiny.event_subscriber]
+      tags: [kernel.event_subscriber]
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
-    Drutiny\Acquia\Audit\:
-        resource: 'src/Audit/*'
 
-    Drutiny\Acquia\Plugin\:
-        resource: 'src/Plugin/*'
-        tags: [plugin]
-        shared: false
-
-    Drutiny\Acquia\AcquiaEnvExpressionFunction:
-        tags: [drutiny.expression_language.function]
-
+    # Carries the acquia:telemetry plugin attribute.
     Drutiny\Acquia\EventSubscriber\Drutiny:
-        tags: [drutiny.event_subscriber]
+        tags: [kernel.event_subscriber]
 
     Zumba\Amplitude\Amplitude:
         calls:

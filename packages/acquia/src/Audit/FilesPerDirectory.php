@@ -17,8 +17,7 @@ use Drutiny\Sandbox\Sandbox;
 class FilesPerDirectory extends Audit {
 
 
-    public function configure()
-    {
+    public function configure(): void    {
         $this->addParameter(
           'limit',
           static::PARAMETER_OPTIONAL,

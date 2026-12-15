@@ -2,26 +2,30 @@
 
 namespace Drutiny\Pantheon;
 
+use Drutiny\Attribute\AsTarget;
 use Drutiny\Target\DrushTarget;
-use Drutiny\Target\InvalidTargetException;
-use Drutiny\Target\TargetSourceInterface;
 use Drutiny\Target\TargetInterface;
+use Drutiny\Target\TargetSourceInterface;
 
 /**
- * Pantheon Target
+ * Pantheon Target.
+ *
+ * Resolves a Pantheon site.environment into a drush alias (@pantheon.<site>.<env>)
+ * and defers to DrushTarget for the heavy lifting. Target discovery is performed
+ * via the terminus CLI.
  */
-class PantheonTarget extends DrushTarget implements TargetSourceInterface
+#[AsTarget(name: 'pantheon')]
+class PantheonTarget extends DrushTarget implements TargetInterface, TargetSourceInterface
 {
     /**
-     * Parse target data.
+     * {@inheritdoc}
+     * Implements Target::parse().
      */
-    public function parse(string $alias, ?string $uri = NULL): TargetInterface
+    public function parse(string $alias, ?string $uri = null): TargetInterface
     {
-        list($site, $env) = explode('.', $alias, 2);
+        $this['drush.alias'] = '@pantheon.' . $alias;
 
-        $this['drush.alias'] = '@pantheon.'.$alias;
-
-        parent::parse($this['drush.alias']);
+        parent::parse($this['drush.alias'], $uri);
 
         return $this;
     }
@@ -29,28 +33,31 @@ class PantheonTarget extends DrushTarget implements TargetSourceInterface
     /**
      * {@inheritdoc}
      */
-    public function getAvailableTargets():array
+    public function getAvailableTargets(): array
     {
-      $sites = $this['service.exec']->get('local')->run('terminus site:list --format=json', function ($output) {
-        $sites = json_decode($output, true);
-        foreach ($sites as &$site) {
-          $site['envs'] = $this['service.exec']->get('local')->run(sprintf('terminus env:list %s --format=json', $site['id']), function ($envo) {
-              return json_decode($envo, true);
-          });
-        }
-        return $sites;
-      });
+        $sites = $this->localCommand->run('terminus site:list --format=json', function ($output) {
+            $sites = json_decode($output, true);
+            foreach ($sites as &$site) {
+                $site['envs'] = $this->localCommand->run(
+                    sprintf('terminus env:list %s --format=json', $site['id']),
+                    function ($envo) {
+                        return json_decode($envo, true);
+                    }
+                );
+            }
+            return $sites;
+        });
 
-      $targets = [];
-      foreach ($sites as $site) {
-        foreach ($site['envs'] as $env) {
-          $targets[] = [
-            'id' => $site['name'].'.'.$env['id'],
-            'uri' => $env['domain'],
-            'name' => $site['name'].': '.$env['id']
-          ];
+        $targets = [];
+        foreach ($sites as $site) {
+            foreach ($site['envs'] as $env) {
+                $targets[] = [
+                    'id' => $site['name'] . '.' . $env['id'],
+                    'uri' => $env['domain'],
+                    'name' => $site['name'] . ': ' . $env['id'],
+                ];
+            }
         }
-      }
-      return $targets;
+        return $targets;
     }
 }

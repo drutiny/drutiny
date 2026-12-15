@@ -3,6 +3,8 @@
 namespace Drutiny\Acquia\DomainList;
 
 use Drutiny\DomainList\AbstractDomainList;
+use Drutiny\Target\TargetInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 
@@ -18,6 +20,10 @@ class AcquiaSiteFactoryDomainList extends AbstractDomainList {
    */
   const LIST_SITES_LIMIT = 100;
 
+  protected $credentials;
+  protected $client;
+  protected CacheInterface $cache;
+
   public function __construct(ContainerInterface $container, CacheInterface $cache)
   {
     $this->credentials = $container->get('credentials')->load('acsf:api');
@@ -29,8 +35,19 @@ class AcquiaSiteFactoryDomainList extends AbstractDomainList {
   /**
    * {@inheritdoc}
    */
-  public function configure()
+  public function getInputOptions(): array
   {
+      $options = [];
+      foreach ($this->getOptionsDefinitions() ?? [] as $name => $description) {
+          $options[] = new InputOption(name: $name, description: $description, mode: InputOption::VALUE_OPTIONAL);
+      }
+      return $options;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function configure(): void  {
       $this->addOption('factory', 'The domain of the site factory console.');
       $this->addOption('primary-only', 'Use to select domains from sites that are primary.');
       $this->addOption('no-internal', 'Do not return any domains that come from an Acquia owned apex.');
@@ -42,7 +59,7 @@ class AcquiaSiteFactoryDomainList extends AbstractDomainList {
   /**
    * @return array list of domains.
    */
-  public function getDomains(array $options = [])
+  public function getDomains(TargetInterface $target, array $options = []):array
   {
     if (!isset($options['factory'])) {
         return [];

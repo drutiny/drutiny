@@ -9,8 +9,3 @@ services:
 
   Drutiny\Cloudflare\Client:
     
-  Drutiny\Cloudflare\CloudflareApiPlugin:
-    tags: [plugin]
-
-  Drutiny\Cloudflare\Audit\:
-    resource: 'src/Audit/*'

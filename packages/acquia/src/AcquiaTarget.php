@@ -2,35 +2,34 @@
 
 namespace Drutiny\Acquia;
 
-use Drutiny\Entity\EventDispatchedDataBag;
+use Drutiny\Attribute\AsTarget;
+use Drutiny\LocalCommand;
 use Drutiny\Target\DrushTarget;
-use Drutiny\Target\InvalidTargetException;
+use Drutiny\Target\Exception\InvalidTargetException;
+use Drutiny\Target\Service\ServiceFactory;
 use Drutiny\Target\TargetSourceInterface;
-use Drutiny\Target\Service\ExecutionService;
 use Drutiny\Target\TargetInterface;
 use Drutiny\Acquia\Api\CloudApi;
 use AcquiaCloudApi\AcquiaCloudApi;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Component\Console\Helper\ProgressBar;
 use GuzzleHttp\Exception\ClientException;
 
-/**
- * @Drutiny\Annotation\Target(
- *  name = "acquia"
- * )
- */
-class AcquiaTarget extends DrushTarget implements TargetSourceInterface
+#[AsTarget(name: 'acquia')]
+class AcquiaTarget extends DrushTarget implements TargetInterface, TargetSourceInterface
 {
     protected AcquiaCloudApi $api;
     protected CacheInterface $cache;
     protected ProgressBar $progressBar;
 
     public function __construct(
-      ExecutionService $service,
       LoggerInterface $logger,
-      EventDispatchedDataBag $databag,
+      LocalCommand $localCommand,
+      ServiceFactory $serviceFactory,
+      EventDispatcher $eventDispatcher,
       CloudApi $api,
       CacheInterface $cache,
       ProgressBar $progressBar)
@@ -38,7 +37,7 @@ class AcquiaTarget extends DrushTarget implements TargetSourceInterface
         $this->api = $api->getClient();
         $this->cache = $cache;
         $this->progressBar = $progressBar;
-        parent::__construct($service, $logger, $databag);
+        parent::__construct($logger, $localCommand, $serviceFactory, $eventDispatcher);
     }
 
     /**

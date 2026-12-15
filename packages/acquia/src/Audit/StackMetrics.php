@@ -5,7 +5,7 @@ namespace Drutiny\Acquia\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Acquia\AcquiaTargetInterface;
-use Drutiny\AuditValidationException;
+use Drutiny\Audit\AuditValidationException;
 use Drutiny\Report\Format\HTML;
 use Drutiny\Report\Twig\Helper;
 
@@ -21,8 +21,7 @@ use Drutiny\Report\Twig\Helper;
 class StackMetrics extends AbstractAnalysis {
 
 
-    public function configure()
-    {
+    public function configure(): void    {
         parent::configure();
 
         $this->addParameter(

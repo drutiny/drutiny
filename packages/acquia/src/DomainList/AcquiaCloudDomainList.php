@@ -3,39 +3,37 @@
 namespace Drutiny\Acquia\DomainList;
 
 use Drutiny\DomainList\AbstractDomainList;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drutiny\Target\TargetInterface;
+use Symfony\Component\Console\Input\InputOption;
 
-/**
- * @Param(
- *   name = "custom-only",
- *   description = "Boolean indicator to use only custom domains.",
- * )
- */
 class AcquiaCloudDomainList extends AbstractDomainList {
 
-  protected ContainerInterface $container;
-
-  public function __construct(ContainerInterface $container)
-  {
-    $this->container = $container;
-    parent::__construct();
+  /**
+   * {@inheritdoc}
+   */
+  public function configure(): void  {
+      $this->addOption('multisite', 'Set to true to load domains as a multisite config.');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function configure()
+  public function getInputOptions(): array
   {
-      $this->addOption('multisite', 'Set to true to load domains as a multisite config.');
+      $options = [];
+      foreach ($this->getOptionsDefinitions() ?? [] as $name => $description) {
+          $options[] = new InputOption(name: $name, description: $description, mode: InputOption::VALUE_OPTIONAL);
+      }
+      return $options;
   }
 
   /**
-   * @return array list of domains.
+   * {@inheritdoc}
    */
-  public function getDomains(array $options = [])
+  public function getDomains(TargetInterface $target, array $options = []):array
   {
     // Do not allow wildcards as they don't work with Drush.
-    return array_filter($this->container->get('target')['acquia.cloud.environment.domains'], function ($domain) {
+    return array_filter($target->getProperty('acquia.cloud.environment.domains'), function ($domain) {
       return strpos($domain, '*') === FALSE;
     });
   }

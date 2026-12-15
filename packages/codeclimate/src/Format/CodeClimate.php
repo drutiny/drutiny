@@ -2,109 +2,101 @@
 
 namespace Drutiny\CodeClimate\Format;
 
-use Drutiny\Report\Format;
+use Drutiny\Assessment;
+use Drutiny\Attribute\AsFormat;
 use Drutiny\Report\FilesystemFormatInterface;
-use Drutiny\Report\FormatInterface;
-use Drutiny\Profile;
-use Drutiny\AssessmentInterface;
-use Llaumgui\JunitXml\JunitXmlTestSuites;
-use Llaumgui\JunitXml\JunitXmlValidation;
-use Symfony\Component\Console\Output\StreamOutput;
+use Drutiny\Report\Format\FilesystemFormat;
+use Drutiny\Report\RenderedReport;
+use Drutiny\Report\Report;
 use Drutiny\Report\Twig\Helper;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Twig\Environment;
 
 /**
- * Format Drutiny profile assessments in Code Climate Engine Specification.
+ * Format Drutiny report results in the Code Climate Engine Specification.
+ *
+ * @see https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md
  */
-class CodeClimate extends Format implements FilesystemFormatInterface {
-  protected string $name = 'codeclimate';
-  protected string $extension = 'json';
-  protected string $directory;
-  protected array $issues = [];
+#[AsFormat(
+    name: 'codeclimate',
+    extension: 'json'
+)]
+class CodeClimate extends FilesystemFormat implements FilesystemFormatInterface
+{
+    // Map Drutiny severity to Code Climate Engine Spec severity.
+    protected array $severityMap = [
+        'none' => 'info',
+        'low' => 'minor',
+        'normal' => 'minor',
+        'high' => 'major',
+        'critical' => 'critical',
+    ];
 
-  // Map Drutiny severity to Code Climate Engine Spec severity.
-  protected array $severityMap = [
-    'data' => 'info',
-    'low' => 'minor',
-    'normal' => 'minor',
-    'high' => 'major',
-    'critical' => 'critical'
-  ];
+    // List of supported categories.
+    protected array $categories = [
+        'Bug Risk',
+        'Clarity',
+        'Compatibility',
+        'Complexity',
+        'Duplication',
+        'Performance',
+        'Security',
+        'Style',
+    ];
 
-  // List of supported categories.
-  protected array $categories = [
-    'Bug Risk',
-    'Clarity',
-    'Compatibility',
-    'Complexity',
-    'Duplication',
-    'Performance',
-    'Security',
-    'Style'
-  ];
-
-  /**
-   * {@inheritdoc}
-   */
-  public function setWriteableDirectory(string $dir):void
-  {
-    $this->directory = $dir;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getExtension():string
-  {
-    return $this->extension;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function configure()
-  {
-      $this->twig = $this->container->get('twig');
-      // Code Climate supports markdown for content rendering.
-      $this->twig->addGlobal('ext', 'md');
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function render(Profile $profile, AssessmentInterface $assessment):FormatInterface
-  {
-
-    foreach ($assessment->getResults() as $response) {
-      $policy = $response->getPolicy();
-      $tokens = $response->getTokens();
-
-      // Following spec format. @see https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md#data-types
-      $this->issues[] = [
-        "type" => "issue",
-        "check_name" => $policy->title,
-        "description" => $policy->description,
-        "content" => ["body" => Helper::renderAuditReponse($this->twig, $response, $assessment)],
-        "categories" => array_intersect($this->categories, $policy->tags ?? []),
-        // Allow a policy or audit to define a location. Otherwise to policy UUID
-        // as this field is mandatory.
-        "location" => $tokens['location'] ?? $assessment->uri(),
-        "severity" => in_array($response->getType(), ['notice', 'data']) ? 'info' : $this->severityMap[$response->getSeverity()],
-        "fingerprint" => hash('sha256', json_encode($response->export())),
-      ];
+    public function __construct(
+        protected Environment $twig,
+        OutputInterface $output,
+        LoggerInterface $logger
+    ) {
+        parent::__construct($output, $logger);
     }
 
-    return $this;
-  }
+    /**
+     * {@inheritdoc}
+     */
+    protected function configure()
+    {
+        // Code Climate supports markdown for content rendering.
+        $this->twig->addGlobal('ext', 'md');
+    }
 
-  /**
-   * {@inheritdoc}
-   */
-  public function write():iterable
-  {
-    $filepath = $this->directory . '/codeclimate-' . $this->namespace . '.' . $this->extension;
-    $stream = new StreamOutput(fopen($filepath, 'w'));
-    $stream->write(json_encode($this->issues));
-    yield $filepath;
-  }
+    /**
+     * {@inheritdoc}
+     */
+    public function render(Report $report):iterable
+    {
+        $assessment = new Assessment($report);
+        $issues = [];
 
+        foreach ($report->results as $response) {
+            $policy = $response->policy;
+            $tokens = $response->getTokens();
+
+            // Policy tags are Tag value objects; reduce them to their names.
+            $tags = array_map(fn ($tag) => is_object($tag) ? $tag->name : $tag, $policy->tags ?? []);
+
+            // Following spec format. @see https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md#data-types
+            $issues[] = [
+                "type" => "issue",
+                "check_name" => $policy->title,
+                "description" => $policy->description,
+                "content" => ["body" => Helper::renderAuditReponse($this->twig, $response, $assessment)],
+                "categories" => array_values(array_intersect($this->categories, $tags)),
+                // Allow a policy or audit to define a location. Otherwise use the
+                // target URI as this field is mandatory.
+                "location" => $tokens['location'] ?? $report->uri,
+                "severity" => in_array($response->getType(), ['notice', 'data']) ? 'info' : ($this->severityMap[$response->getSeverity()] ?? 'info'),
+                "fingerprint" => hash('sha256', json_encode($response->export())),
+            ];
+        }
+
+        $this->buffer->write(json_encode($issues));
+
+        yield new RenderedReport(
+            'codeclimate-' . ($this->namespace ?? $report->getName()),
+            $this->buffer
+        );
+    }
 }

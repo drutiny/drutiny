@@ -2,30 +2,46 @@
 
 namespace Drutiny\Acquia\Api;
 
+use Drutiny\Attribute\Plugin;
+use Drutiny\Attribute\PluginField;
 use Drutiny\Http\Client;
 use Drutiny\LanguageManager;
+use Drutiny\Plugin as DrutinyPlugin;
+use Drutiny\Plugin\FieldType;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Drutiny\Acquia\Plugin\CskbEndpoint;
 use Psr\Log\LoggerInterface;
 use GuzzleHttp\Client as GuzzleClient;
 
 /**
  * API client for CSKB.
+ *
+ * The 'cskb:endpoint' plugin schema is declared here (on the consumer).
  */
+#[Plugin(name: 'cskb:endpoint')]
+#[PluginField(
+    name: 'base_url',
+    description: "Where to find CSKB (https://cskb.acquia.com)",
+    type: FieldType::CONFIG,
+    default: 'https://cskb.acquia.com/'
+)]
+#[PluginField(
+    name: 'share_key',
+    description: "When using Remote IDE, you may provide a share key to access the Remote IDE environment from drutiny.",
+    type: FieldType::CREDENTIAL,
+    default: false
+)]
 class SourceApi {
 
   protected GuzzleClient $client;
-  protected array $config;
   protected string $baseUrl;
   protected LoggerInterface $logger;
 
-  public function __construct(Client $client, ContainerInterface $container, CskbEndpoint $plugin)
+  public function __construct(Client $client, ContainerInterface $container, DrutinyPlugin $plugin)
   {
       $this->logger = $container->get('logger');
-      $this->config = $plugin->load();
-      $this->baseUrl = $this->config['base_url'] ?? $container->getParameter('acquia.api.base_uri');
+      $this->baseUrl = ($plugin->isInstalled() ? $plugin->base_url : null) ?: $container->getParameter('acquia.api.base_uri');
       $this->client = $client->create([
         'base_uri' => $this->baseUrl,
         'headers' => [
