@@ -1,0 +1,26 @@
+title: BlackList Permissions
+name: Drupal-7:BlackListPermissions
+class: \Drutiny\Plugin\Drupal7\Audit\BlacklistPermissions
+tags:
+  - Drupal 7
+  - Sanity
+description: Checks to ensure roles do not contain blacklisted permissions.
+remediation: Remove blacklisted permissions from roles.
+success: No blacklisted permissions in use.
+failure: |
+  The following permissions should not be configured
+
+  {{# roles }}
+    * {{ role }}: {{# perms }}
+      * {{ . }}
+    {{/ perms }}
+  {{/ roles }}
+  
+parameters:
+  permissions:
+    type: array
+    default:
+      - administer site configuration
+    description: |
+      An array of permissions to ensure are not available to non-administrator
+      roles
