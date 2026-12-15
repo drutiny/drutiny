@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
 use Psr\Log\LoggerInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  *
  */
+#[AsCommand(name: 'policy:update', description: 'Updates all policies from their respective policy sources.')]
 class PolicyUpdateCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -30,8 +32,6 @@ class PolicyUpdateCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:update')
-        ->setDescription('Updates all policies from their respective policy sources.')
         ->addOption(
             'source',
             's',

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\ProfileFactory;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'profile:show', description: 'Show a profile definition.')]
 class ProfileShowCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -29,8 +31,6 @@ class ProfileShowCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('profile:show')
-        ->setDescription('Show a profile definition.')
         ->addArgument(
             'profile',
             InputArgument::REQUIRED,

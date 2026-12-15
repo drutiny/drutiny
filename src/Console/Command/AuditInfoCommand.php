@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\AuditFactory;
 use Drutiny\Policy\AuditClass;
 use Drutiny\PolicyFactory;
@@ -20,6 +21,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'audit:info', description: 'Show all php audit classes available.')]
 class AuditInfoCommand extends Command
 {
     public function __construct(
@@ -35,8 +37,6 @@ class AuditInfoCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('audit:info')
-        ->setDescription('Show all php audit classes available.')
         ->addArgument(
             'audit',
             InputArgument::REQUIRED,

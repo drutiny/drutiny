@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Event\RuntimeDependencyCheckEvent;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -11,22 +12,13 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 /**
  *
  */
+#[AsCommand(name: 'status', description: 'Review key details about Drutiny\'s runtime environment')]
 class StatusCommand extends DrutinyBaseCommand
 {
 
     public function __construct(protected EventDispatcher $eventDispatcher)
     {
         parent::__construct();
-    }
-    /**
-     * @inheritdoc
-     */
-    protected function configure(): void
-    {
-        $this
-        ->setName('status')
-        ->setDescription('Review key details about Drutiny\'s runtime environment')
-        ;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Policy;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,6 +17,7 @@ use Twig\Environment;
 /**
  *
  */
+#[AsCommand(name: 'profile:info', description: 'Display information about a profile.')]
 class ProfileInfoCommand extends Command
 {
 
@@ -37,8 +39,6 @@ class ProfileInfoCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('profile:info')
-        ->setDescription('Display information about a profile.')
         ->addArgument(
             'profile',
             InputArgument::REQUIRED,

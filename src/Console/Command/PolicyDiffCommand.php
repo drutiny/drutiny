@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\Policy;
 use Drutiny\PolicyFactory;
@@ -21,6 +22,7 @@ use SebastianBergmann\Diff\Output\UnifiedDiffOutputBuilder;
 /**
  *
  */
+#[AsCommand(name: 'policy:diff', description: 'Show a diff of a common policy from difference sources.')]
 class PolicyDiffCommand extends DrutinyBaseCommand
 {
 
@@ -41,8 +43,6 @@ class PolicyDiffCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:diff')
-        ->setDescription('Show a diff of a common policy from difference sources.')
         ->addArgument(
             'policy',
             InputArgument::REQUIRED,

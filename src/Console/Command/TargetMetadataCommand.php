@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Target\TargetExport;
 use Drutiny\Target\TargetFactory;
 use InvalidArgumentException;
@@ -18,6 +19,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'target:info', description: 'Display metatdata about a target.')]
 class TargetMetadataCommand extends DrutinyBaseCommand
 {
     public function __construct(
@@ -34,8 +36,6 @@ class TargetMetadataCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('target:info')
-        ->setDescription('Display metatdata about a target.')
         ->addArgument(
             'target',
             InputArgument::REQUIRED,

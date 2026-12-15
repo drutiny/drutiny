@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Settings;
 use Phar;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,22 +14,13 @@ use Symfony\Component\Finder\Finder;
 /**
  * Self update command.
  */
+#[AsCommand(name: 'version:select', description: 'Use an available version of this tool.')]
 class VersionSelectCommand extends DrutinyBaseCommand
 {
     public function __construct(
         protected Settings $settings
     ) {
         parent::__construct();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function configure(): void
-    {
-        $this
-        ->setName('version:select')
-        ->setDescription('Use an available version of this tool.');
     }
 
     /**

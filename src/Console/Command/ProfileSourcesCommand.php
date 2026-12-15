@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,6 +14,7 @@ use Drutiny\ProfileFactory;
 /**
  *
  */
+#[AsCommand(name: 'profile:sources', description: 'Show all profile sources.')]
 class ProfileSourcesCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -28,9 +30,6 @@ class ProfileSourcesCommand extends DrutinyBaseCommand
    */
     protected function configure(): void
     {
-        $this
-        ->setName('profile:sources')
-        ->setDescription('Show all profile sources.');
         $this->configureLanguage();
     }
 

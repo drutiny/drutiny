@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\ProfileFactory;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  *
  */
+#[AsCommand(name: 'profile:list', description: 'Show all profiles available.')]
 class ProfileListCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -31,8 +33,6 @@ class ProfileListCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('profile:list')
-        ->setDescription('Show all profiles available.')
         ->addOption(
             'source',
             's',

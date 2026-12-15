@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
 use Drutiny\Profile;
@@ -17,6 +18,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'policy:list', description: 'Show all policies available.')]
 class PolicyListCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -36,8 +38,6 @@ class PolicyListCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:list')
-        ->setDescription('Show all policies available.')
         ->addOption(
             'filter',
             't',

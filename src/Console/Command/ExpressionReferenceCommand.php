@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\DependencyInjection\TwigEvaluatorPass;
 use Drutiny\Settings;
 use Psr\Log\LoggerInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  *
  */
+#[AsCommand(name: 'expression:reference', description: 'Display available functions and flags for use in expressions')]
 class ExpressionReferenceCommand extends DrutinyBaseCommand
 {
     public function __construct(
@@ -20,17 +22,6 @@ class ExpressionReferenceCommand extends DrutinyBaseCommand
         protected LoggerInterface $logger
     ) {
         parent::__construct();
-    }
-
-  /**
-   * @inheritdoc
-   */
-    protected function configure(): void
-    {
-        $this
-        ->setName('expression:reference')
-        ->setDescription('Display available functions and flags for use in expressions')
-        ;
     }
 
   /**

@@ -2,41 +2,37 @@
 
 namespace Drutiny\DependencyInjection;
 
-use Drutiny\Attribute\CompilerPass;
-use Drutiny\Console\Application;
+use Drutiny\Attribute\Plugin;
+use Drutiny\Console\Command\PluginCollectionActionCommand;
 use Drutiny\Console\Command\PluginCollectionCommand;
-use Symfony\Component\Console\Command\Command;
+use ReflectionClass;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
-use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
-#[CompilerPass(type: PassConfig::TYPE_OPTIMIZE)]
+/**
+ * Generate list/add/delete commands for each plugin collection.
+ *
+ * Commands are tagged with their name and description so that
+ * AddConsoleCommandPass can register them lazily.
+ */
 class AddPluginCommandsPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
         foreach ($container->getParameter('plugin.collections') as $id => $class_name) {
-            $listCommandDefinition = new Definition(Command::class);
-            $listCommandDefinition->setFactory([PluginCollectionCommand::class, 'getListCommand']);
-            $listCommandDefinition->setArgument('pluginCollection', new Reference($id));
-            $container->setDefinition($listCommandDefinitionId = 'command.list.'.$id, $listCommandDefinition);
+            $collectionName = (new ReflectionClass($class_name))->getAttributes(Plugin::class)[0]->newInstance()->name;
 
-            $addCommandDefinition = new Definition(Command::class);
-            $addCommandDefinition->setFactory([PluginCollectionCommand::class, 'getAddCommand']);
-            $addCommandDefinition->setArgument('pluginCollection', new Reference($id));
-            $container->setDefinition($addCommandDefinitionId = 'command.add.'.$id, $addCommandDefinition);
-
-            $deleteCommandDefinition = new Definition(Command::class);
-            $deleteCommandDefinition->setFactory([PluginCollectionCommand::class, 'getDeleteCommand']);
-            $deleteCommandDefinition->setArgument('pluginCollection', new Reference($id));
-            $container->setDefinition($deleteCommandDefinitionId = 'command.delete.'.$id, $deleteCommandDefinition);
-            
-            $container->getDefinition(Application::class)
-                      ->addMethodCall('addCommand', [new Reference($listCommandDefinitionId)])
-                      ->addMethodCall('addCommand', [new Reference($addCommandDefinitionId)])
-                      ->addMethodCall('addCommand', [new Reference($deleteCommandDefinitionId)]);
+            foreach (PluginCollectionCommand::COMMANDS as $action => [$factory]) {
+                $container->setDefinition("command.$action.$id", (new Definition(PluginCollectionActionCommand::class))
+                    ->setFactory([PluginCollectionCommand::class, $factory])
+                    ->setArgument('$pluginCollection', new Reference($id))
+                    ->addTag('command', [
+                        'command' => PluginCollectionCommand::getCommandName($action, $collectionName),
+                        'description' => PluginCollectionCommand::getCommandDescription($action, $collectionName),
+                    ]));
+            }
         }
     }
 }

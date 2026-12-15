@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Assessment;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
@@ -22,6 +23,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  *
  */
+#[AsCommand(name: 'keyword:audit', description: 'Run a single policy audit against a site.')]
 class KeywordAuditCommand extends DrutinyBaseCommand
 {
     use ReportingCommandTrait;
@@ -47,8 +49,6 @@ class KeywordAuditCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('keyword:audit')
-        ->setDescription('Run a single policy audit against a site.')
         ->addArgument(
             'target',
             InputArgument::REQUIRED,

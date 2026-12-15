@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Attribute\PluginField;
 use Drutiny\Plugin;
 use Drutiny\Plugin\FieldType;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  *
  */
+#[AsCommand(name: 'plugin:setup', description: 'Register credentials against an API drutiny integrates with.')]
 class PluginSetupCommand extends Command
 {
     public function __construct(protected PluginFactory $plugins)
@@ -29,8 +31,6 @@ class PluginSetupCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('plugin:setup')
-        ->setDescription('Register credentials against an API drutiny integrates with.')
         ->addArgument(
             'namespace',
             InputArgument::REQUIRED,

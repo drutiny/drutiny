@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputArgument;
@@ -14,6 +15,7 @@ use Drutiny\PolicyFactory;
 /**
  *
  */
+#[AsCommand(name: 'policy:search', description: 'List policies based on a keyword search criteria.')]
 class PolicySearchCommand extends Command
 {
 
@@ -32,8 +34,6 @@ class PolicySearchCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('policy:search')
-        ->setDescription('List policies based on a keyword search criteria.')
         ->addArgument(
             'keyword',
             InputArgument::REQUIRED,

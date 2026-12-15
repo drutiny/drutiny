@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -13,6 +14,7 @@ use Drutiny\PolicySource\PushablePolicySourceInterface;
 /**
  *
  */
+#[AsCommand(name: 'policy:sources', description: 'Show all policy sources.')]
 class PolicySourcesCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -28,9 +30,6 @@ class PolicySourcesCommand extends DrutinyBaseCommand
    */
     protected function configure(): void
     {
-        $this
-        ->setName('policy:sources')
-        ->setDescription('Show all policy sources.');
         $this->configureLanguage();
     }
 

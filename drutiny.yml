@@ -456,6 +456,8 @@ services:
           - src/*/*{Exception.php}
           - src/Sandbox/{Sandbox.php}
           - src/Report/Format/Menu/*
+          # Instantiated per plugin collection by AddPluginCommandsPass.
+          - src/Console/Command/PluginCollectionActionCommand.php
           - src/functions.php
 
     Drutiny\Entity\DataBag:

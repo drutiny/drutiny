@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Monolog\Handler\StreamHandler;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
@@ -11,6 +12,7 @@ use Symfony\Component\Process\Process;
 /**
  *
  */
+#[AsCommand(name: 'logs', description: 'Show recent logs from current day.')]
 class LogsCommand extends DrutinyBaseCommand
 {
     public function __construct(protected StreamHandler $logFile)
@@ -24,8 +26,6 @@ class LogsCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('logs')
-        ->setDescription('Show recent logs from current day.')
         ->addOption(
             'tail',
             'f',

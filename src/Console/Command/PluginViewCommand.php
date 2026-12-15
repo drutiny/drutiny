@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Plugin\FieldType;
 use Drutiny\PluginFactory;
 use Symfony\Component\Console\Command\Command;
@@ -15,6 +16,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'plugin:view', description: 'View configuration of a particular plugin.')]
 class PluginViewCommand extends Command
 {
     public function __construct(protected PluginFactory $plugins)
@@ -28,8 +30,6 @@ class PluginViewCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('plugin:view')
-        ->setDescription('View configuration of a particular plugin.')
         ->addArgument(
             'namespace',
             InputArgument::REQUIRED,

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Aws\Arn\Exception\InvalidArnException;
 use Drutiny\Console\Helper\ProcessManagerViewer;
 use Drutiny\Console\ProcessManager;
@@ -40,6 +41,7 @@ use Symfony\Component\Process\Process;
 /**
  * Run a profile and generate a report.
  */
+#[AsCommand(name: 'profile:run', description: 'Run a profile of checks against a target.')]
 class ProfileRunCommand extends DrutinyBaseCommand
 {
     use ReportingCommandTrait;
@@ -80,8 +82,6 @@ class ProfileRunCommand extends DrutinyBaseCommand
         parent::configure();
 
         $this
-        ->setName('profile:run')
-        ->setDescription('Run a profile of checks against a target.')
         ->addArgument(
             'profile',
             InputArgument::REQUIRED,

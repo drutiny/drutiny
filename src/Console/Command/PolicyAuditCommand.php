@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
 use Drutiny\ProfileFactory;
@@ -21,6 +22,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'policy:audit', description: 'Run a single policy audit against a site.')]
 class PolicyAuditCommand extends DrutinyBaseCommand
 {
     use ReportingCommandTrait;
@@ -45,8 +47,6 @@ class PolicyAuditCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:audit')
-        ->setDescription('Run a single policy audit against a site.')
         ->addArgument(
             'policy',
             InputArgument::REQUIRED,

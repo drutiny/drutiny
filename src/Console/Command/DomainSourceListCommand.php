@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\DomainSource;
 use Drutiny\Target\TargetFactory;
 use Psr\Log\LoggerInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Run a profile and generate a report.
  */
+#[AsCommand(name: 'domain-source:list', description: 'List domains from a given source.')]
 class DomainSourceListCommand extends Command
 {
     protected $domainSourceOptions;
@@ -36,8 +38,6 @@ class DomainSourceListCommand extends Command
         parent::configure();
 
         $this
-        ->setName('domain-source:list')
-        ->setDescription('List domains from a given source.')
         ->addArgument(
             'target',
             InputArgument::REQUIRED,

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Target\InvalidTargetException;
 use Drutiny\Target\TargetFactory;
 use Symfony\Component\Console\Command\Command;
@@ -16,6 +17,7 @@ use Drutiny\Target\TargetSourceInterface;
 /**
  *
  */
+#[AsCommand(name: 'target:list', description: 'List available targets from a given source')]
 class TargetSourceListCommand extends DrutinyBaseCommand
 {
 
@@ -31,8 +33,6 @@ class TargetSourceListCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('target:list')
-        ->setDescription('List available targets from a given source')
         ->addArgument(
             'source',
             InputArgument::REQUIRED,

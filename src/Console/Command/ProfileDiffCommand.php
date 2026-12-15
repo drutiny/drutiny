@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\Profile;
 use Drutiny\ProfileFactory;
@@ -18,6 +19,7 @@ use SebastianBergmann\Diff\Output\UnifiedDiffOutputBuilder;
 /**
  *
  */
+#[AsCommand(name: 'profile:diff', description: 'Show a diff of a common profile from difference sources.')]
 class ProfileDiffCommand extends DrutinyBaseCommand
 {
 
@@ -37,8 +39,6 @@ class ProfileDiffCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('profile:diff')
-        ->setDescription('Show a diff of a common profile from difference sources.')
         ->addArgument(
             'profile',
             InputArgument::REQUIRED,

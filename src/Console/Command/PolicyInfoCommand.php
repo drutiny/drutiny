@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\Policy\Compatibility\PolicyCompatibilityException;
 use Drutiny\PolicyFactory;
@@ -19,6 +20,7 @@ use Twig\Environment;
 /**
  *
  */
+#[AsCommand(name: 'policy:info', description: 'Show information about a specific policy.')]
 class PolicyInfoCommand extends DrutinyBaseCommand
 {
 
@@ -39,8 +41,6 @@ class PolicyInfoCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:info')
-        ->setDescription('Show information about a specific policy.')
         ->addArgument(
             'policy',
             InputArgument::REQUIRED,

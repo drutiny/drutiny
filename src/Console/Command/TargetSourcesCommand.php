@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Target\TargetFactory;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,6 +18,7 @@ use ReflectionClass;
 /**
  *
  */
+#[AsCommand(name: 'target:sources', description: 'List the different types of target sources.')]
 class TargetSourcesCommand extends DrutinyBaseCommand
 {
 
@@ -24,16 +26,6 @@ class TargetSourcesCommand extends DrutinyBaseCommand
         protected TargetFactory $targetFactory
     ) {
         parent::__construct();
-    }
-
-  /**
-   * @inheritdoc
-   */
-    protected function configure(): void
-    {
-        $this
-        ->setName('target:sources')
-        ->setDescription('List the different types of target sources.');
     }
 
   /**

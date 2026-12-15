@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Audit\AuditInterface;
 use Drutiny\AuditFactory;
 use Drutiny\Policy\AuditClass;
@@ -16,6 +17,7 @@ use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 /**
  *
  */
+#[AsCommand(name: 'audit:list', description: 'Show all php audit classes available.')]
 class AuditListCommand extends DrutinyBaseCommand
 {
     public function __construct(
@@ -25,17 +27,6 @@ class AuditListCommand extends DrutinyBaseCommand
         protected Settings $settings
     ) {
         parent::__construct();
-    }
-
-    /**
-     * @inheritdoc
-     */
-    protected function configure(): void
-    {
-        $this
-        ->setName('audit:list')
-        ->setDescription('Show all php audit classes available.')
-        ;
     }
 
     /**

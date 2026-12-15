@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -13,6 +14,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'plugin:list', description: 'List all available plugins.')]
 class PluginListCommand extends Command
 {
     public function __construct(
@@ -27,8 +29,6 @@ class PluginListCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('plugin:list')
-        ->setDescription('List all available plugins.')
         ->addOption('format', 'f', InputOption::VALUE_OPTIONAL, 'Choose the output format (json or yaml)');
     }
 

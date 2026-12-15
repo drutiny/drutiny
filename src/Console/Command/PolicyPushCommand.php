@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Attribute\AsSource;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
@@ -19,6 +20,7 @@ use Symfony\Component\Console\Exception\InvalidArgumentException;
 /**
  *
  */
+#[AsCommand(name: 'policy:push', description: 'Push a policy to a policy source.')]
 class PolicyPushCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -36,8 +38,6 @@ class PolicyPushCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:push')
-        ->setDescription('Push a policy to a policy source.')
         ->addArgument(
             'policy',
             InputArgument::REQUIRED,

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Settings;
 use Phar;
 use Psr\Log\LoggerInterface;
@@ -14,22 +15,12 @@ use Symfony\Component\Process\Process;
 /**
  * Self update command.
  */
+#[AsCommand(name: 'phar-extract', description: 'Extract phar release file.', hidden: true)]
 class PharExtractCommand extends DrutinyBaseCommand
 {
     public function __construct(protected Settings $settings, protected LoggerInterface $logger)
     {
         parent::__construct();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function configure(): void
-    {
-        $this
-        ->setName('phar-extract')
-        ->setHidden(true)
-        ->setDescription('Extract phar release file.');
     }
 
     /**

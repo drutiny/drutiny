@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -18,6 +19,7 @@ use Symfony\Component\Filesystem\Filesystem;
 /**
  *
  */
+#[AsCommand(name: 'profile:download', description: 'Download a remote profile locally.')]
 class ProfileDownloadCommand extends Command
 {
     use LanguageCommandTrait;
@@ -36,8 +38,6 @@ class ProfileDownloadCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('profile:download')
-        ->setDescription('Download a remote profile locally.')
         ->addArgument(
             'profile',
             InputArgument::REQUIRED,

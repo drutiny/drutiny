@@ -11,6 +11,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Settings;
 use InvalidArgumentException;
 use Symfony\Component\Console\Input\InputInterface;
@@ -27,6 +28,7 @@ use Symfony\Component\Console\Input\InputOption;
  *
  * @internal
  */
+#[AsCommand(name: 'config:get', description: 'Lists configuration')]
 class ConfigGetCommand extends Command
 {
     public function __construct(protected Settings $settings)
@@ -39,8 +41,6 @@ class ConfigGetCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('config:get')
-            ->setDescription('Lists configuration')
             ->setHelp('List all the configuraiton inside Drutiny')
             ->addOption('format', 'f', InputOption::VALUE_OPTIONAL, 'Choose the output format (json or yaml)')
         ;

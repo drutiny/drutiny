@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Audit\DynamicParameterType;
 use Drutiny\LanguageManager;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,6 +17,7 @@ use Twig\Environment;
 /**
  *
  */
+#[AsCommand(name: 'policy:show', description: 'Show a policy definition.')]
 class PolicyShowCommand extends DrutinyBaseCommand
 {
     use LanguageCommandTrait;
@@ -34,8 +36,6 @@ class PolicyShowCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:show')
-        ->setDescription('Show a policy definition.')
         ->addArgument(
             'policy',
             InputArgument::REQUIRED,

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
 use Drutiny\ProfileFactory;
@@ -21,6 +22,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  *
  */
+#[AsCommand(name: 'policy:audit:batch', description: 'Run a batch of policies audit against a site.', hidden: true)]
 class PolicyAuditBatchCommand extends DrutinyBaseCommand
 {
     use ReportingCommandTrait;
@@ -45,9 +47,6 @@ class PolicyAuditBatchCommand extends DrutinyBaseCommand
     protected function configure(): void
     {
         $this
-        ->setName('policy:audit:batch')
-        ->setDescription('Run a batch of policies audit against a site.')
-        ->setHidden()
         ->addArgument(
             'target',
             InputArgument::REQUIRED,

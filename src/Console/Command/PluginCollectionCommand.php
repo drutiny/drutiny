@@ -15,9 +15,34 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 class PluginCollectionCommand
 {
+    /**
+     * Generated command actions mapped to their factory method and description.
+     */
+    public const COMMANDS = [
+        'list' => ['getListCommand', 'List the available configurations for %s.'],
+        'add' => ['getAddCommand', 'Add a new configuration entry to %s.'],
+        'delete' => ['getDeleteCommand', 'Remove a configuration entry from %s.'],
+    ];
 
     public function __construct(protected PluginCollection $pluginCollection)
     {
+    }
+
+    public static function getCommandName(string $action, string $collectionName): string
+    {
+        return $collectionName.':'.$action;
+    }
+
+    public static function getCommandDescription(string $action, string $collectionName): string
+    {
+        return sprintf(self::COMMANDS[$action][1], $collectionName);
+    }
+
+    private static function createCommand(string $action, PluginCollection $pluginCollection): Command
+    {
+        $command = new PluginCollectionActionCommand(self::getCommandName($action, $pluginCollection->getName()));
+        $command->setDescription(self::getCommandDescription($action, $pluginCollection->getName()));
+        return $command;
     }
 
     /**
@@ -25,8 +50,7 @@ class PluginCollectionCommand
      */
     public static function getListCommand(PluginCollection $pluginCollection):Command
     {
-        $listCommand = new Command($pluginCollection->getName().':list');
-        $listCommand->setDescription("List the available configurations for ".$pluginCollection->getName().".");
+        $listCommand = self::createCommand('list', $pluginCollection);
         $listCommand->addOption(
             name: 'show-credentials',
             shortcut: 's',
@@ -73,8 +97,7 @@ class PluginCollectionCommand
      */
     public static function getAddCommand(PluginCollection $pluginCollection):Command
     {
-        $setupCommand = new Command($pluginCollection->getName().':add');
-        $setupCommand->setDescription("Add a new configuration entry to ".$pluginCollection->getName().".");
+        $setupCommand = self::createCommand('add', $pluginCollection);
         $setupCommand->addArgument(
             name: $pluginCollection->getPluginAttribute()->collectionKey,
             mode: InputOption::VALUE_REQUIRED,
@@ -124,8 +147,7 @@ class PluginCollectionCommand
 
     public static function getDeleteCommand(PluginCollection $pluginCollection):Command
     {
-        $deleteCommand = new Command($pluginCollection->getName().':delete');
-        $deleteCommand->setDescription("Remove a configuration entry from ".$pluginCollection->getName().".");
+        $deleteCommand = self::createCommand('delete', $pluginCollection);
         $deleteCommand->addArgument(
             name: $pluginCollection->getPluginAttribute()->collectionKey,
             mode: InputOption::VALUE_REQUIRED,

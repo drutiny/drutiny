@@ -2,6 +2,7 @@
 
 namespace Drutiny\Console\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\PluginFactory;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  *
  */
+#[AsCommand(name: 'plugin:delete', description: 'Delete the configuration of a plugin.')]
 class PluginDeleteCommand extends Command
 {
     public function __construct(protected PluginFactory $plugins)
@@ -26,8 +28,6 @@ class PluginDeleteCommand extends Command
     protected function configure(): void
     {
         $this
-        ->setName('plugin:delete')
-        ->setDescription('Delete the configuration of a plugin.')
         ->addArgument(
             'namespace',
             InputArgument::REQUIRED,
