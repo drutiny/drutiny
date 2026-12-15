@@ -1,0 +1,3 @@
+services:
+  AsyncAws\Core\AwsClientFactory:
+    lazy: true
