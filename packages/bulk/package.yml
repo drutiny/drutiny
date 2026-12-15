@@ -1,0 +1,10 @@
+name: Drutiny Bulk
+package: bulk
+version: 4.x
+vcs: https://github.com/drutiny/bulk.git
+# Plugin activation gate (see Drutiny\Kernel::findExtensionConfigFiles).
+# Both queue transports are wired in drutiny.yml; AwsSqsService type-hints
+# Aws\Sqs\SqsClient so aws/aws-sdk-php must be present for the container to compile.
+requires:
+  - php-amqplib/php-amqplib
+  - aws/aws-sdk-php

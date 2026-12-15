@@ -2,6 +2,7 @@
 
 namespace Drutiny;
 
+use Composer\InstalledVersions;
 use Drutiny\Attribute\CompilerPass;
 use Drutiny\Console\Application;
 use Symfony\Component\Config\FileLocator;
@@ -278,6 +279,43 @@ class Kernel
             file_put_contents($cache_file, json_encode($cache_files));
         }
         $files = array_merge($files, array_map(fn($p) => $this->getProjectDir() . "/vendor/$p", $cache_files));
+
+        // Discover bundled monorepo packages under packages/*. Unlike vendor
+        // extensions, these ship inside drutiny/drutiny but a plugin only
+        // activates when its optional dependencies are installed. Each package
+        // may declare a `requires:` list of Composer package names in its
+        // package.yml; if any are missing the package stays dormant (its config
+        // is not loaded) so the service container never references classes from
+        // an uninstalled dependency. This set is recomputed on every build (not
+        // cached) so toggling a dependency re-evaluates the gate; the container
+        // id is derived from these files' contents, so adding/removing a gated
+        // package automatically invalidates the compiled container.
+        $packages_dir = $this->getProjectDir() . '/packages';
+        if (is_dir($packages_dir)) {
+            foreach (new \DirectoryIterator($packages_dir) as $pkg) {
+                if (!$pkg->isDir() || $pkg->isDot()) {
+                    continue;
+                }
+                $pkg_path = $pkg->getPathname();
+
+                $manifest = $pkg_path . '/package.yml';
+                if (file_exists($manifest)) {
+                    $meta = Yaml::parseFile($manifest) ?: [];
+                    $requires = (array) ($meta['requires'] ?? []);
+                    $missing = array_filter($requires, fn ($p) => !InstalledVersions::isInstalled($p));
+                    if (!empty($missing)) {
+                        continue;
+                    }
+                }
+
+                foreach ($filenames as $filename) {
+                    $candidate = $pkg_path . '/' . $filename;
+                    if (file_exists($candidate)) {
+                        $files[] = $candidate;
+                    }
+                }
+            }
+        }
 
         $hashes = array_map(fn ($f) => substr(hash('md5', file_get_contents($f)), 0, 8), $files);
         

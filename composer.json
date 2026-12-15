@@ -13,7 +13,15 @@
         "source": "https://github.com/drutiny/drutiny"
     },
     "suggest": {
-      "ext-pcntl": "*"
+      "ext-pcntl": "*",
+      "async-aws/core": "Enables the AWS plugin (packages/aws): lightweight AWS client factory.",
+      "aws/aws-sdk-php": "Enables the AWS SQS queue transport for the Bulk plugin (packages/bulk).",
+      "fiasco/cloud-api-sdk-php": "Enables the Acquia plugin (packages/acquia): Acquia Cloud/Source API SDK.",
+      "zumba/amplitude-php": "Enables the Acquia plugin (packages/acquia): analytics support.",
+      "loophp/phposinfo": "Enables the Acquia plugin (packages/acquia): OS info support.",
+      "llaumgui/junit-xml": "Enables the JUnit format plugin (packages/junit).",
+      "php-amqplib/php-amqplib": "Enables AMQP/RabbitMQ queue transport for the Bulk plugin (packages/bulk).",
+      "dsentker/phpinsights": "Enables the Page Speed Insights plugin (packages/page-speed-insights)."
     },
     "require": {
         "cebe/php-openapi": "^1.7",
@@ -46,14 +54,40 @@
     "conflict": {
       "drutiny/http": "*",
       "drutiny/plugin-drupal-8": "*",
-      "drutiny/plugin-drupal-7": "*"
+      "drutiny/plugin-drupal-7": "*",
+      "drutiny/acquia": "*",
+      "drutiny/aws": "*",
+      "drutiny/bulk": "*",
+      "drutiny/cloudflare": "*",
+      "drutiny/codeclimate": "*",
+      "drutiny/content": "*",
+      "drutiny/domo": "*",
+      "drutiny/junit": "*",
+      "drutiny/local-php-security-checker": "*",
+      "drutiny/page-speed-insights": "*",
+      "drutiny/pantheon": "*",
+      "drutiny/plugin-distro-common": "*"
     },
     "autoload": {
         "psr-4": {
             "Drutiny\\": "src/",
-            "DrutinyTests\\": "tests/src/"
+            "DrutinyTests\\": "tests/src/",
+            "Drutiny\\Acquia\\": "packages/acquia/src/",
+            "Drutiny\\Aws\\": "packages/aws/src/",
+            "Drutiny\\Bulk\\": "packages/bulk/src/",
+            "Drutiny\\Cloudflare\\": "packages/cloudflare/src/",
+            "Drutiny\\CodeClimate\\": "packages/codeclimate/src/",
+            "Drutiny\\JUnit\\": "packages/junit/src/",
+            "Drutiny\\LocalPhpSecurityChecker\\": "packages/local-php-security-checker/src/",
+            "Drutiny\\Pantheon\\": "packages/pantheon/src/",
+            "Drutiny\\Plugin\\DistroCommon\\": "packages/plugin-distro-common/src/"
         },
         "files": ["src/functions.php"]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DrutinyTests\\Acquia\\": "packages/acquia/tests/src/"
+        }
     },
     "bin": ["bin/drutiny", "bin/build_phar", "bin/drutiny-packager"],
     "require-dev": {
