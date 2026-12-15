@@ -31,7 +31,7 @@ class ProfilePushCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->addArgument(
@@ -63,7 +63,7 @@ class ProfilePushCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->initLanguage($input);
         $remote = $this->getPushSource($input, $output);

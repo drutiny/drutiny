@@ -26,7 +26,7 @@ class ProfileShowCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('profile:show')
@@ -49,7 +49,7 @@ class ProfileShowCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->initLanguage($input);
 

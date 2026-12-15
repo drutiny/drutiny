@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Reference;
 #[CompilerPass(type: PassConfig::TYPE_OPTIMIZE)]
 class AddPluginCommandsPass implements CompilerPassInterface
 {
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         foreach ($container->getParameter('plugin.collections') as $id => $class_name) {
             $listCommandDefinition = new Definition(Command::class);
@@ -34,9 +34,9 @@ class AddPluginCommandsPass implements CompilerPassInterface
             $container->setDefinition($deleteCommandDefinitionId = 'command.delete.'.$id, $deleteCommandDefinition);
             
             $container->getDefinition(Application::class)
-                      ->addMethodCall('add', [new Reference($listCommandDefinitionId)])
-                      ->addMethodCall('add', [new Reference($addCommandDefinitionId)])
-                      ->addMethodCall('add', [new Reference($deleteCommandDefinitionId)]);
+                      ->addMethodCall('addCommand', [new Reference($listCommandDefinitionId)])
+                      ->addMethodCall('addCommand', [new Reference($addCommandDefinitionId)])
+                      ->addMethodCall('addCommand', [new Reference($deleteCommandDefinitionId)]);
         }
     }
 }

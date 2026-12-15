@@ -8,7 +8,6 @@ parameters:
   twig.debug: true
   twig.strict: true
   phpunit.testing: true
-  async.enabled: false
   profile.allow_list: [ empty, test ]
   log.name: phpunit
 

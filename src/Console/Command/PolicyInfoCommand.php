@@ -36,7 +36,7 @@ class PolicyInfoCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('policy:info')
@@ -52,7 +52,7 @@ class PolicyInfoCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         

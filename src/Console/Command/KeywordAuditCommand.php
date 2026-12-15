@@ -44,7 +44,7 @@ class KeywordAuditCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('keyword:audit')
@@ -88,7 +88,7 @@ class KeywordAuditCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->progressBar->start();
         $this->initLanguage($input);

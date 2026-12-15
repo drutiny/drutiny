@@ -30,7 +30,7 @@ class AuditListCommand extends DrutinyBaseCommand
     /**
      * @inheritdoc
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('audit:list')
@@ -41,7 +41,7 @@ class AuditListCommand extends DrutinyBaseCommand
     /**
      * @inheritdoc
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Get audit classes from the AuditFactory registry keys (includes old renamed class names)
         $audits = array_keys($this->auditFactory->registry);

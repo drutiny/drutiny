@@ -36,7 +36,7 @@ class PolicyDownloadCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('policy:download')
@@ -57,7 +57,7 @@ class PolicyDownloadCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->initLanguage($input);
         $render = new SymfonyStyle($input, $output);

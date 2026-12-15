@@ -32,7 +32,7 @@ class AuditInfoCommand extends Command
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('audit:info')
@@ -47,7 +47,7 @@ class AuditInfoCommand extends Command
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $audit = AuditClass::fromClass($input->getArgument('audit'));
         $reflection = new \ReflectionClass($audit->name);

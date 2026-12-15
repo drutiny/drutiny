@@ -19,7 +19,7 @@ class AuditPolicyLibraryCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('policy:library:audit')
@@ -28,7 +28,7 @@ class AuditPolicyLibraryCommand extends Command
         parent::configure();
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
 

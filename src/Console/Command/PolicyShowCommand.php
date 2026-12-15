@@ -31,7 +31,7 @@ class PolicyShowCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('policy:show')
@@ -54,7 +54,7 @@ class PolicyShowCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->initLanguage($input);
         $policy = $this->policyFactory->loadPolicyByName($input->getArgument('policy'));

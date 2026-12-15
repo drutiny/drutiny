@@ -75,7 +75,7 @@ class ProfileRunCommand extends DrutinyBaseCommand
     /**
      * @inheritdoc
      */
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
 
@@ -216,7 +216,7 @@ class ProfileRunCommand extends DrutinyBaseCommand
     /**
      * {@inheritdoc}
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (count($input->getOption('uri')) > 1 && in_array('terminal', $input->getOption('format'))) {
             throw new InvalidArgumentException("format option is required when passing multiple URIs.");

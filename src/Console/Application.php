@@ -47,7 +47,7 @@ class Application extends BaseApplication
     /**
      * {@inheritdoc}
      */
-    public function doRun(InputInterface|null $input = null, ?OutputInterface $output = null)
+    public function doRun(InputInterface $input, OutputInterface $output): int
     {
         if ($this->registrationErrors) {
             $this->renderRegistrationErrors($input, $output);
@@ -66,7 +66,7 @@ class Application extends BaseApplication
     /**
      * {@inheritdoc}
      */
-    protected function doRunCommand(Command $command, InputInterface $input, OutputInterface $output)
+    protected function doRunCommand(Command $command, InputInterface $input, OutputInterface $output): int
     {
         ErrorHandler::register($this->container->get(LoggerInterface::class)->withName('php'));
         $startTimer = microtime(true);

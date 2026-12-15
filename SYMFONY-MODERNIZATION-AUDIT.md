@@ -1,0 +1,112 @@
+# Symfony modernization audit
+
+**Repository snapshot:** 2026-12-16  
+**Scope:** Symfony Console, DependencyInjection, related component versions, and opportunities to replace custom wiring with Symfony facilities.  
+**Implementation status:** The Symfony 8.2 upgrade is being implemented on branch `4.x-symfony-upgrade-8.2`. The dependency update, Symfony 8 API compatibility changes, and removal of the incompatible `fiasco/async` dependency are complete; the full PHPUnit suite passes.
+
+## Executive summary
+
+The project already uses Symfony components extensively and has a compiled DependencyInjection container, compiler passes, autowiring, autoconfiguration, command tags, and Symfony's Cache, Config, Console, EventDispatcher, Filesystem, Finder, Process, and Yaml components. The main opportunity is not to introduce the full Symfony FrameworkBundle, but to reduce the amount of custom service discovery and container access built around the components already in use, and selectively adopt useful Symfony 8 Console features.
+
+The audit baseline declared PHP `^8.1` and Symfony components `^6.0`, with the main Symfony components on the 6.4 line. The implementation now targets **Symfony 8.2**, followed by **Symfony 8.4 LTS when it lands in November 2027**. The root [composer.json](composer.json) now requires PHP `^8.4.1` and Symfony `^8.2` for the compatible direct components; Composer resolves `symfony/yaml` to 7.4 because `cebe/php-openapi` does not yet allow Yaml 8. The full PHPUnit suite passes on PHP 8.5.12.
+
+**Support-window note:** Symfony 8.2 is maintained only through **July 2027**. Symfony 8.3 is scheduled for **May 2027** and is maintained through January 2028. To avoid a gap before the planned November 2027 LTS, schedule an 8.3 bridge upgrade by July 2027, then move to 8.4 LTS when it is released. Reconfirm exact release dates and PHP requirements against Symfony's release calendar at each transition.
+
+## Upgrade assessment
+
+| Stage | Target | Timing and constraint |
+|---|---|---|
+| Current upgrade | Symfony 8.2.1 | Current stable; Console and DependencyInjection packages require PHP >=8.4.1. |
+| Support bridge | Symfony 8.3 | Scheduled May 2027; upgrade before 8.2 support ends in July 2027. |
+| Planned LTS | Symfony 8.4 | Target when released in November 2027; confirm the final PHP floor and package constraints then. |
+
+Version data is from the Symfony [release page](https://symfony.com/releases), [8.2 release details](https://symfony.com/releases/8.2), current [Console](https://packagist.org/packages/symfony/console) and [DependencyInjection](https://packagist.org/packages/symfony/dependency-injection) package metadata, and the [Symfony 8.2 Console documentation](https://symfony.com/doc/8.2/console.html), checked on the date above.
+
+### Dependency implications
+
+- **Completed:** The root manifest now targets Symfony `^8.2` for the compatible direct components and PHP `^8.4.1`. Yaml remains `^7.4 || ^8.0` because `cebe/php-openapi` currently constrains it to 7.x.
+- For Symfony 8.2, update the Symfony components together rather than attempting only Console and DependencyInjection. Console 8.2 excludes DI versions below 8.2 and EventDispatcher versions below 8.1. DI 8.2 excludes Config versions below 8.2. Config 8.2 requires Filesystem 7.4 or 8.x, so the existing `^6.0` Filesystem constraint also blocks that combination.
+- DI 8.2.1 requires `symfony/service-contracts` `^3.8.1` and `symfony/var-exporter` `^8.1`; Console 8.2.1 accepts `symfony/string` `^7.4.6` or `^8.0.6`, and depends on the deprecation and service contracts plus PHP polyfills. Let Composer resolve these transitive dependencies rather than adding direct requirements without a direct code use. The lock currently has contracts 3.8.1, string 7.4.26, and var-exporter 7.4.22 ([composer.lock](composer.lock#L4074), [composer.lock](composer.lock#L4162), [composer.lock](composer.lock#L4420)).
+- **Completed:** The root PHP floor and Symfony component constraints have been updated. The separately maintained package manifests remain unchanged, as their compatibility policies are independent of this root upgrade.
+- Check separately maintained package manifests as well: [packages/bulk/composer.json](packages/bulk/composer.json#L19) allows Console only through 6.x, and [packages/plugin-distro-common/composer.json](packages/plugin-distro-common/composer.json#L17) allows Yaml only through 3.x. Their compatibility policies may differ from the root package and should not be silently broadened.
+- There are other third-party dependencies and development-version constraints in the root manifest. Use Composer's conflict diagnostics to identify actual blockers rather than assuming these are compatible or incompatible.
+
+### Upgrade workflow and validation
+
+1. **Completed:** Set the root PHP floor to `^8.4.1` and updated compatible Symfony component constraints to `^8.2`.
+2. **Completed:** Resolved Composer conflicts by replacing `fiasco/async`; its EventDispatcher 6 constraint prevented the Symfony 8.2 component set from resolving.
+3. **Completed:** Updated `composer.lock` and adjusted application APIs to Symfony 8 signatures, including compiler passes and Console command hooks.
+4. **Validated:** `composer validate --no-check-publish` and `composer check-platform-reqs` passed; `php bin/drutiny list` works; the full PHPUnit suite passes (73 tests, 502 assertions) on PHP 8.5.12.
+5. **Remaining:** Adopt the Symfony 8 feature opportunities below incrementally; they are not prerequisites for this dependency upgrade.
+6. Track the 8.3 release and support deadline; perform the bridge upgrade by July 2027. Re-run the same compatibility and deprecation checks against 8.4 LTS when it becomes available in November 2027.
+
+## Symfony 8 feature adoption
+
+Prioritize features that remove existing custom wiring or simplify related command flows; avoid adopting a feature solely because it is new.
+
+- **Lazy command loading:** Symfony's Console documentation supports `#[AsCommand]` metadata and `ContainerCommandLoader` in standalone applications. The upgrade now registers commands using `Application::addCommand()` from `AddConsoleCommandPass`; evaluate replacing eager registration with a command-name-to-service map and loader. This can defer command construction until invocation while preserving the custom `Application` lifecycle hooks. Keep eager registration if plugin commands cannot provide stable names at compile time.
+- **Subcommands and method-based commands:** Symfony 8.2 adds built-in command subcommand trees; method-based commands arrived in 8.1. Assess whether tightly related command families can share dependencies and use a class with attributed methods instead of separate boilerplate command classes. In particular, review the generated list/add/delete commands in `AddPluginCommandsPass`; preserve separate services where each plugin collection requires distinct runtime context.
+- **Typed command arguments and options:** For commands with repetitive `InputDefinition`/`configure()` plumbing, assess the Console argument/option attributes and method-based command invocation to bind typed inputs directly. Keep `InputInterface` for commands with highly dynamic input definitions.
+- **Dynamic command help:** Symfony 8.2 allows callable command descriptions/help text. Consider this for plugin-derived command metadata only if help currently duplicates configuration or becomes stale; otherwise static `#[AsCommand]` metadata is simpler.
+- **Command concurrency:** Symfony 8.2 adds a TTL argument to `LockableTrait::lock()`. Evaluate it for commands that mutate shared state and may overlap (such as update or cleanup jobs). Add `symfony/lock` and configure a shared lock store only if the required cross-process or cross-host semantics justify the dependency; an in-process or local-file lock is not sufficient for distributed coordination.
+- **Modern DI injection:** Use autowiring and autoconfiguration, `#[AsCommand]`, tagged iterators/locators, and constructor injection to replace generic compiler-pass and container lookups. These are established Symfony DI patterns rather than all being new in 8.2; the upgrade is an opportunity to standardize on them.
+
+## Design and code-reduction opportunities
+
+### 1. Reduce global container access — highest leverage
+
+The service defaults make every service public, and the container itself is aliased under several container interfaces in [drutiny.yml](drutiny.yml#L46-L49) and [drutiny.yml](drutiny.yml#L91-L102). Many classes then use `ContainerInterface::get()` to resolve services dynamically. This bypasses constructor type checking and keeps the service container coupled to application code.
+
+Prefer private services by default, constructor injection of the concrete dependency or a narrow interface, and explicit factories for genuinely dynamic construction. Symfony's best-practices guide specifically recommends private services and autowiring/autoconfiguration. Keep a narrowly scoped service locator only where the input truly selects a service at runtime.
+
+### 2. Replace hand-built registries with tagged iterators/locators where possible
+
+The project builds several registries by scanning service tags, storing IDs in container parameters, then resolving them later. Examples include `TagCollectionPass` ([source](src/DependencyInjection/TagCollectionPass.php#L14-L35)), `CacheFactory` ([source](src/CacheFactory.php#L9-L43)), and the registry consumers in `DomainSource` and `StoreFactory`. Symfony's tagged iterators and tagged locators, with autoconfiguration or `#[AutoconfigureTag]`, can remove parameter plumbing and repeated `container->get()` calls.
+
+Apply this selectively. Domain-specific identifiers, aliases, plugin activation rules, and validation are real application behavior and may still belong in a registry or factory. Reduce only the generic service-discovery and resolution code.
+
+### 3. Simplify command wiring and injection
+
+Commands are tagged through `_instanceof` and registered by a custom compiler pass. The Symfony 8 upgrade removed the legacy `ContainerAwareInterface` reflection/injection branch and now uses the supported `Application::addCommand()` API ([AddConsoleCommandPass](src/DependencyInjection/AddConsoleCommandPass.php)). `AbstractBaseCommand` still provides a property-based service-loading mechanism ([source](src/Console/Command/AbstractBaseCommand.php#L20-L52)), which remains a candidate for gradual migration to constructor injection.
+
+Move commands toward constructor injection and Symfony's native command/autoconfiguration conventions (including `#[AsCommand]` where useful). Remove the legacy container-aware branch and property autoload mechanism incrementally as callers migrate. Retain the custom application behavior that is actually needed—such as logging, timing, and command lifecycle events—rather than replacing the application wholesale.
+
+### 4. Keep custom compiler passes only for application-specific behavior
+
+The project has multiple passes for tags, sources, plugin attributes, command registration, and service decoration. Some of these are useful product-specific extensions; others recreate standard DI features. Review each pass and classify it as:
+
+- **Keep:** dynamic plugin configuration/activation, custom aliases, or construction rules that cannot be expressed as ordinary service configuration.
+- **Simplify:** generic service tagging, collection injection, and command discovery that can use Symfony autoconfiguration, tagged iterators/locators, and constructor injection.
+
+For example, `AddPluginCommandsPass` creates three command definitions and adds each individually to the application ([source](src/DependencyInjection/AddPluginCommandsPass.php#L16-L40)); this is a candidate for a tagged collection or small command-provider abstraction if the collection API permits it.
+
+### 5. Modernize event contracts
+
+The code dispatches `GenericEvent` instances with string names and array payloads in the Console application ([source](src/Console/Application.php#L50-L60), [source](src/Console/Application.php#L94-L106)) and Kernel ([source](src/Kernel.php#L357-L364)). Introduce small typed event classes for stable domain events and use the dispatcher interface for injection. Existing `EventSubscriberInterface` use is already aligned with Symfony; keep subscribers autoconfigured. This improves discoverability and static analysis, though it is less likely to reduce code than the DI registry work.
+
+### 6. Reuse Symfony's config and filesystem utilities in the bootstrap
+
+The custom [Kernel](src/Kernel.php#L84-L120) discovers extension configuration, decides whether to rebuild, dumps the PHP container, and manages old cache files itself; it also implements extension discovery and refresh logic ([source](src/Kernel.php#L238-L354)). Review whether Symfony Config's `ConfigCache` and resource tracking can replace parts of that cache lifecycle. Symfony Filesystem is already a dependency and registered as a service; use it consistently for filesystem operations where it meaningfully improves error handling and portability.
+
+This is not a recommendation to add FrameworkBundle just to obtain a kernel. The project is a component-based CLI/library, and the existing Kernel may be appropriate for its extension model. First simplify cache invalidation and discovery responsibilities without changing their observable behavior.
+
+### 7. Audit custom audit construction, but preserve its context
+
+`AuditFactory` discovers PHP files, parses class names from source, reflects on constructors, resolves dependencies from the container, then applies `UseService` injection ([source](src/AuditFactory.php#L28-L77), [source](src/AuditFactory.php#L141-L179)). This is substantial bespoke service construction. Where audits can be registered as services, a tagged service locator plus a dedicated factory that supplies the target/policy context could reduce reflection and container-resolution logic.
+
+Do not treat this as a mechanical replacement: audits are extension-discovered and instantiated with per-run target context, so their lifecycle may differ from ordinary shared services. Preserve those semantics and test extension loading, aliases, and non-shared instances before removing the current path.
+
+## Priority and risk
+
+1. **Upgrade prerequisite:** raise and verify the PHP floor, resolve Composer blockers, and move all intended Symfony components to 8.2.
+2. **High leverage, moderate migration risk:** narrow container access and adopt tagged locators/iterators; keep dynamic factories only for contextual creation.
+3. **Moderate leverage, low-to-moderate risk:** migrate command constructors, assess lazy loading and 8.x command features, and retain custom lifecycle instrumentation.
+4. **Moderate risk:** replace or refine Kernel cache/discovery logic only with tests for environment changes, extension config changes, and production cache behavior.
+5. **Lower code reduction, architecture benefit:** typed events.
+6. **Support maintenance:** schedule Symfony 8.3 by July 2027, then Symfony 8.4 LTS when it is released.
+
+The Symfony [best-practices guide](https://symfony.com/doc/current/best_practices.html) supports the direction above: autowiring/autoconfiguration, private services, minimal service configuration, and explicit configuration boundaries. Apply those principles in ways compatible with this library's extension and plugin model rather than adopting the full web-application structure.
+
+## Audit caveat
+
+The worktree was already substantially modified before this report was created, including `composer.json`, `src/Kernel.php`, documentation, package files, and many deletions. This report describes the current working-tree contents; it does not assert that every observation matches the committed baseline. No pre-existing changes were reverted or altered.

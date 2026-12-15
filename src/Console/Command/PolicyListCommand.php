@@ -33,7 +33,7 @@ class PolicyListCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('policy:list')
@@ -69,7 +69,7 @@ class PolicyListCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $format = strtolower($input->getOption('format'));
         if (!in_array($format, ['table', 'json', 'yaml', 'csv'], true)) {

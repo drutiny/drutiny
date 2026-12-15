@@ -48,7 +48,7 @@ twig.templates     | ['%drutiny_core_dir%/twig', '%drutiny_core_dir%/twig/report
 twig.cache         | '%drutiny_config_dir%/twig'               | Location where to find twig cache.
 twig.debug         | true                                      | Turn on twig debugging.
 twig.strict        | true                                      | Whether twig is strict or relazed.
-async.forks        | 7                                         | Max number of forks to run in parallel
+process.max_concurrency | 7                                    | Maximum number of child processes to run in parallel
 language_default   | en                                        | The default language to operate in.
 progress_bar.template | %%message%%\n%%current%%/%%max%% [%%bar%%] %%percent:3s%%%% %%elapsed:6s%% | The template to use for the progress bar.
 

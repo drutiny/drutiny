@@ -25,7 +25,7 @@ class ExpressionReferenceCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('expression:reference')
@@ -36,7 +36,7 @@ class ExpressionReferenceCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $pass = new TwigEvaluatorPass();
         $rows = [];

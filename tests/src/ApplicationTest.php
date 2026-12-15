@@ -16,11 +16,22 @@ class ApplicationTest extends KernelTestCase
     {
         $this->assertTrue($this->container->getParameter('phpunit.testing'));
         $this->assertEquals(0, $this->container->getParameter('cache.ttl'));
-        $this->assertFalse($this->container->getParameter('async.enabled'));
         $this->assertFalse($this->container->getParameter('twig.cache'));
         $list = $this->container->getParameter('profile.allow_list');
         $this->assertIsArray($list);
         $this->assertContains('test', $list);
+    }
+
+    public function testStatusCommandDoesNotRequireAsyncForkService(): void
+    {
+        $input = new ArrayInput([
+            'command' => 'status',
+        ]);
+
+        $code = $this->application->run($input, $this->output);
+
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString('PHP Version', $this->output->fetch());
     }
 
   /**

@@ -24,7 +24,7 @@ class PharExtractCommand extends DrutinyBaseCommand
     /**
      * {@inheritdoc}
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('phar-extract')
@@ -35,7 +35,7 @@ class PharExtractCommand extends DrutinyBaseCommand
     /**
      * {@inheritdoc}
      */
-    public function isEnabled()
+    public function isEnabled(): bool
     {
         return !empty(Phar::running());
     }
@@ -43,7 +43,7 @@ class PharExtractCommand extends DrutinyBaseCommand
     /**
      * {@inheritdoc}
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         $release_dir = $this->settings->get('drutiny_releases_dir');

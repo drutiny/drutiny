@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 class PluginArgumentsPass implements CompilerPassInterface
 {
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         $registry = [];
         $useServices = [];

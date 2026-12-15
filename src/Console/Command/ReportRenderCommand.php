@@ -39,7 +39,7 @@ class ReportRenderCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this->addArgument('json-file', InputArgument::REQUIRED, 'The json file rendered by profile:run.');
         $this->addOption(

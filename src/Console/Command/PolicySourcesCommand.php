@@ -26,7 +26,7 @@ class PolicySourcesCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('policy:sources')
@@ -37,7 +37,7 @@ class PolicySourcesCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         foreach ($this->policyFactory->sources as $source) {
             $driver = $this->policyFactory->getSource($source->name);

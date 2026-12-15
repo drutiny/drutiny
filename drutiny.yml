@@ -33,10 +33,7 @@ parameters:
   twig.cache: '%drutiny_config_dir%/twig'
   twig.debug: true
   twig.strict: false
-  async.forks: 7
-  async.timeout: 3600
-  # Change this to false if you want to disable asynchronous forking.
-  async.enabled: true
+  process.max_concurrency: 7
   language_default: en
   progress_bar.template: |
     %%message%%
@@ -102,14 +99,6 @@ services:
     Symfony\Component\DependencyInjection\TaggedContainerInterface:
       alias: service_container
     
-    Async\ForkManager:
-      shared: false
-      class: Async\ForkManager
-      calls:
-          - [setMaxForks, ['%async.forks%']]
-          - [setWaitTimeout, ['%async.timeout%']]
-          - [setAsync, ['%async.enabled%']]
-
     cache.filesystem:
       tags: ['cache']
       class: Symfony\Component\Cache\Adapter\FilesystemAdapter

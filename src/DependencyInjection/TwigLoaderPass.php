@@ -11,7 +11,7 @@ class TwigLoaderPass implements CompilerPassInterface
     /**
      * You can modify the container here before it is dumped to PHP code.
      */
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         $definition = $container->getDefinition('twig.loader');
         foreach ($container->findTaggedServiceIds('twig.loader', true) as $id => $events) {

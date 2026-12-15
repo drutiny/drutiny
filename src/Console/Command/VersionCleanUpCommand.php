@@ -34,7 +34,7 @@ class VersionCleanUpCommand extends DrutinyBaseCommand
     /**
      * {@inheritdoc}
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this->addArgument('version_constraint', InputArgument::OPTIONAL, 'A semver constraint for releases to comply with or be removed.')
             ->addOption('before', 'b', InputOption::VALUE_OPTIONAL, 'Delete versions installed before this given date.');
@@ -43,7 +43,7 @@ class VersionCleanUpCommand extends DrutinyBaseCommand
     /**
      * {@inheritdoc}
      */
-    public function isEnabled()
+    public function isEnabled(): bool
     {
         return file_exists($this->settings->get('drutiny_releases_dir'));
     }
@@ -51,7 +51,7 @@ class VersionCleanUpCommand extends DrutinyBaseCommand
     /**
      * {@inheritdoc}
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         $release_dir = $this->settings->get('drutiny_releases_dir');

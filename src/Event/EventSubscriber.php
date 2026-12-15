@@ -14,7 +14,7 @@ class EventSubscriber implements EventSubscriberInterface
      *
      * @return array of events and callbacks.
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             // Status checks.

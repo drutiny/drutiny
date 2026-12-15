@@ -14,7 +14,7 @@ class UseServiceAttributePass implements CompilerPassInterface
     /**
      * Decorate services with the UseService attribute.
      */
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         foreach ($container->getDefinitions() as $service_id => $definition) {
             if (!$class = $definition->getClass()) {

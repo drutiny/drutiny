@@ -31,7 +31,7 @@ class DomainSourceListCommand extends Command
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
 
@@ -58,7 +58,7 @@ class DomainSourceListCommand extends Command
   /**
    * {@inheritdoc}
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $console = new SymfonyStyle($input, $output);
         $target = $this->targetFactory->create($input->getArgument('target'));

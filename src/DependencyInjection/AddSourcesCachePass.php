@@ -13,7 +13,7 @@ class AddSourcesCachePass implements CompilerPassInterface
     /**
      * You can modify the container here before it is dumped to PHP code.
      */
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         foreach ($container->findTaggedServiceIds('policy.source', true) as $id => $events) {
             $definition = $container->getDefinition($id);

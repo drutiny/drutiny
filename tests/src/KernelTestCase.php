@@ -47,7 +47,7 @@ abstract class KernelTestCase extends TestCase
             public function __construct(protected MockBuilder $builder)
             {
             }
-            public function process(ContainerBuilder $container)
+            public function process(ContainerBuilder $container): void
             {
                 $container->set(LocalCommand::class, $this->builder
                             ->onlyMethods(['run'])

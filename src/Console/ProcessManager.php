@@ -39,6 +39,7 @@ class ProcessManager
 
     public function __construct(protected LoggerInterface $logger, protected Settings $settings)
     {
+        $this->maxConcurrency = $settings->get('process.max_concurrency');
     }
 
     public function add(Process $process, ?string $name = null): self

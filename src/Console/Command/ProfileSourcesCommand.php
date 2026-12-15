@@ -26,7 +26,7 @@ class ProfileSourcesCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('profile:sources')
@@ -37,7 +37,7 @@ class ProfileSourcesCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         foreach ($this->profileFactory->sources as $source) {
             $rows[] = [$source->name, get_class($this->profileFactory->getSource($source->name)), $source->weight];

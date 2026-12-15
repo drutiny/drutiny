@@ -28,7 +28,7 @@ class TargetSourceListCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('target:list')
@@ -43,7 +43,7 @@ class TargetSourceListCommand extends DrutinyBaseCommand
   /**
    * @inheritdoc
    */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $source = $input->getArgument('source');
         $target = $this->targetFactory->mock($input->getArgument('source'));
