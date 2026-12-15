@@ -2,7 +2,6 @@
 
 namespace Drutiny\Report\Format;
 
-use Fiasco\SymfonyConsoleStyleMarkdown\Renderer;
 use Drutiny\Attribute\AsFormat;
 use Drutiny\Report\RenderedReport;
 use Drutiny\Report\Report;
@@ -27,7 +26,7 @@ class Terminal extends Markdown
     public function render(Report $report):RenderedReport
     {
         parent::render($report);
-        $this->buffer->write(Renderer::createFromMarkdown($this->buffer->fetch()));
+        $this->buffer->write(TerminalMarkdownRenderer::render($this->buffer->fetch()));
         return new RenderedReport('terminal', $this->buffer);
     }
 }

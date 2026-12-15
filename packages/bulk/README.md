@@ -22,10 +22,10 @@ individual jobs to the queue one at a time or send a batch of jobs using a file.
 
 ### Sending an individual jobs
 
-     drutiny bulk:queue my_custom_profile @sitealias.dev -f html -f csv
+     drutiny bulk:queue my_custom_profile @sitealias.dev -f html -f json
 
 The above command will send a job to the queue to `profile:run` the `my_custom_profile`
-profile against the `@sitealias.dev` target and render the results in html and csv formats.
+profile against the `@sitealias.dev` target and render the results in html and json formats.
 
 ### Sending a batch of jobs
 

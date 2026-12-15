@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aeb7527244a309b7f446381f3a10d904",
+    "content-hash": "dc0433b9ab2e516150e22206d6e651cb",
     "packages": [
         {
             "name": "cebe/php-openapi",
@@ -290,90 +290,6 @@
             ],
             "time": "2026-02-18T15:50:20+00:00",
             "published-time": "2026-02-18T15:50:38+00:00"
-        },
-        {
-            "name": "fiasco/symfony-console-style-markdown",
-            "version": "1.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/fiasco/symfony-console-style-markdown.git",
-                "reference": "c11cc4fa694f72e230d775d1bd40f748b6679936"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/fiasco/symfony-console-style-markdown/zipball/c11cc4fa694f72e230d775d1bd40f748b6679936",
-                "reference": "c11cc4fa694f72e230d775d1bd40f748b6679936",
-                "shasum": ""
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Fiasco\\SymfonyConsoleStyleMarkdown\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "Josh Waihi",
-                    "email": "joshwaihi@gmail.com"
-                }
-            ],
-            "description": "A Symfony Console Style extension to support Markdown formatting.",
-            "support": {
-                "issues": "https://github.com/fiasco/symfony-console-style-markdown/issues",
-                "source": "https://github.com/fiasco/symfony-console-style-markdown/tree/master"
-            },
-            "time": "2019-08-09T04:10:21+00:00",
-            "published-time": "2019-08-09T04:10:41+00:00"
-        },
-        {
-            "name": "fiasco/tabular-openapi",
-            "version": "dev-main",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/fiasco/tabular-openapi.git",
-                "reference": "37eb0c6aa617a9ca1616c34a9cc55c9c48fa3d9c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/fiasco/tabular-openapi/zipball/37eb0c6aa617a9ca1616c34a9cc55c9c48fa3d9c",
-                "reference": "37eb0c6aa617a9ca1616c34a9cc55c9c48fa3d9c",
-                "shasum": ""
-            },
-            "require": {
-                "cebe/php-openapi": "^1.7"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^10.0"
-            },
-            "default-branch": true,
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Fiasco\\TabularOpenapi\\": "src/",
-                    "FiascoTests\\TabularOpenapi\\": "tests/src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Josh Waihi",
-                    "email": "joshwaihi@gmail.com"
-                }
-            ],
-            "description": "Convert OpenAPI Schema into a relational table structure",
-            "support": {
-                "issues": "https://github.com/fiasco/tabular-openapi/issues",
-                "source": "https://github.com/fiasco/tabular-openapi/tree/main"
-            },
-            "time": "2023-10-12T00:57:17+00:00",
-            "published-time": "2025-09-12T05:11:12+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
@@ -6146,8 +6062,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "erusev/parsedown": 20,
-        "fiasco/tabular-openapi": 20
+        "erusev/parsedown": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,

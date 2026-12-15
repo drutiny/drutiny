@@ -23,8 +23,6 @@
         "cebe/php-openapi": "^1.7",
         "composer/semver": "^1.4.2",
         "erusev/parsedown": "dev-master#f7285e7",
-        "fiasco/symfony-console-style-markdown": "^1.2",
-        "fiasco/tabular-openapi": "dev-main",
         "guzzlehttp/guzzle": "^7.0",
         "kevinrob/guzzle-cache-middleware": "^6.0",
         "league/html-to-markdown": "^5.2.3",

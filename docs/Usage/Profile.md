@@ -42,12 +42,12 @@ command. See [Target Usage](Target.md) for more information.
 ## Formatting profile reports
 
 Drutiny supports a number of formats. The default formats include terminal
-(default), json, csv, markdown and html. When using `profile:run`you can specify
+(default), json, markdown and html. When using `profile:run` you can specify
 one or more formats to render the report out to. Use the `--format` or `-f`
 options to set a format.
 
 ```
-drutiny profile:run --format=html -f csv <profile:name> <target>
+drutiny profile:run --format=html -f json <profile:name> <target>
 ```
 
 To place a report in a predefined folder, speific the folder name with the `-o`
@@ -84,7 +84,7 @@ a policy you'd like to include in the report, you can use the the include and
 exclude policy options.
 
 ```
-drutiny profile:run --include-policy=<policy:name> --exclude-policy=<policy:name> <profile:name> <target> -f csv
+drutiny profile:run --include-policy=<policy:name> --exclude-policy=<policy:name> <profile:name> <target> -f json
 ```
 
 ## Setting default reports directory

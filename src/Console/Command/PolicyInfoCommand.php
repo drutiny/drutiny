@@ -9,7 +9,7 @@ use Drutiny\Profile;
 use Drutiny\ProfileFactory;
 use Drutiny\ProfileSource\ProfileCompilationException;
 use Drutiny\Report\Format\Markdown;
-use Fiasco\SymfonyConsoleStyleMarkdown\Renderer;
+use Drutiny\Report\Format\TerminalMarkdownRenderer;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -70,8 +70,8 @@ class PolicyInfoCommand extends DrutinyBaseCommand
         $template = $this->twigEnvironment->load('docs/policy.md.twig');
         $markdown = $template->render($policy->export());
 
-        $formatted_output = Renderer::createFromMarkdown(Markdown::formatTables($markdown));
-        $output->writeln((string) $formatted_output);
+        $formatted_output = TerminalMarkdownRenderer::render(Markdown::formatTables($markdown));
+        $output->writeln($formatted_output);
 
         $profiles = array_map(function ($profile) use ($output) {
             try {

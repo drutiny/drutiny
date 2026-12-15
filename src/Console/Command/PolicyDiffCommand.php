@@ -7,7 +7,6 @@ use Drutiny\Policy;
 use Drutiny\PolicyFactory;
 use Drutiny\Profile;
 use Drutiny\ProfileFactory;
-use Fiasco\SymfonyConsoleStyleMarkdown\Renderer;
 use InvalidArgumentException;
 use LogicException;
 use Symfony\Component\Console\Input\InputArgument;

@@ -129,7 +129,6 @@ trait ReportingCommandTrait
             return match ($input->getOption('format')[0]) {
                 'html' => $this->storeFactory->get('fs'),
                 'json' => $this->storeFactory->get('fs'),
-                'csv' => $this->storeFactory->get('fs'),
                 default => $this->storeFactory->get('terminal'),
             };
         }
