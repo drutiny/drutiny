@@ -57,22 +57,28 @@ class TargetMetadataCommand extends DrutinyBaseCommand
    */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->progressBar->start();
-        $this->progressBar->setMessage("Loading target..");
-        $this->progressBar->advance();
-     
+        $showProgress = !in_array($input->getOption('format'), ['json', 'yaml'], true);
+        if ($showProgress) {
+            $this->progressBar->setMessage("Loading target..");
+            $this->progressBar->start(1);
+        }
+
         $target = $this->targetFactory->create(
             $input->getArgument('target'),
             $input->getOption('uri')
         );
-        
-        $this->progressBar->advance();
+        $property_list = $target->getPropertyList();
+
+        if ($showProgress) {
+            $this->progressBar->setMaxSteps(count($property_list) + 1);
+            $this->progressBar->advance();
+        }
 
         $io = new SymfonyStyle($input, $output);
 
         $rows = $object = [];
 
-        foreach ($target->getPropertyList() as $key) {
+        foreach ($property_list as $key) {
             $value = $target->getProperty($key);
             $object[$key] = $value;
             $value = is_object($value) ? '<object> (' . get_class($value) . ')'  : '<'.gettype($value) . '> ' . Yaml::dump($value, 8, 2);
@@ -81,9 +87,15 @@ class TargetMetadataCommand extends DrutinyBaseCommand
                 $value = substr($value, 0, 1024) . '...';
             }
             $rows[] = [$key, $value];
+            if ($showProgress) {
+                $this->progressBar->advance();
+            }
         }
 
-        $this->progressBar->finish();
+        if ($showProgress) {
+            $this->progressBar->finish();
+            $this->progressBar->clear();
+        }
 
         $output->write(match ($input->getOption('format')) {
             'json' => json_encode($object, JSON_PRETTY_PRINT),

@@ -485,10 +485,16 @@ services:
     Symfony\Component\Console\Output\ConsoleOutputInterface:
       alias: Symfony\Component\Console\Output\ConsoleOutput
 
+    progress_bar_output:
+      class: Symfony\Component\Console\Output\OutputInterface
+      factory: ['@Symfony\Component\Console\Output\ConsoleOutput', getErrorOutput]
+
     progress_bar:
       alias: Symfony\Component\Console\Helper\ProgressBar
 
     Symfony\Component\Console\Helper\ProgressBar:
+      arguments:
+        - '@progress_bar_output'
       calls:
         - [setEmptyBarCharacter, ['░']]
         - [setProgressCharacter, ['']]

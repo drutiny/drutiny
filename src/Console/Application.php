@@ -118,7 +118,7 @@ class Application extends BaseApplication
             $this->renderRegistrationErrors($input, $output);
             $this->registrationErrors = [];
         }
-        $this->container->get('logger')->notice("Application Command {command} completed in {runtime} seconds.", [
+        $this->container->get('logger')->debug("Application Command {command} completed in {runtime} seconds.", [
           'command' => $command->getName(),
           'runtime' => ($endTimer-$startTimer),
         ]);

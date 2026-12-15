@@ -152,6 +152,27 @@ class ApplicationTest extends KernelTestCase
         $this->assertStringContainsString('Always pass test policy', $this->output->fetch());
     }
 
+    public function testProfileRunPipeReturnsOnlyEncodedJson(): void
+    {
+        $input = new ArrayInput([
+            'command' => 'profile:run',
+            'profile' => 'test',
+            'target' => 'none:none',
+            '--pipe' => null,
+            '--no-interaction' => null,
+            '--format' => ['json'],
+            '--report-dir' => $this->testTmpDir,
+        ]);
+
+        $code = $this->application->run($input, $this->output);
+        $encoded = $this->output->fetch();
+        $payload = base64_decode($encoded, true);
+
+        $this->assertSame(0, $code);
+        $this->assertNotFalse($payload, $encoded);
+        $this->assertIsArray(json_decode($payload, true));
+    }
+
   /**
    * @coverage Drutiny\Console\Command\ProfileListCommand
    */
@@ -352,5 +373,19 @@ class ApplicationTest extends KernelTestCase
         $this->assertIsInt($code);
         $this->assertStringContainsString('https://foo.example.com/', $this->output->fetch());
         $this->assertEquals(0, $code);
+    }
+
+    public function testTargetMetadataJsonOutputDoesNotIncludeProgress(): void
+    {
+        $input = new ArrayInput([
+            'command' => 'target:info',
+            'target' => 'none:none',
+            '--format' => 'json',
+        ]);
+
+        $code = $this->application->run($input, $this->output);
+
+        $this->assertSame(0, $code);
+        $this->assertIsArray(json_decode($this->output->fetch(), true));
     }
 }

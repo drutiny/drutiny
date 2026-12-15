@@ -81,7 +81,7 @@ class PolicyListCommand extends DrutinyBaseCommand
         $showProgress = $format === 'table';
 
         if ($showProgress) {
-            $this->progressBar->start(4);
+            $this->progressBar->start(2);
         }
 
         $this->initLanguage($input);
