@@ -1,0 +1,38 @@
+parameters:
+  bulk.log.filepath: '%log.directory%/bulk-errors.log.json'
+services:
+  _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        public: true
+
+  Drutiny\Bulk\Commands\WorkCommand:
+    tags: [command]
+  Drutiny\Bulk\Commands\QueueCommand:
+    tags: [command]
+  Drutiny\Bulk\Commands\RunQueueServiceCommand:
+    tags: [command]
+  
+  bulk.logger:
+    class: Monolog\Logger
+    arguments:
+      - 'bulk'
+    calls:
+      - [pushProcessor, ['@Monolog\Processor\PsrLogMessageProcessor']]
+      - [pushHandler, ['@bulk.logger.logfile']]
+
+  bulk.logger.logfile:
+    class: Monolog\Handler\RotatingFileHandler
+    calls:
+      - [setFormatter,['@Monolog\Formatter\JsonFormatter']]
+      - [setLevel, ['%log.level%']]
+    arguments:
+      - '%bulk.log.filepath%'
+      - '%log.max_files%'
+
+  Monolog\Formatter\JsonFormatter:
+  Drutiny\Bulk\QueueService\AmqpService:
+  Drutiny\Bulk\QueueService\AwsSqsService:
+  Drutiny\Bulk\QueueService\QueueServiceFactory:
+  Drutiny\Bulk\EventDispatcher\BulkEventSubscriber:
+    tags: [kernel.event_subscriber]
