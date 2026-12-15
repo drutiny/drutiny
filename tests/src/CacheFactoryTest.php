@@ -4,7 +4,7 @@ namespace DrutinyTests;
 
 use Drutiny\Attribute\Name;
 use Drutiny\CacheFactory;
-use Drutiny\DependencyInjection\CacheLocatorPass;
+use Drutiny\DependencyInjection\RegistryLocatorPass;
 use Drutiny\Settings;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +29,7 @@ class CacheFactoryTest extends TestCase
             ->setSynthetic(true)->setPublic(true)->addTag('cache');
         $container->register(Settings::class)->setSynthetic(true)->setPublic(true);
         $container->register(CacheFactory::class)->setAutowired(true)->setPublic(true);
-        $container->addCompilerPass(new CacheLocatorPass());
+        $container->addCompilerPass(new RegistryLocatorPass('cache', 'cache.registry', CacheFactory::class));
         $container->compile();
 
         $registry = $container->getParameter('cache.registry');

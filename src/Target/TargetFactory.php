@@ -6,7 +6,7 @@ use Drutiny\Audit\TwigEvaluator;
 use Drutiny\Settings;
 use Drutiny\Target\Exception\InvalidTargetException;
 use InvalidArgumentException;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Psr\Container\ContainerInterface;
 
 class TargetFactory
 {

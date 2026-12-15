@@ -2,7 +2,9 @@ compiler_pass:
   event_dispatcher: Symfony\Component\EventDispatcher\DependencyInjection\RegisterListenersPass
   twig: Drutiny\DependencyInjection\TwigLoaderPass
   command: Drutiny\DependencyInjection\AddConsoleCommandPass
-  cache: Drutiny\DependencyInjection\CacheLocatorPass
+  cache:
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['cache', 'cache.registry', Drutiny\CacheFactory]
   http.middleware:
     class: Drutiny\DependencyInjection\TagCollectionPass
     args: ['http.middleware', 'http.middleware.registry']
@@ -10,17 +12,17 @@ compiler_pass:
     class: Drutiny\DependencyInjection\TagCollectionPass
     args: ['source.cache', 'source.cache.registry']
   format:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['format', 'format.registry']
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['format', 'format.registry', Drutiny\Report\FormatFactory]
   service:
     class: Drutiny\DependencyInjection\TagCollectionPass
     args: ['service', 'service.registry']
   store:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['store', 'store.registry', Drutiny\Attribute\AsStore]
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['store', 'store.registry', Drutiny\Report\StoreFactory, Drutiny\Attribute\AsStore]
   target:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['target', 'target.registry']
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['target', 'target.registry', Drutiny\Target\TargetFactory]
   policy:
     class: Drutiny\DependencyInjection\TagCollectionPass
     args: ['policy.source', 'policy.source.registry', Drutiny\Attribute\AsSource]
@@ -28,8 +30,8 @@ compiler_pass:
     class: Drutiny\DependencyInjection\TagCollectionPass
     args: ['profile.source', 'profile.source.registry', Drutiny\Attribute\AsSource]
   domain:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['domain_list', 'domain_list.registry',  Drutiny\Attribute\Name]
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['domain_list', 'domain_list.registry', Drutiny\DomainSource, Drutiny\Attribute\Name]
   plugin.arguments: Drutiny\DependencyInjection\PluginArgumentsPass
   plugin.command: Drutiny\DependencyInjection\AddPluginCommandsPass
   twig.eval: Drutiny\DependencyInjection\TwigEvaluatorPass

@@ -29,7 +29,7 @@ use Symfony\Component\Process\Process;
     description: "the date updates were last checked.",
     type: FieldType::STATE
 )]
-#[Autoconfigure(constructor: 'create')]
+#[Autoconfigure(constructor: 'createFromServices')]
 class UpdateManager
 {
 
@@ -62,16 +62,34 @@ class UpdateManager
         ]);
     }
 
-    public static function create(ContainerInterface $container, DrutinyPlugin $plugin):self
+    /**
+     * @deprecated Use createFromServices() with explicit dependencies.
+     */
+    public static function create(ContainerInterface $container, DrutinyPlugin $plugin): self
+    {
+        return static::createFromServices(
+            $container->get(Application::class),
+            $plugin,
+            $container->get(LoggerInterface::class),
+            $container->get(Client::class),
+        );
+    }
+
+    public static function createFromServices(
+        Application $app,
+        DrutinyPlugin $plugin,
+        LoggerInterface $logger,
+        Client $httpClient,
+    ): self
     {
         $composer_json = json_decode(file_get_contents(DRUTINY_LIB . '/composer.json'), true);
 
         return new static(
             name: $composer_json['name'],
-            app: $container->get(Application::class),
-            httpClient: $container->get(Client::class),
+            app: $app,
+            httpClient: $httpClient,
             plugin: $plugin,
-            logger: $container->get(LoggerInterface::class),
+            logger: $logger,
         );
     }
 

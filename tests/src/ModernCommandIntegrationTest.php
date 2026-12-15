@@ -26,4 +26,16 @@ class ModernCommandIntegrationTest extends KernelTestCase
             $this->assertSame($this->container->get($id), $factory->get($id));
         }
     }
+
+    public function testUpdateManagerAutowiresExplicitServices(): void
+    {
+        $this->assertFalse($this->container->initialized(UpdateManager::class));
+        $manager = $this->container->get(UpdateManager::class);
+
+        $this->assertInstanceOf(UpdateManager::class, $manager);
+        $this->assertInstanceOf(
+            UpdateManager::class,
+            UpdateManager::create($this->container, $this->container->get('plugingithub'))
+        );
+    }
 }

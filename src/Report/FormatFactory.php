@@ -4,7 +4,7 @@ namespace Drutiny\Report;
 
 use Drutiny\Profile\FormatDefinition;
 use Drutiny\Settings;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Psr\Container\ContainerInterface;
 
 class FormatFactory
 {

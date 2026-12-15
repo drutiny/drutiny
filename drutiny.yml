@@ -204,6 +204,12 @@ services:
         - '%log.filepath%'
         - '%log.max_files%'
 
+    logger.php:
+      class: Monolog\Logger
+      shared: false
+      factory: ['@logger', withName]
+      arguments: [php]
+
     Monolog\Handler\StreamHandler:
       alias: logger.logfile
 

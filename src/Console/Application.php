@@ -3,6 +3,7 @@
 namespace Drutiny\Console;
 
 use Monolog\ErrorHandler;
+use Monolog\Handler\AbstractHandler;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Command\Command;
@@ -13,7 +14,8 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\GenericEvent;
 
@@ -24,12 +26,16 @@ class Application extends BaseApplication
 {
     private $registrationErrors = [];
 
+    /** @param \Closure(): LoggerInterface $phpLogger */
     public function __construct(
         string $name,
         string $version,
         protected EventDispatcher $dispatcher,
         protected LoggerInterface $logger,
-        protected ContainerInterface $container
+        #[AutowireServiceClosure('logger.php')]
+        protected \Closure $phpLogger,
+        #[Autowire(service: 'logger.logfile')]
+        protected AbstractHandler $logfile,
     ) {
         parent::__construct($name, $version);
         $this->setDispatcher($dispatcher);
@@ -68,20 +74,20 @@ class Application extends BaseApplication
      */
     protected function doRunCommand(Command $command, InputInterface $input, OutputInterface $output): int
     {
-        ErrorHandler::register($this->container->get(LoggerInterface::class)->withName('php'));
+        ErrorHandler::register(($this->phpLogger)());
         $startTimer = microtime(true);
         switch ($output->getVerbosity()) {
             case OutputInterface::VERBOSITY_VERBOSE:
-                $this->container->get('logger.logfile')->setLevel('NOTICE');
+                $this->logfile->setLevel('NOTICE');
                 break;
             case OutputInterface::VERBOSITY_VERY_VERBOSE:
-                $this->container->get('logger.logfile')->setLevel('INFO');
+                $this->logfile->setLevel('INFO');
                 break;
             case OutputInterface::VERBOSITY_DEBUG:
-                $this->container->get('logger.logfile')->setLevel('DEBUG');
+                $this->logfile->setLevel('DEBUG');
                 break;
             default:
-                $this->container->get('logger.logfile')->setLevel('WARNING');
+                $this->logfile->setLevel('WARNING');
                 break;
         }
 
@@ -110,7 +116,7 @@ class Application extends BaseApplication
             $returnCode = parent::doRunCommand($command, $input, $output);
             $endTimer = microtime(true);
         } catch (\Exception $e) {
-            $this->container->get(LoggerInterface::class)->error($e->getMessage());
+            $this->logger->error($e->getMessage());
             throw $e;
         }
 
@@ -118,7 +124,7 @@ class Application extends BaseApplication
             $this->renderRegistrationErrors($input, $output);
             $this->registrationErrors = [];
         }
-        $this->container->get('logger')->debug("Application Command {command} completed in {runtime} seconds.", [
+        $this->logger->debug("Application Command {command} completed in {runtime} seconds.", [
           'command' => $command->getName(),
           'runtime' => ($endTimer-$startTimer),
         ]);

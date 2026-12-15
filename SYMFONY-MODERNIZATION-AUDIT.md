@@ -59,9 +59,11 @@ The service defaults make every service public, and the container itself is alia
 
 Prefer private services by default, constructor injection of the concrete dependency or a narrow interface, and explicit factories for genuinely dynamic construction. Symfony's best-practices guide specifically recommends private services and autowiring/autoconfiguration. Keep a narrowly scoped service locator only where the input truly selects a service at runtime.
 
+The Console application now receives its logger and log handler directly instead of fetching them from the container. Its PHP error logger is created lazily for each command, retaining the current handlers. The updater's configured factory also receives explicit dependencies; its old container-based factory remains available for compatibility.
+
 ### 2. Replace hand-built registries with tagged iterators/locators where possible
 
-The project builds several registries by scanning service tags, storing IDs in container parameters, then resolving them later. Examples include `TagCollectionPass` ([source](src/DependencyInjection/TagCollectionPass.php#L14-L35)) and the registry consumers in `DomainSource` and `StoreFactory`. Symfony's tagged iterators and tagged locators, with autoconfiguration or `#[AutoconfigureTag]`, can remove parameter plumbing and repeated `container->get()` calls. `CacheFactory` now receives a narrow Symfony service locator built from the existing registry, preserving its service IDs, extension-defined keys, and lazy loading while avoiding access to unrelated services. The registry parameter remains available for compatibility.
+The project builds several registries by scanning service tags and storing IDs in container parameters. `CacheFactory`, `DomainSource`, `StoreFactory`, `FormatFactory`, and `TargetFactory` now receive narrow Symfony service locators built from those registries, preserving service IDs, extension-defined keys, and service lifetimes while avoiding access to unrelated services. The registry parameters remain available for compatibility. Other registries still use `TagCollectionPass` ([source](src/DependencyInjection/TagCollectionPass.php)) and can be evaluated individually for tagged iterators or locators.
 
 Apply this selectively. Domain-specific identifiers, aliases, plugin activation rules, and validation are real application behavior and may still belong in a registry or factory. Reduce only the generic service-discovery and resolution code.
 
