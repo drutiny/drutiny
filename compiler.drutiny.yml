@@ -24,11 +24,11 @@ compiler_pass:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
     args: ['target', 'target.registry', Drutiny\Target\TargetFactory]
   policy:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['policy.source', 'policy.source.registry', Drutiny\Attribute\AsSource]
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['policy.source', 'policy.source.registry', [policy.factory, Drutiny\PolicyFactory], Drutiny\Attribute\AsSource]
   profile:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['profile.source', 'profile.source.registry', Drutiny\Attribute\AsSource]
+    class: Drutiny\DependencyInjection\RegistryLocatorPass
+    args: ['profile.source', 'profile.source.registry', [profile.factory, Drutiny\ProfileFactory], Drutiny\Attribute\AsSource]
   domain:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
     args: ['domain_list', 'domain_list.registry', Drutiny\DomainSource, Drutiny\Attribute\Name]

@@ -3,6 +3,8 @@
 namespace DrutinyTests;
 
 use Drutiny\DomainSource;
+use Drutiny\PolicyFactory;
+use Drutiny\ProfileFactory;
 use Drutiny\Profile\FormatDefinition;
 use Drutiny\Report\Format\JSON;
 use Drutiny\Report\FormatFactory;
@@ -12,6 +14,8 @@ use Drutiny\Report\StoreFactory;
 use Drutiny\Target\TargetFactory;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionProperty;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 
 class RegistryLocatorIntegrationTest extends KernelTestCase
 {
@@ -53,6 +57,27 @@ class RegistryLocatorIntegrationTest extends KernelTestCase
         $this->assertSame($targetRegistry, $targets->getTypes());
         $this->assertSame($this->container->get($targetRegistry['none']), $targets->mock('none'));
         $this->assertSame('none:none', $targets->create('none:none')->getTargetName());
+    }
+
+    #[DataProvider('sourceFactories')]
+    public function testPolicyAndProfileSourcesResolveThroughTheirLocators(string $factoryId, string $registry): void
+    {
+        $sourceRegistry = $this->container->getParameter($registry);
+        $factory = $this->container->get($factoryId);
+
+        $this->assertSame($this->container->get($sourceRegistry['localfs']), $factory->getSource('localfs'));
+
+        $locator = (new ReflectionProperty($factory, 'container'))->getValue($factory);
+        $this->assertInstanceOf(ServiceLocator::class, $locator);
+        $this->assertEqualsCanonicalizing(array_values($sourceRegistry), array_keys($locator->getProvidedServices()));
+    }
+
+    public static function sourceFactories(): iterable
+    {
+        yield 'policy factory' => ['policy.factory', 'policy.source.registry'];
+        yield 'policy factory class' => [PolicyFactory::class, 'policy.source.registry'];
+        yield 'profile factory' => ['profile.factory', 'profile.source.registry'];
+        yield 'profile factory class' => [ProfileFactory::class, 'profile.source.registry'];
     }
 
     #[DataProvider('unknownRegistryNames')]

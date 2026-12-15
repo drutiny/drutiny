@@ -233,7 +233,8 @@ services:
     # Factory for loading profiles from their sources.
     profile.factory:
       class: 'Drutiny\ProfileFactory'
-      arguments: ['@service_container', '@cache.filesystem']
+      arguments:
+        $cache: '@cache.filesystem'
 
     twig.loader:
       class: Twig\Loader\ChainLoader
