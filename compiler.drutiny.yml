@@ -2,9 +2,7 @@ compiler_pass:
   event_dispatcher: Symfony\Component\EventDispatcher\DependencyInjection\RegisterListenersPass
   twig: Drutiny\DependencyInjection\TwigLoaderPass
   command: Drutiny\DependencyInjection\AddConsoleCommandPass
-  cache:
-    class: Drutiny\DependencyInjection\TagCollectionPass
-    args: ['cache', 'cache.registry']
+  cache: Drutiny\DependencyInjection\CacheLocatorPass
   http.middleware:
     class: Drutiny\DependencyInjection\TagCollectionPass
     args: ['http.middleware', 'http.middleware.registry']

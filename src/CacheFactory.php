@@ -15,7 +15,7 @@ class CacheFactory
     }
 
     /**
-     * Get a plugin bu its name.
+     * Get a cache by its service ID.
      */
     public function get(string $name):AdapterInterface
     {
@@ -26,7 +26,7 @@ class CacheFactory
     }
 
     /**
-     * @return Symfony\Contracts\Cache\CacheInterface[]
+     * @return array<string, AdapterInterface>
      */
     public function all(): array
     {
