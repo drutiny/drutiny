@@ -5,7 +5,7 @@
 
 {{ include(template_from_string(audit_response.policy.success)) }}
 
-{% if audit_response.hasWarning %}
+{% if audit_response.state.hasWarning %}
 ##### Warning
 {{ include(template_from_string(audit_response.policy.warning)) }}
 {% endif %}

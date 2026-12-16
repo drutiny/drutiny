@@ -7,24 +7,24 @@ before reattempting the assessment.
 ## Issue Summary
 
 {% include 'report/page/summary_table.md.twig' %}
-{% if assessment.results|filter(r => r.isFailure) is not empty %}
+{% if assessment.results|filter(r => r.state.isFailure) is not empty %}
 ## Issues
-  {% for response in assessment.results|filter(r => r.isFailure) %}
+  {% for response in assessment.results|filter(r => r.state.isFailure) %}
     {{ policy_result(response, assessment) }}
   {% endfor %}
 {% endif %}
 
-{% if assessment.results|filter(r => r.hasWarning) is not empty %}
+{% if assessment.results|filter(r => r.state.hasWarning) is not empty %}
 ## Warnings
-  {% for response in assessment.results|filter(r => r.hasWarning) %}
+  {% for response in assessment.results|filter(r => r.state.hasWarning) %}
     {{ policy_result(response, assessment) }}
   {% endfor %}
 {% endif %}
 
 
-{% if assessment.results|filter(r => r.hasError) is not empty %}
+{% if assessment.results|filter(r => r.state.hasError) is not empty %}
 ## Errors
-  {% for response in assessment.results|filter(r => r.hasError) %}
+  {% for response in assessment.results|filter(r => r.state.hasError) %}
     {{ policy_result(response, assessment) }}
   {% endfor %}
 {% endif %}

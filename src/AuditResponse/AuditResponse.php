@@ -36,23 +36,6 @@ class AuditResponse implements ExportableInterface
     }
 
     /**
-     * Get the AudiResponse Policy.
-     * @deprecated use policy attribute.
-     */
-    public function getPolicy():Policy
-    {
-        return $this->policy;
-    }
-
-    /**
-     * @deprecated use tokens attribute.
-     */
-    public function getTokens():array
-    {
-        return $this->tokens;
-    }
-
-    /**
      * Get the exception message if present.
      */
     public function getExceptionMessage():string
@@ -70,62 +53,6 @@ class AuditResponse implements ExportableInterface
             'warning-fail' => 'failure',
             default => $type
         };
-    }
-
-    /**
-     * @deprecated use state property.
-     */
-    public function isSuccessful():bool
-    {
-        return $this->state->isSuccessful();
-    }
-
-    /**
-     * @deprecated use state property.
-     */
-    public function isFailure():bool
-    {
-        return $this->state->isFailure();
-    }
-
-    /**
-     * @deprecated use state property.
-     */
-    public function isNotice():bool
-    {
-        return $this->state->isNotice();
-    }
-
-    /**
-     * @deprecated use state property.
-     */
-    public function hasWarning():bool
-    {
-        return $this->state->hasWarning();
-    }
-
-    /**
-     * @deprecated use state property.
-     */
-    public function hasError():bool
-    {
-        return $this->state->hasError();
-    }
-
-    /**
-     * @deprecated use state property.
-     */
-    public function isNotApplicable():bool
-    {
-        return $this->state->isNotApplicable();
-    }
-
-    /**
-     * @deprecated use state property.
-     */
-    public function isIrrelevant():bool
-    {
-        return $this->state->isIrrelevant();
     }
 
     public function getSeverity():string

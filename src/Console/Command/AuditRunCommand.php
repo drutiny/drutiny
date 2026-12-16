@@ -143,13 +143,13 @@ class AuditRunCommand extends DrutinyBaseCommand
         $report = $this->reportFactory->create($profile, $target);
 
         $style = new SymfonyStyle($input, $output);
-        if ($report->results[$policy->name]->isIrrelevant()) {
+        if ($report->results[$policy->name]->state->isIrrelevant()) {
             $style->warning("Policy {$policy->name} was evaluated as irrelevant for the target " . $target->getId());
             if (isset($report->results[$policy->name]->tokens['exception'])) {
                 $style->error($report->results[$policy->name]->tokens['exception']);
             }
             return 0;
-        } elseif ($report->results[$policy->name]->hasError()) {
+        } elseif ($report->results[$policy->name]->state->hasError()) {
             $style->error("Policy $policy->name has an error for the target " . $target->getId());
             $tokens = $report->results[$policy->name]->tokens;
             $style->error($tokens['exception_type'] .': '.$tokens['exception']);

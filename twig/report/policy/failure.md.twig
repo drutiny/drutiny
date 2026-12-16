@@ -4,7 +4,7 @@
 {{ include(template_from_string(audit_response.policy.description, "description.field on failure.md.twig"))|raw }}
 {{ include(template_from_string(audit_response.policy.failure, "failure.field on failure.md.twig"))|raw }}
 
-{% if audit_response.hasWarning %}
+{% if audit_response.state.hasWarning %}
 ##### Warning
 {{ include(template_from_string(audit_response.policy.warning, "warning.field on failure.md.twig"))|raw }}
 {% endif %}

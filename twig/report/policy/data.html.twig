@@ -11,7 +11,7 @@
       </div>
     </div> <!-- /assessment-card -->
 
-    {% if audit_response.hasWarning %}
+    {% if audit_response.state.hasWarning %}
     <div class="card border-warning mb-3 assessment-card">
       <div class="badge badge-warning"><span class="fa fa-exclamation-triangle" aria-hidden="true"></span> Warning</div>
       <!-- <div class="badge badge-warning"><span class="fa fa-exclamation-triangle" aria-hidden="true"></span></div> -->

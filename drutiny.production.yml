@@ -1,0 +1,10 @@
+# Overrides for the "production" environment. Drutiny\Kernel loads
+# drutiny.<environment>.yml after drutiny.yml from the same directory, so these
+# values win over the core defaults. User config in ~/.drutiny and the working
+# directory still overrides them.
+#
+# Released builds run in production: bin/drutiny-packager compiles the
+# container with it, and the extracted phar release (a --no-dev install) selects
+# it in stub.php.
+parameters:
+  twig.debug: false

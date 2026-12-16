@@ -52,11 +52,11 @@ class JUnit extends FilesystemFormat implements FilesystemFormatInterface
                     break;
 
                 case 'error':
-                    $test->addError($policy->title . strtr(': exception', $response->getTokens()));
+                    $test->addError($policy->title . strtr(': exception', $response->tokens));
                     // fall through to record a failure as well.
 
                 case 'failure':
-                    $test->addFailure($this->twig->createTemplate($policy->failure)->render($response->getTokens()));
+                    $test->addFailure($this->twig->createTemplate($policy->failure)->render($response->tokens));
                     break;
             }
 

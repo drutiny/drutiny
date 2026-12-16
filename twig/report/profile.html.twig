@@ -21,9 +21,9 @@
 {% endblock %}
 
 {% block recommendations %}
-  {% if assessment.results|filter(r => r.isFailure) is not empty %}
+  {% if assessment.results|filter(r => r.state.isFailure) is not empty %}
     {{ 'Recommendations' | heading }}
-    {% for response in assessment.results|filter(r => r.isFailure) %}
+    {% for response in assessment.results|filter(r => r.state.isFailure) %}
       {% with response.tokens %}
         {{ include(template_from_string(response.policy.remediation)) | markdown_to_html }}
       {% endwith %}
@@ -38,40 +38,40 @@
   {{ 'Issue Summary' | heading }}
   {% include 'report/page/summary_table.html.twig' %}
 
-  {% if assessment.results|filter(r => r.isFailure) is not empty %}
+  {% if assessment.results|filter(r => r.state.isFailure) is not empty %}
     {{ 'Issues' | heading }}
-    {% for response in assessment.results|filter(r => r.isFailure) %}
+    {% for response in assessment.results|filter(r => r.state.isFailure) %}
       {{ policy_result(response, assessment) }}
     {% endfor %}
   {% endif %}
 
-  {% if assessment.results|filter(r => r.hasWarning) is not empty %}
+  {% if assessment.results|filter(r => r.state.hasWarning) is not empty %}
     {{ 'Warnings' | heading }}
-    {% for response in assessment.results|filter(r => r.hasWarning) %}
+    {% for response in assessment.results|filter(r => r.state.hasWarning) %}
       {{ policy_result(response, assessment) }}
     {% endfor %}
   {% endif %}
 {% endblock %}
 
 {% block appendix %}
-  {% if assessment.results|filter(r => r.isNotice) is not empty %}
+  {% if assessment.results|filter(r => r.state.isNotice) is not empty %}
     <h2 id="appendix_analysis">Analysis</h2>
 
     The various appendices provides more detailed data regarding the health of
     the site.
 
-    {% for response in assessment.results|filter(r => r.isNotice) %}
+    {% for response in assessment.results|filter(r => r.state.isNotice) %}
       {{ policy_result(response, assessment) }}
     {% endfor %}
   {% endif %}
 
-  {% if assessment.results|filter(r => r.hasError) is not empty %}
+  {% if assessment.results|filter(r => r.state.hasError) is not empty %}
     <h2 id="appendix_errors">Errors</h2>
 
     During the production of this report, not all report policies were able to
     be carried out due to errors encountered.
 
-    {% for response in assessment.results|filter(r => r.hasError) %}
+    {% for response in assessment.results|filter(r => r.state.hasError) %}
       {{ policy_result(response, assessment) }}
     {% endfor %}
   {% endif %}
@@ -82,9 +82,9 @@
 
   {% include 'report/page/appendix_table.html.twig' %}
 
-  {% if assessment.results|filter(r => r.isSuccessful and not r.hasWarning and not r.isNotice) is not empty %}
+  {% if assessment.results|filter(r => r.state.isSuccessful and not r.state.hasWarning and not r.state.isNotice) is not empty %}
     <h2 id="appendix_success">Successes</h2>
-    {% for response in assessment.results|filter(r => r.isSuccessful and not r.hasWarning and not r.isNotice) %}
+    {% for response in assessment.results|filter(r => r.state.isSuccessful and not r.state.hasWarning and not r.state.isNotice) %}
       {{ policy_result(response, assessment) }}
     {% endfor %}
   {% endif %}

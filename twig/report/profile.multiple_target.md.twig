@@ -12,12 +12,12 @@ Policy | Success | Failure | Warning | Notice | Error | Not Applicable
 ------ | ------- | ------- | ------- | ------ | ----- | --------------
 {% for policy_name in assessment.policyNames %}
     {% set total_count   = assessment.getResultsByPolicy(policy_name)|length %}
-    {% set success_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.isSuccessful)|length %}
-    {% set failure_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.isFailure)|length %}
-    {% set warning_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.hasWarning)|length %}
-    {% set notice_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.isNotice)|length %}
-    {% set error_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.hasError)|length %}
-    {% set na_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.isNotApplicable)|length %}
+    {% set success_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.state.isSuccessful)|length %}
+    {% set failure_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.state.isFailure)|length %}
+    {% set warning_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.state.hasWarning)|length %}
+    {% set notice_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.state.isNotice)|length %}
+    {% set error_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.state.hasError)|length %}
+    {% set na_count = assessment.getResultsByPolicy(policy_name)|filter(p => p.state.isNotApplicable)|length %}
 {{ policy_name }} | {{ success_count }} | {{ failure_count }} | {{ warning_count }} | {{ notice_count }} | {{ error_count }} | {{ na_count }}
 {% endfor %}
 {% endblock %}
@@ -27,7 +27,7 @@ Policy | Success | Failure | Warning | Notice | Error | Not Applicable
 ## {{policy_name}} Failures
 Site | Message
 ---- | -------
-{% for uri, result in assessment.getResultsByPolicy(policy_name)|filter(p => p.isFailure) %}
+{% for uri, result in assessment.getResultsByPolicy(policy_name)|filter(p => p.state.isFailure) %}
 {{uri}} | {{ include(template_from_string(result.policy.failure, uri ~ ': failure message in profile.multiple_target.md.twig: ' ~ policy_name)) }}
 {% endfor %}
 {% endfor %}

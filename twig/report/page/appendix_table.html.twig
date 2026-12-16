@@ -11,7 +11,7 @@
       </thead>
       <tbody>
         {% for result in assessment.results|filter(r => r.getType != 'notice') %}
-          <tr class="{% if result.isFailure %}has-failure{% elseif result.isSuccessful %}has-success{% elseif result.hasWarning %}has-warning{% else %}has-error{% endif %}">
+          <tr class="{% if result.state.isFailure %}has-failure{% elseif result.state.isSuccessful %}has-success{% elseif result.state.hasWarning %}has-warning{% else %}has-error{% endif %}">
             <th><a href="#{{ result.policy.name }}">{{ result.policy.title }}</a></th>
             <td>{{ result.policy.severity.value|capitalize }}</td>
             <td class="control-label">{{ result.type|split('-')|join(' ')|title  }}</td>

@@ -124,7 +124,7 @@ class WithPolicyAuditFixture extends Audit
 {
     public function audit(Sandbox $sandbox)
     {
-        return $this->withPolicy('Test:Pass')->isSuccessful();
+        return $this->withPolicy('Test:Pass')->state->isSuccessful();
     }
 }
 

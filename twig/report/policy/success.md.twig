@@ -5,7 +5,7 @@
 
 {{ include(template_from_string(audit_response.policy.success, "success field on success.md.twig")) }}
 
-{% if audit_response.hasWarning %}
+{% if audit_response.state.hasWarning %}
 ##### Warning
 {{ include(template_from_string(audit_response.policy.warning, "warning field on success.md.twig")) }}
 {% endif %}

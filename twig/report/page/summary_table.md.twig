@@ -1,7 +1,7 @@
 Policy | Severity | Audit
 ------ | -------- | -----
 {% for result in assessment.results|sort((a, b) => a.severityCode <=> b.severityCode) %}
-{% if result.hasWarning or result.hasError or not result.isSuccessful and not result.notApplicable %}
+{% if result.state.hasWarning or result.state.hasError or not result.state.isSuccessful and not result.state.notApplicable %}
 {{ result.policy.title }} | {{ result.severity }} | {{ result.type|split('-')|join(' ')|title  }}
 {% endif %}
 {% endfor %}

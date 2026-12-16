@@ -72,7 +72,7 @@ class CodeClimate extends FilesystemFormat implements FilesystemFormatInterface
 
         foreach ($report->results as $response) {
             $policy = $response->policy;
-            $tokens = $response->getTokens();
+            $tokens = $response->tokens;
 
             // Policy tags are Tag value objects; reduce them to their names.
             $tags = array_map(fn ($tag) => is_object($tag) ? $tag->name : $tag, $policy->tags ?? []);

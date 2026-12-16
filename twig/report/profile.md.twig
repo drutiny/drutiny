@@ -16,9 +16,9 @@ End | {{ assessment.reportingPeriodEnd.format('Y-m-d H:i:s e') }}
 {% endblock %}
 
 {% block recommendations %}
-  {% if assessment.results|filter(r => r.isFailure) is not empty %}
+  {% if assessment.results|filter(r => r.state.isFailure) is not empty %}
 ## Recommendations
-    {% for _r in assessment.results|filter(r => r.isFailure) %}
+    {% for _r in assessment.results|filter(r => r.state.isFailure) %}
       {% with _r.tokens %}
 {{ include(template_from_string(_r.policy.remediation, "remediation field in profile.md.twig" )) }}
       {% endwith %}
@@ -34,16 +34,16 @@ End | {{ assessment.reportingPeriodEnd.format('Y-m-d H:i:s e') }}
 
 {% include 'report/page/summary_table.md.twig' %}
 
-{% if assessment.results|filter(r => r.isFailure) is not empty %}
+{% if assessment.results|filter(r => r.state.isFailure) is not empty %}
 ## Issues
-  {% for response in assessment.results|filter(r => r.isFailure) %}
+  {% for response in assessment.results|filter(r => r.state.isFailure) %}
     {{ policy_result(response, assessment) }}
   {% endfor %}
 {% endif %}
 
-{% if assessment.results|filter(r => r.hasWarning) is not empty %}
+{% if assessment.results|filter(r => r.state.hasWarning) is not empty %}
 ## Warnings
-  {% for response in assessment.results|filter(r => r.hasWarning) %}
+  {% for response in assessment.results|filter(r => r.state.hasWarning) %}
     {{ policy_result(response, assessment) }}
   {% endfor %}
 {% endif %}
@@ -52,24 +52,24 @@ End | {{ assessment.reportingPeriodEnd.format('Y-m-d H:i:s e') }}
 {% block appendix %}
 ## Appendix
 
-  {% if assessment.results|filter(r => r.isNotice) is not empty %}
+  {% if assessment.results|filter(r => r.state.isNotice) is not empty %}
 ### Appendix - Analysis
 
 The various appendices provides more detailed data regarding the health of
 the site.
 
-{% for response in assessment.results|filter(r => r.isNotice) %}
+{% for response in assessment.results|filter(r => r.state.isNotice) %}
   {{ policy_result(response, assessment) }}
 {% endfor %}
   {% endif %}
 
-  {% if assessment.results|filter(r => r.hasError) is not empty %}
+  {% if assessment.results|filter(r => r.state.hasError) is not empty %}
 ### Appendix - Errors
 
 During the production of this report, not all report policies were able to
 be carried out due to errors encounted.
 
-{% for response in assessment.results|filter(r => r.hasError) %}
+{% for response in assessment.results|filter(r => r.state.hasError) %}
   {{ policy_result(response, assessment) }}
 {% endfor %}
   {% endif %}
@@ -80,9 +80,9 @@ production of this report and their associated outcomes.
 
 {% include 'report/page/appendix_table.md.twig' %}
 
-{% if assessment.results|filter(r => r.hasError) is not empty %}
+{% if assessment.results|filter(r => r.state.hasError) is not empty %}
 ### Appendix - Successful Assessments
-{% for response in assessment.results|filter(r => r.isSuccessful) %}
+{% for response in assessment.results|filter(r => r.state.isSuccessful) %}
   {{ policy_result(response, assessment) }}
 {% endfor %}
 {% endif %}

@@ -33,7 +33,7 @@ class PolicyTest extends KernelTestCase
         $policy = $this->container->get(PolicyFactory::class)->loadPolicyByName('Test:Pass');
         $audit = $this->container->get(AuditFactory::class)->get($policy, $this->target);
         $response = $audit->execute($policy);
-        $this->assertTrue($response->isSuccessful());
+        $this->assertTrue($response->state->isSuccessful());
     }
 
     public function testFail()
@@ -41,7 +41,7 @@ class PolicyTest extends KernelTestCase
         $policy = $this->container->get(PolicyFactory::class)->loadPolicyByName('Test:Fail');
         $audit = $this->container->get(AuditFactory::class)->get($policy, $this->target);
         $response = $audit->execute($policy);
-        $this->assertFalse($response->isSuccessful());
+        $this->assertFalse($response->state->isSuccessful());
     }
 
     public function testError()
@@ -49,8 +49,8 @@ class PolicyTest extends KernelTestCase
         $policy = $this->container->get(PolicyFactory::class)->loadPolicyByName('Test:Error');
         $audit = $this->container->get(AuditFactory::class)->get($policy, $this->target);
         $response = $audit->execute($policy);
-        $this->assertFalse($response->isSuccessful());
-        $this->assertTrue($response->hasError());
+        $this->assertFalse($response->state->isSuccessful());
+        $this->assertTrue($response->state->hasError());
     }
 
     public function testWarning()
@@ -58,8 +58,8 @@ class PolicyTest extends KernelTestCase
         $policy = $this->container->get(PolicyFactory::class)->loadPolicyByName('Test:Warning');
         $audit = $this->container->get(AuditFactory::class)->get($policy, $this->target);
         $response = $audit->execute($policy);
-        $this->assertTrue($response->isSuccessful());
-        $this->assertTrue($response->hasWarning());
+        $this->assertTrue($response->state->isSuccessful());
+        $this->assertTrue($response->state->hasWarning());
     }
 
     public function testNotApplicable()
@@ -67,8 +67,8 @@ class PolicyTest extends KernelTestCase
         $policy = $this->container->get('policy.factory')->loadPolicyByName('Test:NA');
         $audit = $this->container->get(AuditFactory::class)->get($policy, $this->target);
         $response = $audit->execute($policy);
-        $this->assertFalse($response->isSuccessful());
-        $this->assertTrue($response->isNotApplicable());
+        $this->assertFalse($response->state->isSuccessful());
+        $this->assertTrue($response->state->isNotApplicable());
     }
 
     public function testNotice()
@@ -76,8 +76,8 @@ class PolicyTest extends KernelTestCase
         $policy = $this->container->get(PolicyFactory::class)->loadPolicyByName('Test:Notice');
         $audit = $this->container->get(AuditFactory::class)->get($policy, $this->target);
         $response = $audit->execute($policy);
-        $this->assertTrue($response->isSuccessful());
-        $this->assertTrue($response->isNotice());
+        $this->assertTrue($response->state->isSuccessful());
+        $this->assertTrue($response->state->isNotice());
     }
 
     public function testSerializable()

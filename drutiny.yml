@@ -32,6 +32,9 @@ parameters:
     - '%drutiny_core_dir%/twig/report'
   twig.cache: '%drutiny_config_dir%/twig'
   twig.debug: true
+  # Recompile cached templates when their source changes, even with debug off.
+  # Composer upgrades replace templates in place at the same path.
+  twig.auto_reload: true
   twig.strict: false
   process.max_concurrency: 7
   language_default: en
@@ -90,7 +93,10 @@ services:
 
 
     # Services
-    cache.filesystem:
+    # Filesystem cache pools share their class, logger and prune calls through
+    # a YAML merge key. A "parent" definition can't be used because this file
+    # also declares _instanceof.
+    cache.filesystem: &filesystem_cache
       tags: ['cache']
       class: Symfony\Component\Cache\Adapter\FilesystemAdapter
       arguments: ['%cache.namespace%', '%cache.ttl%', '%cache.directory%']
@@ -98,32 +104,22 @@ services:
         - [setLogger, ['@logger']]
         - [prune]
 
-    cache:
+    # The default cache pool. cache.filesystem is the storage that backs it.
+    cache.global:
       alias: cache.filesystem
 
+    cache:
+      alias: cache.global
+
     policy.store:
+      <<: *filesystem_cache
       tags: ['source.cache', 'cache']
-      class: Symfony\Component\Cache\Adapter\FilesystemAdapter
       arguments: ['policy.store', '%sources.ttl%', '%policy.sources.fs%']
-      calls:
-        - [setLogger, ['@logger']]
-        - [prune]
 
     profile.store:
+      <<: *filesystem_cache
       tags: ['source.cache', 'cache']
-      class: Symfony\Component\Cache\Adapter\FilesystemAdapter
       arguments: ['profile.store', '%sources.ttl%', '%profile.sources.fs%']
-      calls:
-        - [setLogger, ['@logger']]
-        - [prune]
-
-    cache.global:
-      tags: ['cache']
-      class: Symfony\Component\Cache\Adapter\FilesystemAdapter
-      arguments: [drutiny, '%cache.ttl%', '%cache.directory%']
-      calls:
-        - [setLogger, ['@logger']]
-        - [prune]
 
     yaml:
       class: Symfony\Component\Yaml\Yaml
@@ -212,15 +208,13 @@ services:
     input:
       class: Symfony\Component\Console\Input\ArgvInput
 
-    # Factory for loading policies from their sources.
+    # Factories for loading policies and profiles from their sources. The
+    # classes are registered by the Drutiny\ resource; these IDs share them.
     policy.factory:
-      class: 'Drutiny\PolicyFactory'
+      alias: Drutiny\PolicyFactory
 
-    # Factory for loading profiles from their sources.
     profile.factory:
-      class: 'Drutiny\ProfileFactory'
-      arguments:
-        $cache: '@cache.filesystem'
+      alias: Drutiny\ProfileFactory
 
     twig.loader:
       class: Twig\Loader\ChainLoader
@@ -236,6 +230,7 @@ services:
         - '@twig.loader'
         - cache: '%twig.cache%'
           debug: '%twig.debug%'
+          auto_reload: '%twig.auto_reload%'
           strict_variables: '%twig.strict%'
       calls:
         - [addExtension, ['@Twig\Extension\DebugExtension']]
