@@ -2,18 +2,16 @@
 
 namespace Drutiny;
 
-use Drutiny\Attribute\RenamedFrom;
 use Drutiny\Attribute\UseService;
+use Drutiny\Audit\AuditClassFinder;
 use Drutiny\Audit\AuditInterface;
 use Drutiny\Audit\AuditValidationException;
 use Drutiny\Audit\Exception\AuditException;
 use Drutiny\Target\TargetFactory;
 use Drutiny\Target\TargetInterface;
-use Phar;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
-use Symfony\Component\Finder\Finder;
 
 class AuditFactory
 {
@@ -22,50 +20,18 @@ class AuditFactory
      */
     public readonly array $registry;
 
+    /**
+     * @param ContainerInterface $container
+     *   Services audits may depend on: constructor types and #[UseService] IDs
+     *   collected from audit classes by AuditServiceLocatorPass.
+     */
     public function __construct(
         protected ContainerInterface $container,
         protected TargetFactory $targetFactory,
         protected Settings $settings,
         protected LoggerInterface $logger
     ) {
-        $finder = new Finder;
-        $files = $finder->in($settings->get('extension.dirs'))
-            ->path('Audit')
-            ->name('*.php');
-
-        // Register all audit classes found in the extension directories
-        $registry = [];
-        foreach ($files as $file) {
-            // In Phar contexts, getRealPath() can return false. This is not supported.
-            if ($file->getRealPath() === false && Phar::running() !== '') {
-                $this->logger->warning("Cannot extract class name from file: {$file->getFilename()}. Phar context not supported.");
-                continue;
-            }
-            $class_name = $this->extractClassNameFromFile($file->getRealPath());
-            if ($class_name) {
-                try {
-
-                    $reflection = new ReflectionClass($class_name);
-                    if (!$reflection->implementsInterface(AuditInterface::class)) {
-                        continue;
-                    }
-                    $registry[$class_name] = $class_name;
-                    // Check if the RenamedFrom attribute is present and if so add the old name to the registry.
-                    $attributes = $reflection->getAttributes(RenamedFrom::class);
-                    foreach ($attributes as $attribute) {
-                        $registry[$attribute->newInstance()->oldName] = $class_name;
-                    }
-                }
-                catch (\Error $e) {
-                    // When running --no-dev, tests will be missing PHPUnit classes.
-                    if (!str_contains($e->getMessage(), 'PHPUnit')) {
-                        $this->logger->warning("Error processing audit class $class_name: " . $e->getMessage());
-                    }
-                    continue;
-                }
-            }
-        }
-        $this->registry = $registry;
+        $this->registry = AuditClassFinder::find($settings->get('extension.dirs'), $this->logger);
     }
 
     /**
@@ -77,50 +43,6 @@ class AuditFactory
     public function has(string $audit_class): bool
     {
         return isset($this->registry[$audit_class]);
-    }
-
-    /**
-     * Extract the fully qualified class name from a PHP file.
-     * Excludes abstract classes, interfaces, traits, and classes that don't follow PSR-4 naming.
-     */
-    protected function extractClassNameFromFile(string $filePath): ?string
-    {
-        $content = file_get_contents($filePath);
-        if ($content === false) {
-            return null;
-        }
-
-        // Get the expected class name from the filename (PSR-4 standard)
-        $expectedClassName = pathinfo($filePath, PATHINFO_FILENAME);
-
-        // Extract namespace
-        $namespace = null;
-        if (preg_match('/^namespace\s+([^;]+);/m', $content, $matches)) {
-            $namespace = trim($matches[1]);
-        }
-
-        // Check for abstract classes, interfaces, or traits - exclude them
-        if (preg_match('/^(?:abstract\s+class|interface|trait)\s+/m', $content)) {
-            return null;
-        }
-
-        // Extract only concrete class names
-        $className = null;
-        if (preg_match('/^class\s+([a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*)/m', $content, $matches)) {
-            $className = trim($matches[1]);
-        }
-
-        // Ensure PSR-4 compliance: class name must match filename
-        if (!$className || $className !== $expectedClassName) {
-            return null;
-        }
-
-        // Return fully qualified class name
-        if ($namespace && $className) {
-            return $namespace . '\\' . $className;
-        }
-
-        return $className;
     }
 
     /**
@@ -159,9 +81,8 @@ class AuditFactory
                 throw new AuditValidationException("{$audit_class} constructor parameter '$name' has no type-hinting.");
             }
             $type = $parameter->getType();
-            // Ues the provided TargetInterface object when required.
-            // Use the container for all other types.
-            $args[$name] = $registry[(string) $type] ?? $this->container->get((string) $type);
+            // Use the provided target when required; resolve other types from the audit service locator.
+            $args[$name] = $registry[(string) $type] ?? $this->getService((string) $type, $audit_class);
         }
         $audit = $reflection->newInstance(...$args);
 
@@ -177,9 +98,18 @@ class AuditFactory
 
         do {
             $service = array_pop($attributes)->newInstance();
+            $this->getService($service->id, $audit_class);
             $service->inject($audit, $this->container);
         } while (count($attributes));
 
         return $audit;
+    }
+
+    private function getService(string $id, string $audit_class): mixed
+    {
+        if (!$this->container->has($id)) {
+            throw new AuditValidationException("$audit_class requires the '$id' service, which is not available to audits. Services for audits are collected when the container is compiled from audit classes in extension Audit directories: ensure the service exists and the audit class is in an Audit directory, then rebuild the container.");
+        }
+        return $this->container->get($id);
     }
 }

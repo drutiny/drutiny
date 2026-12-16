@@ -5,6 +5,7 @@ namespace DrutinyTests;
 use Drutiny\Attribute\UseService;
 use Drutiny\Audit;
 use Drutiny\Audit\AbstractComparison;
+use Drutiny\Audit\AuditValidationException;
 use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Audit\Drupal\ModuleUpdateAnalysis;
 use Drutiny\AuditFactory;
@@ -15,6 +16,7 @@ use Drutiny\Http\Audit\Http;
 use Drutiny\Http\Audit\HttpTrait;
 use Drutiny\Http\Client;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Report\FormatFactory;
 use Drutiny\Settings;
 use Drutiny\Target\TargetFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -76,6 +78,19 @@ class CloudflareAuditFixture extends ApiEnabledAudit
     }
 }
 
+#[UseService(id: 'missing.audit.service', method: 'setMissing')]
+class MissingServiceAuditFixture extends Audit
+{
+    public function audit(Sandbox $sandbox)
+    {
+        return true;
+    }
+
+    public function setMissing(object $service): void
+    {
+    }
+}
+
 class WithPolicyAuditFixture extends Audit
 {
     public function audit(Sandbox $sandbox)
@@ -97,6 +112,26 @@ class UseServiceFixture
 
 class AuditServiceAccessTest extends KernelTestCase
 {
+    public function testAuditFactoryOnlyReachesServicesAuditsDeclare(): void
+    {
+        $factory = $this->container->get(AuditFactory::class);
+        $locator = (new ReflectionProperty($factory, 'container'))->getValue($factory);
+        $services = array_keys($locator->getProvidedServices());
+
+        // Constructor types of Audit and #[UseService] IDs declared by discovered audits.
+        foreach ([\Psr\Log\LoggerInterface::class, \Drutiny\Audit\SyntaxProcessor::class, 'http.client', 'policy.factory', 'cloudflare.api'] as $id) {
+            $this->assertContains($id, $services);
+        }
+        $this->assertNotContains(FormatFactory::class, $services);
+    }
+
+    public function testAuditsRequiringUnavailableServicesExplainTheFix(): void
+    {
+        $this->expectException(AuditValidationException::class);
+        $this->expectExceptionMessage(MissingServiceAuditFixture::class . " requires the 'missing.audit.service' service, which is not available to audits.");
+        $this->container->get(AuditFactory::class)->mock(MissingServiceAuditFixture::class);
+    }
+
     #[DataProvider('comparisons')]
     public function testDeprecatedComparisonsEvaluateWithTheSyntaxProcessor(mixed $reading, mixed $value, string $type, bool $expected): void
     {

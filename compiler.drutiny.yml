@@ -73,6 +73,11 @@ compiler_pass:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
     args: ['format', 'format.registry', Drutiny\Report\FormatFactory]
 
+  # Audits are discovered from extension Audit directories, not registered as
+  # services. Collect their constructor types and #[UseService] IDs so
+  # AuditFactory receives a locator of only those services.
+  audit.services: Drutiny\DependencyInjection\AuditServiceLocatorPass
+
   # Target services tagged "service" (e.g. drush) -> service.registry, keyed by
   # #[AsService]. ServiceFactory builds them with the target's transport and
   # receives a locator of only their declared constructor dependencies.
