@@ -18,7 +18,7 @@ failure: |
 
   | Package | Severity | Advisory | CVE | Affected |
   | ------- | -------- | -------- | --- | -------- |
-  {% for a in advisories %}| {{ a.package }} | {{ a.severity }} | [{{ a.title }}]({{ a.link }}) | {{ a.cve ?? 'n/a' }} | {{ a.affectedVersions }} |
+  {% for a in advisories %}| {{ a.package }} | {{ a.severity }} | [{{ a.title }}]({{ a.link }}) | {{ a.cve ?? 'n/a' }} | {{ a.affectedVersions ? a.affectedVersions|replace({'||': ' or ', '|': ' or '}) : 'n/a' }} |
   {% endfor %}
 remediation: |
   Update the affected packages to a patched version (e.g. `composer update <package>`)

@@ -21,6 +21,16 @@ class Terminal extends Markdown
     }
 
     /**
+     * Twig autoescapes variables for HTML, which is safe for markdown and HTML
+     * but leaves entities like &gt; and &#039; in terminal output. Decode them
+     * before tables are aligned so column widths match what is displayed.
+     */
+    protected function prepareMarkdown(string $markdown): string
+    {
+        return html_entity_decode($markdown, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function render(Report $report):RenderedReport

@@ -18,7 +18,7 @@ class Markdown extends HTML
     {
         $render = parent::render($report);
 
-        $markdown = self::formatTables((string) $render);
+        $markdown = self::formatTables($this->prepareMarkdown((string) $render));
 
         $lines = explode(PHP_EOL, $markdown);
         array_walk($lines, function (&$line) {
@@ -27,6 +27,14 @@ class Markdown extends HTML
 
         $this->buffer->write(implode(PHP_EOL, $lines));
         return new RenderedReport($render->name, $this->buffer);
+    }
+
+    /**
+     * Adjust the rendered markdown before tables are aligned.
+     */
+    protected function prepareMarkdown(string $markdown): string
+    {
+        return $markdown;
     }
 
     protected function prepareContent(array $variables):array
