@@ -22,6 +22,9 @@ class PolicyFactory
      */
     public readonly array $sources;
 
+    private array $policyList = [];
+    private array $availableList = [];
+
     public function __construct(
         protected ContainerInterface $container,
         protected LoggerInterface $logger,
@@ -88,14 +91,12 @@ class PolicyFactory
      */
     public function getPolicyList($include_invalid = false)
     {
-        static $policy_list, $available_list;
-
-        if ($include_invalid && !empty($policy_list)) {
-            return $policy_list;
+        if ($include_invalid && !empty($this->policyList)) {
+            return $this->policyList;
         }
 
-        if (!empty($available_list)) {
-            return $available_list;
+        if (!empty($this->availableList)) {
+            return $this->availableList;
         }
 
         $policy_list = [];
@@ -125,18 +126,29 @@ class PolicyFactory
             $this->progress->advance();
         }
 
+        $this->policyList = $policy_list;
+
         if ($include_invalid) {
             return $policy_list;
         }
 
-        $available_list = array_filter($policy_list, function ($listedPolicy) {
+        $this->availableList = array_filter($policy_list, function ($listedPolicy) {
             if (!$this->auditFactory->has($listedPolicy['class'])) {
                 $this->logger->debug('Failed to find class:  ' . $listedPolicy['class']);
                 return false;
             }
             return true;
         });
-        return $available_list;
+        return $this->availableList;
+    }
+
+    /**
+     * Discard the cached policy list so the next lookup re-reads sources.
+     */
+    public function resetPolicyList(): void
+    {
+        $this->policyList = [];
+        $this->availableList = [];
     }
 
     /**

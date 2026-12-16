@@ -42,7 +42,8 @@
         "twig/string-extra": "^3.0",
         "twig/twig": "^3.3.8",
         "league/commonmark": "^2.6",
-        "symfony/deprecation-contracts": "^3.8"
+        "symfony/deprecation-contracts": "^3.8",
+        "mcp/sdk": "~0.10.0"
     },
     "conflict": {
       "drutiny/http": "*",
@@ -78,5 +79,10 @@
     "scripts": {
       "docs": "docker run --rm -it -p 8000:8000 -v ${PWD}:/docs squidfunk/mkdocs-material",
       "docs:build": "docker run --rm -it -v ${PWD}:/docs squidfunk/mkdocs-material build"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
     }
 }

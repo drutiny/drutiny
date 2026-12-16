@@ -1,0 +1,416 @@
+<?php
+
+namespace Drutiny\Mcp;
+
+use DateTime;
+use DateTimeZone;
+use Drutiny\AuditResponse\AuditResponse;
+use Drutiny\Helper\Json;
+use Drutiny\Policy;
+use Drutiny\PolicyFactory;
+use Drutiny\Profile;
+use Drutiny\Profile\PolicyDefinition;
+use Drutiny\ProfileFactory;
+use Drutiny\Report\ReportFactory;
+use Drutiny\Target\TargetFactory;
+use Drutiny\Target\TargetInterface;
+use InvalidArgumentException;
+use Mcp\Server\ClientGateway;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
+use Throwable;
+
+/**
+ * MCP tools exposing Drutiny operations.
+ */
+class Tools
+{
+    public function __construct(
+        protected PolicyFactory $policyFactory,
+        protected ProfileFactory $profileFactory,
+        protected TargetFactory $targetFactory,
+        protected ReportFactory $reportFactory,
+        protected Resources $resources,
+        protected LocalPolicyStore $localPolicyStore,
+        protected ResultFormatter $formatter,
+        protected ResourceLoader $resourceLoader,
+        protected EventDispatcher $eventDispatcher,
+        protected ExecutionLock $lock,
+        protected LoggerInterface $logger,
+    ) {
+    }
+
+    /**
+     * Tool definitions for tools/list.
+     */
+    public function definitions(): array
+    {
+        $string = fn (string $description) => ['type' => 'string', 'description' => $description];
+        $target = $string('A Drutiny target reference, e.g. "@drush.alias", "ddev:project" or "none:none". Defaults to the drush target type when no type prefix is given.');
+        $uri = $string('Optional URI to use with the target, e.g. for a multisite install.');
+        $policyDefinition = [
+            'type' => 'object',
+            'description' => 'A policy definition. See the ' . Resources::POLICY_SCHEMA . ' resource for the schema.',
+            'additionalProperties' => true,
+        ];
+        $reporting = [
+            'reporting_period_start' => $string('Start of the reporting period. Absolute or relative (e.g. "-24 hours"). Defaults to 24 hours before the current hour.'),
+            'reporting_period_end' => $string('End of the reporting period. Absolute or relative. Defaults to "now".'),
+            'reporting_timezone' => $string('Timezone for the reporting period, e.g. "Australia/Sydney". Defaults to the system timezone.'),
+        ];
+
+        $tools = [
+            'policySearch' => [
+                'Search policies by keyword (matches title, name or tag). Returns links to policy:// resources.',
+                ['keyword' => $string('Keyword to search for.')],
+                ['keyword'],
+                true,
+            ],
+            'policyInfo' => [
+                'Get a policy definition and the profiles that include it.',
+                ['policy_name' => $string('The policy name, e.g. "Drupal:SecurityUpdates".')],
+                ['policy_name'],
+                true,
+            ],
+            'policyCreate' => [
+                'Create a new policy in the local filesystem (localfs) policy source.',
+                ['policy' => $policyDefinition],
+                ['policy'],
+                false,
+            ],
+            'policyUpdate' => [
+                'Update a policy in the local filesystem (localfs) policy source. Provided fields replace existing ones; null removes a field. Policies cannot be renamed.',
+                [
+                    'policy_name' => $string('The name of the localfs policy to update.'),
+                    'changes' => $policyDefinition + ['description' => 'Policy fields to change. See the ' . Resources::POLICY_SCHEMA . ' resource for the schema.'],
+                ],
+                ['policy_name', 'changes'],
+                false,
+            ],
+            'policyDelete' => [
+                'Delete a policy from the local filesystem (localfs) policy source.',
+                ['policy_name' => $string('The name of the localfs policy to delete.')],
+                ['policy_name'],
+                false,
+                true,
+            ],
+            'policyAudit' => [
+                'Audit a single policy against a target.',
+                [
+                    'policy_name' => $string('The policy name.'),
+                    'target' => $target,
+                    'uri' => $uri,
+                    'parameters' => ['type' => 'object', 'additionalProperties' => true, 'description' => 'Optional parameter overrides for the policy.'],
+                ] + $reporting,
+                ['policy_name', 'target'],
+                true,
+            ],
+            'profileInfo' => [
+                'Get a profile definition and the policies it includes.',
+                ['profile_name' => $string('The profile name.')],
+                ['profile_name'],
+                true,
+            ],
+            'profileRun' => [
+                'Run a profile of policies against a target. May take several minutes for large profiles.',
+                [
+                    'profile_name' => $string('The profile name.'),
+                    'target' => $target,
+                    'uri' => $uri,
+                ] + $reporting,
+                ['profile_name', 'target'],
+                true,
+            ],
+            'targetTest' => [
+                'Test that a target reference is valid and the target can be loaded.',
+                ['target' => $target, 'uri' => $uri],
+                ['target'],
+                true,
+            ],
+            'targetInfo' => [
+                'Get the properties (metadata) of a target.',
+                ['target' => $target, 'uri' => $uri],
+                ['target'],
+                true,
+            ],
+            'runtimePolicyAudit' => [
+                'Audit an ad-hoc policy definition against a target without saving it. Use to develop and test policies before creating them.',
+                [
+                    'audit_uri' => $string('The audit class resource URI, e.g. "audit://Drutiny/Audit/AbstractAnalysis". Sets the policy class.'),
+                    'policy_definition' => $policyDefinition + ['description' => 'A policy definition (see ' . Resources::POLICY_SCHEMA . '). name, title, description and uuid are optional.'],
+                    'target' => $target,
+                    'uri' => $uri,
+                ] + $reporting,
+                ['audit_uri', 'policy_definition', 'target'],
+                true,
+            ],
+        ];
+
+        $definitions = [];
+        foreach ($tools as $name => $tool) {
+            [$description, $properties, $required, $readOnly] = $tool;
+            $definitions[] = [
+                'name' => $name,
+                'description' => $description,
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => $properties,
+                    'required' => $required,
+                ],
+                'annotations' => [
+                    'readOnlyHint' => $readOnly,
+                    'destructiveHint' => $tool[4] ?? false,
+                    'openWorldHint' => isset($properties['target']),
+                ],
+            ];
+        }
+        return $definitions;
+    }
+
+    /**
+     * Call a tool.
+     *
+     * @return array{data: mixed, links?: array, isError?: bool} Structured
+     *   tool output and any resources the output refers to.
+     */
+    public function call(string $name, array $arguments, ?ClientGateway $gateway = null): array
+    {
+        return $this->lock->run($name, fn () => $this->dispatch($name, $arguments, $gateway));
+    }
+
+    private function dispatch(string $name, array $arguments, ?ClientGateway $gateway): array
+    {
+        return match ($name) {
+            'policySearch' => $this->policySearch($this->string($arguments, 'keyword')),
+            'policyInfo' => ['data' => $this->policyInfo($this->string($arguments, 'policy_name'))],
+            'policyCreate' => $this->policyCreate($this->object($arguments, 'policy')),
+            'policyUpdate' => $this->policyUpdate($this->string($arguments, 'policy_name'), $this->object($arguments, 'changes')),
+            'policyDelete' => $this->policyDelete($this->string($arguments, 'policy_name')),
+            'policyAudit' => ['data' => $this->policyAudit($arguments)],
+            'profileInfo' => ['data' => $this->profileInfo($this->string($arguments, 'profile_name'))],
+            'profileRun' => ['data' => $this->profileRun($arguments, $gateway)],
+            'targetTest' => $this->targetTest($arguments),
+            'targetInfo' => ['data' => Json::extract($this->loadTarget($arguments))],
+            'runtimePolicyAudit' => ['data' => $this->runtimePolicyAudit($arguments)],
+            default => throw new InvalidArgumentException("Unknown tool: $name"),
+        };
+    }
+
+    private function policySearch(string $keyword): array
+    {
+        $results = [];
+        foreach ($this->policyFactory->getPolicyListByKeyword(strtolower($keyword)) as $item) {
+            $results[] = [
+                'name' => $item['name'],
+                'title' => $item['title'] ?? $item['name'],
+                'source' => $item['source'],
+                'uri' => Resources::policyUri($item),
+            ];
+        }
+        usort($results, fn ($a, $b) => strcasecmp($a['name'], $b['name']));
+
+        $links = array_map(fn ($r) => [
+            'uri' => $r['uri'],
+            'name' => $r['name'],
+            'title' => $r['title'],
+            'mimeType' => Resources::MIME_TYPE,
+        ], $results);
+
+        return ['data' => ['count' => count($results), 'policies' => $results], 'links' => $links];
+    }
+
+    private function policyInfo(string $name): array
+    {
+        $policy = $this->policyFactory->loadPolicyByName($name);
+        $info = $this->formatter->policy($policy, $this->policyFactory->getPolicyList()[$name] ?? null);
+        $info['profiles'] = [];
+        foreach ($this->profileFactory->getProfileList() as $item) {
+            try {
+                $profile = $this->profileFactory->loadProfileByName($item['name']);
+            } catch (Throwable $e) {
+                $this->logger->warning($e->getMessage());
+                continue;
+            }
+            if (isset($profile->policies[$name])) {
+                $info['profiles'][] = ['name' => $profile->name, 'uri' => Resources::profileUri($item)];
+            }
+        }
+        return $info;
+    }
+
+    private function policyCreate(array $definition): array
+    {
+        [$policy, $filepath] = $this->localPolicyStore->create($definition);
+        $this->resourceLoader->syncPolicies();
+        return $this->policyWritten($policy, $filepath, 'created');
+    }
+
+    private function policyUpdate(string $name, array $changes): array
+    {
+        [$policy, $filepath] = $this->localPolicyStore->update($name, $changes);
+        $this->resourceLoader->syncPolicies();
+        return $this->policyWritten($policy, $filepath, 'updated');
+    }
+
+    private function policyWritten(Policy $policy, string $filepath, string $action): array
+    {
+        $info = ['status' => $action, 'filepath' => $filepath] + $this->formatter->policy($policy);
+        return ['data' => $info, 'links' => [[
+            'uri' => $info['uri'],
+            'name' => $policy->name,
+            'title' => $policy->title,
+            'mimeType' => Resources::MIME_TYPE,
+        ]]];
+    }
+
+    private function policyDelete(string $name): array
+    {
+        $filepath = $this->localPolicyStore->delete($name);
+        $this->resourceLoader->syncPolicies();
+        return ['data' => ['status' => 'deleted', 'policy' => $name, 'filepath' => $filepath]];
+    }
+
+    private function policyAudit(array $arguments): array
+    {
+        $name = $this->string($arguments, 'policy_name');
+        $definition = ['name' => $name];
+        if (isset($arguments['parameters'])) {
+            $definition['parameters'] = $this->object($arguments, 'parameters');
+        }
+        // Load early so an unknown policy errors before the target loads.
+        $this->policyFactory->loadPolicyByName($name);
+        return $this->audit($this->wrapperProfile($name, [$name => $definition]), $arguments);
+    }
+
+    private function runtimePolicyAudit(array $arguments): array
+    {
+        $audit_uri = $this->string($arguments, 'audit_uri');
+        if (!str_starts_with($audit_uri, 'audit://')) {
+            throw new InvalidArgumentException('audit_uri must be an audit:// resource URI.');
+        }
+        $class = Resources::auditClassFromUri($audit_uri);
+        $info = $this->resources->auditInfo($class) ?? throw new InvalidArgumentException("Audit class '$class' is not available.");
+
+        $definition = $this->object($arguments, 'policy_definition');
+        $definition['class'] = $info['class'];
+        $definition['name'] ??= 'Runtime:Policy';
+        $definition['title'] ??= $definition['name'];
+        $definition['description'] ??= 'Runtime policy audited through the Drutiny MCP server.';
+        $definition['uuid'] ??= 'mcp-runtime-' . md5(json_encode($definition));
+        $definition['source'] = 'mcp:runtime';
+        unset($definition['uri']);
+
+        try {
+            $policy = new Policy(...$definition);
+        } catch (Throwable $e) {
+            throw new InvalidArgumentException('Invalid policy definition: ' . $e->getMessage() . '. See ' . Resources::POLICY_SCHEMA . '.', 0, $e);
+        }
+
+        // Passing the policy in the definition avoids loading it from the PolicyFactory.
+        return $this->audit($this->wrapperProfile($policy->name, [PolicyDefinition::fromPolicy($policy)]), $arguments);
+    }
+
+    private function profileInfo(string $name): array
+    {
+        $item = $this->profileFactory->getProfileList()[$name] ?? null;
+        $profile = $this->profileFactory->loadProfileByName($name);
+        return $this->resources->profileInfo($profile, $item ?? ['uuid' => $profile->uuid, 'name' => $name]);
+    }
+
+    private function profileRun(array $arguments, ?ClientGateway $gateway): array
+    {
+        $profile = $this->profileFactory->loadProfileByName($this->string($arguments, 'profile_name'));
+        if ($gateway === null) {
+            return $this->audit($profile, $arguments);
+        }
+
+        $total = count($profile->policies) + count($profile->dependencies);
+        $completed = 0;
+        $listener = function (AuditResponse $response) use ($gateway, $total, &$completed) {
+            // Error responses may be dispatched twice; progress must keep increasing.
+            if ($completed >= $total) {
+                return;
+            }
+            $gateway->progress(++$completed, $total, 'Audited ' . $response->policy->title);
+        };
+        $this->eventDispatcher->addListener('policy.audit.response', $listener);
+        try {
+            return $this->audit($profile, $arguments);
+        } finally {
+            $this->eventDispatcher->removeListener('policy.audit.response', $listener);
+        }
+    }
+
+    private function targetTest(array $arguments): array
+    {
+        $reference = $this->string($arguments, 'target');
+        try {
+            $target = $this->loadTarget($arguments);
+        } catch (Throwable $e) {
+            return ['isError' => true, 'data' => [
+                'valid' => false,
+                'target' => $reference,
+                'error' => $e->getMessage(),
+                'error_type' => $e::class,
+            ]];
+        }
+        return ['data' => [
+            'valid' => true,
+            'target' => $target->getTargetName(),
+            'id' => $target->getId(),
+            'uri' => $target->getUri(),
+            'type' => $target::class,
+        ]];
+    }
+
+    private function wrapperProfile(string $name, array $policies): Profile
+    {
+        return $this->profileFactory->create([
+            'title' => 'Policy audit: ' . $name,
+            'name' => '_policy_audit',
+            'uuid' => '_policy_audit',
+            'source' => 'mcp',
+            'description' => 'Wrapper profile for MCP policy audits',
+            'policies' => $policies,
+        ]);
+    }
+
+    private function audit(Profile $profile, array $arguments): array
+    {
+        $target = $this->loadTarget($arguments);
+
+        $timezone = new DateTimeZone($this->optionalString($arguments, 'reporting_timezone') ?? date_default_timezone_get());
+        $profile->setReportingPeriod(
+            new DateTime($this->optionalString($arguments, 'reporting_period_start') ?? date('Y-m-d H:00:00', strtotime('-24 hours')), $timezone),
+            new DateTime($this->optionalString($arguments, 'reporting_period_end') ?? 'now', $timezone),
+        );
+
+        return $this->formatter->report($this->reportFactory->create($profile, $target));
+    }
+
+    private function loadTarget(array $arguments): TargetInterface
+    {
+        return $this->targetFactory->create($this->string($arguments, 'target'), $this->optionalString($arguments, 'uri'));
+    }
+
+    private function string(array $arguments, string $key): string
+    {
+        if (!isset($arguments[$key]) || !is_string($arguments[$key]) || $arguments[$key] === '') {
+            throw new InvalidArgumentException("Argument '$key' is required and must be a string.");
+        }
+        return $arguments[$key];
+    }
+
+    private function optionalString(array $arguments, string $key): ?string
+    {
+        return isset($arguments[$key]) && $arguments[$key] !== '' ? $this->string($arguments, $key) : null;
+    }
+
+    private function object(array $arguments, string $key): array
+    {
+        if (!isset($arguments[$key]) || !is_array($arguments[$key]) || (!empty($arguments[$key]) && array_is_list($arguments[$key]))) {
+            throw new InvalidArgumentException("Argument '$key' is required and must be an object.");
+        }
+        return $arguments[$key];
+    }
+}

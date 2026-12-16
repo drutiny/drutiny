@@ -10,6 +10,7 @@ nav:
     - Policies: Usage/Policy.md
     - Profiles: Usage/Profile.md
     - Reports: Usage/Reports.md
+    - MCP server: Usage/MCP.md
     - Configuration: Usage/Setup.md
     - Bundled packages: Usage/Packages.md
     - Troubleshooting: Usage/Troubleshooting.md

@@ -189,6 +189,11 @@ for the full migration inventory.
 - The `audit.service_locator` service: the services available to audits.
 - `drutiny.production.yml`, which sets `twig.debug: false` for released
   builds, and the `twig.auto_reload` parameter (default `true`).
+- The `mcp:serve` command, which runs Drutiny as a Model Context Protocol
+  server over stdio. It is built on `mcp/sdk` (`~0.10.0`), which is now a
+  dependency. See [docs/Usage/MCP.md](docs/Usage/MCP.md).
+- `PolicyFactory::resetPolicyList()`. The policy list is now cached per
+  factory instance instead of in static variables.
 
 ### Fixed
 
