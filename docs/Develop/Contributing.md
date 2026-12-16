@@ -41,8 +41,8 @@ Path | Contents
 
 ## Documentation
 
-The documentation is built with [MkDocs](https://www.mkdocs.org/) and the
-[Material theme](https://squidfunk.github.io/mkdocs-material/). To preview
+The documentation is built with [Zensical](https://zensical.org/), which reads
+its configuration from `mkdocs.yml`. To preview
 it with Docker:
 
 ```
@@ -53,8 +53,8 @@ composer docs:build  # Builds the site into ./site
 Or with Python:
 
 ```
-pip install mkdocs-material
-mkdocs serve
+pip install zensical
+zensical serve
 ```
 
 Add new pages to the `nav` in `mkdocs.yml`.

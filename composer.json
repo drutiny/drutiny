@@ -77,8 +77,8 @@
         "phpcompatibility/php-compatibility": "^9.3"
     },
     "scripts": {
-      "docs": "docker run --rm -it -p 8000:8000 -v ${PWD}:/docs squidfunk/mkdocs-material",
-      "docs:build": "docker run --rm -it -v ${PWD}:/docs squidfunk/mkdocs-material build"
+      "docs": "docker run --rm -it -p 8000:8000 -v ${PWD}:/docs zensical/zensical",
+      "docs:build": "docker run --rm -it -v ${PWD}:/docs zensical/zensical build --clean"
     },
     "config": {
         "allow-plugins": {

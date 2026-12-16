@@ -41,6 +41,7 @@ nav:
 
 theme:
   name: material
+  # variant: classic
   palette:
     primary: blue grey
     accent: blue

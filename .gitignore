@@ -32,3 +32,4 @@ docs/audits
 .cache
 .container-extensions.json
 .phpunit.cache/
+site
