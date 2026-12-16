@@ -192,6 +192,9 @@ for the full migration inventory.
 
 ### Fixed
 
+- Drutiny failed to boot when installed as a Composer dependency, because the
+  bundled packages in `vendor/drutiny/drutiny/packages` were loaded without
+  their `package.yml` dependency gates.
 - `Audit::withPolicy()` always failed because audits are not container
   services; it now builds the audit through `AuditFactory`.
 - `AbstractComparison::compare()` always failed because it requested an

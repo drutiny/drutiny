@@ -226,6 +226,17 @@ class Kernel
     }
 
     /**
+     * Get the directory of the packages bundled with drutiny/drutiny.
+     *
+     * This is relative to the drutiny/drutiny install, which is in vendor/
+     * when Drutiny is a Composer dependency of another project.
+     */
+    protected function getPackagesDirectory(): string
+    {
+        return \dirname(__DIR__) . '/packages';
+    }
+
+    /**
      * Locate where all drutiny extensions are in the project.
      */
     protected function findExtensionDirectories():array
@@ -276,6 +287,9 @@ class Kernel
             }
             file_put_contents($cache_file, json_encode($cache_files));
         }
+        // Bundled packages are discovered below so their package.yml gates
+        // apply. Also filters lists cached before this exclusion existed.
+        $cache_files = array_filter($cache_files, fn ($p) => !str_starts_with(strtr($p, '\\', '/'), 'drutiny/drutiny/packages/'));
         $files = array_merge($files, array_map(fn($p) => $this->getProjectDir() . "/vendor/$p", $cache_files));
 
         // Discover bundled monorepo packages under packages/*. Unlike vendor
@@ -288,7 +302,7 @@ class Kernel
         // cached) so toggling a dependency re-evaluates the gate; the container
         // id is derived from these files' contents, so adding/removing a gated
         // package automatically invalidates the compiled container.
-        $packages_dir = $this->getProjectDir() . '/packages';
+        $packages_dir = $this->getPackagesDirectory();
         if (is_dir($packages_dir)) {
             foreach (new \DirectoryIterator($packages_dir) as $pkg) {
                 if (!$pkg->isDir() || $pkg->isDot()) {
