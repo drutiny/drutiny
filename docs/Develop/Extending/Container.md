@@ -164,5 +164,8 @@ Drutiny's own passes are listed, with comments, in its
 In the `dev` environment, Drutiny rebuilds the container on every run. In
 `production` (when Composer dev dependencies aren't installed), it caches the
 compiled container in the project's `.cache` directory and rebuilds it only
-when a configuration file's contents change. Run `drutiny cache:clear` to
-force a rebuild, for example after you deploy new audit classes.
+when a configuration file's contents change. If the project directory isn't
+writable (for example, inside a phar), the container is cached in a
+`drutiny-<hash>` directory under the system temp directory instead. Run
+`drutiny cache:clear` to force a rebuild, for example after you deploy new
+audit classes.

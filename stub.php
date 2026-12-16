@@ -17,7 +17,7 @@ if ($major < 7 || ($major == 7 && $minor < 4)) {
 
 set_time_limit(0);
 
-$project_dir = Phar::running() ?: getcwd();
+$project_dir = Phar::running() ?: __DIR__;
 
 // Drutiny is installed as a composer dependency and the project directory
 // is further up.

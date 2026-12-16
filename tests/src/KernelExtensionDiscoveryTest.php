@@ -61,6 +61,24 @@ class KernelExtensionDiscoveryTest extends TestCase
         return $kernel->files();
     }
 
+    public function testPharProjectUsesWritableCacheDir(): void
+    {
+        $kernel = new class ('production', 'test') extends Kernel {
+            public function getProjectDir(): string
+            {
+                return 'phar:///nonexistent/drutiny.phar';
+            }
+        };
+        $dir = $kernel->getCacheDir();
+        $this->assertStringStartsWith(sys_get_temp_dir() . '/drutiny-', $dir);
+        $this->assertNotSame($dir, (new class ('production', 'test') extends Kernel {
+            public function getProjectDir(): string
+            {
+                return 'phar:///nonexistent/other.phar';
+            }
+        })->getCacheDir());
+    }
+
     public function testBundledPackagesInVendorAreGated(): void
     {
         $vendor = $this->projectDir . '/vendor';

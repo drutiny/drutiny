@@ -76,6 +76,42 @@ class Kernel
     }
 
     /**
+     * Get the directory where the compiled container is cached.
+     *
+     * Uses the project's .cache directory when writable, otherwise (e.g. when
+     * running from inside a read-only phar) a per-project temp directory.
+     */
+    public function getCacheDir(): string
+    {
+        $project_dir = $this->getProjectDir();
+        $dir = "$project_dir/.cache";
+        if (is_dir($dir) ? $this->isWritableDir($dir) : $this->isWritableDir($project_dir)) {
+            return $dir;
+        }
+        return sys_get_temp_dir() . '/drutiny-' . hash('md5', $project_dir);
+    }
+
+    private function isWritableDir(string $dir): bool
+    {
+        return !str_starts_with($dir, 'phar://') && is_writable($dir);
+    }
+
+    /**
+     * Get the location of the extension discovery cache file.
+     *
+     * A file shipped in the project (e.g. inside a phar) is preferred, then
+     * the project directory if writable, then the cache directory.
+     */
+    protected function getExtensionsCacheFile(): string
+    {
+        $file = $this->getProjectDir() . '/' . self::CONTAINER_EXTENSIONS;
+        if (file_exists($file) || $this->isWritableDir($this->getProjectDir())) {
+            return $file;
+        }
+        return $this->getCacheDir() . '/' . self::CONTAINER_EXTENSIONS;
+    }
+
+    /**
      * Initializes the service container.
      *
      * The cached version of the service container is used when fresh, otherwise the
@@ -87,8 +123,8 @@ class Kernel
         $config_files = $this->findExtensionConfigFiles();
         $id = hash('md5', implode('-', array_keys($config_files)));
 
-        $this->containerFilepath = $this->getProjectDir() . '/.cache/' . $id . self::CONTAINER_SUFFIX;
-        is_dir(dirname($this->containerFilepath)) || mkdir(dirname($this->containerFilepath));
+        $this->containerFilepath = $this->getCacheDir() . '/' . $id . self::CONTAINER_SUFFIX;
+        is_dir(dirname($this->containerFilepath)) || mkdir(dirname($this->containerFilepath), 0777, true);
 
         if (file_exists($this->containerFilepath) && !$rebuild) {
             require_once $this->containerFilepath;
@@ -124,7 +160,7 @@ class Kernel
      */
     protected function cleanOldContainers():void
     {
-        $files = glob($this->getProjectDir() .'/.*'.self::CONTAINER_SUFFIX);
+        $files = glob(dirname($this->containerFilepath) . '/*' . self::CONTAINER_SUFFIX) ?: [];
         foreach ($files as $file) {
             $age = time() - filemtime($file);
             // Delete files that are not the current container file and
@@ -140,8 +176,11 @@ class Kernel
      */
     public function refresh():void
     {
-        unlink($this->containerFilepath);
-        unlink($this->getProjectDir() . '/' . self::CONTAINER_EXTENSIONS);
+        foreach ([$this->containerFilepath, $this->getExtensionsCacheFile()] as $file) {
+            if (file_exists($file) && $this->isWritableDir(dirname($file))) {
+                unlink($file);
+            }
+        }
         $this->initialized = false;
         unset($this->container);
     }
@@ -274,7 +313,7 @@ class Kernel
             ));
         }
 
-        $cache_file = $this->getProjectDir() . '/' . self::CONTAINER_EXTENSIONS;
+        $cache_file = $this->getExtensionsCacheFile();
         if (file_exists($cache_file)) {
             $cache_files = json_decode(file_get_contents($cache_file), true);
         } else {
@@ -285,6 +324,7 @@ class Kernel
             foreach ($finder as $file) {
                 $cache_files[] = implode(DIRECTORY_SEPARATOR, array_filter([$file->getRelativePath(), $file->getFilename()]));
             }
+            is_dir(dirname($cache_file)) || mkdir(dirname($cache_file), 0777, true);
             file_put_contents($cache_file, json_encode($cache_files));
         }
         // Bundled packages are discovered below so their package.yml gates

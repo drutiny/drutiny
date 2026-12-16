@@ -49,11 +49,6 @@ Command | Purpose
 `version:select` | Switch between the releases you have installed.
 `version:clean [<constraint>] [--before=<date>]` | Remove old releases.
 
-!!! warning "Known issue"
-    Phars built from the current 4.x code fail at start-up, because the
-    kernel tries to create a `.cache` directory inside the read-only phar.
-    Install with Composer until this is fixed.
-
 `self-update` uses the GitHub API. To avoid rate limits, or to reach a
 private repository, store a GitHub personal access token with
 `drutiny plugin:setup github`.

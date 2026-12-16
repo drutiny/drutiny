@@ -197,6 +197,15 @@ for the full migration inventory.
 
 ### Fixed
 
+- Phar releases failed at start-up. The kernel tried to write its container
+  cache inside the read-only phar, the launcher only looked for
+  `vendor/bin/drutiny` in the extracted release, and it required a TTY. The
+  kernel now falls back to a per-project directory in the system temp
+  directory when the project directory isn't writable.
+- `bin/drutiny` failed when run from outside the project directory because
+  `stub.php` used the working directory as the project directory.
+- The compiled container cleanup never found old containers, so they built up
+  in `.cache` indefinitely.
 - Drutiny failed to boot when installed as a Composer dependency, because the
   bundled packages in `vendor/drutiny/drutiny/packages` were loaded without
   their `package.yml` dependency gates.

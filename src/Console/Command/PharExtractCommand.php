@@ -40,9 +40,8 @@ class PharExtractCommand extends DrutinyBaseCommand
         $release_dir = $this->settings->get('drutiny_releases_dir');
         $version = $this->getApplication()->getVersion();
         $extraction_location = "$release_dir/$version";
-        $release_bin = "$extraction_location/vendor/bin/drutiny";
-        
         $fs = new Filesystem;
+        $release_bin = $this->findReleaseBin($extraction_location);
 
         // Release previously extracted we can passthru to it.
         if ($fs->exists($release_bin)) {
@@ -60,6 +59,7 @@ class PharExtractCommand extends DrutinyBaseCommand
         $phar->extractTo($extraction_location);
         $io->success("$version extracted to $extraction_location.");
 
+        $release_bin = $this->findReleaseBin($extraction_location);
         if (!$fs->exists($release_bin)) {
             $io->error("Cannot find drutiny bin in release. Expecting $release_bin.");
             return 2;
@@ -79,17 +79,33 @@ class PharExtractCommand extends DrutinyBaseCommand
         return $this->callExtracted($bin);
     }
 
+    /**
+     * Find the drutiny bin in a release.
+     *
+     * Tools built on Drutiny expose it via vendor/bin; a release of
+     * drutiny/drutiny itself has it at bin/drutiny.
+     */
+    protected function findReleaseBin(string $extraction_location): string
+    {
+        foreach (['vendor/bin/drutiny', 'bin/drutiny'] as $path) {
+            if (file_exists("$extraction_location/$path")) {
+                return "$extraction_location/$path";
+            }
+        }
+        return "$extraction_location/vendor/bin/drutiny";
+    }
+
     protected function callExtracted($bin):int
     {
         $args = $_SERVER['argv'];
         $args[0] = $bin;
         $process = new Process($args);
-        $process->setTty(true);
-        $process->setPty(true);
+        $process->setTty(Process::isTtySupported());
+        $process->setPty(Process::isPtySupported());
         $process->setTimeout(null);
         $this->logger
             ->withName('phar-launcher')
             ->info(Phar::running() . ' calling ' . $process->getCommandLine());
-        return $process->run();
+        return $process->run(fn ($type, $buffer) => fwrite($type === Process::ERR ? STDERR : STDOUT, $buffer));
     }
 }
