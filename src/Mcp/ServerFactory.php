@@ -30,8 +30,11 @@ class ServerFactory
             ->setInstructions(implode(' ', [
                 'Drutiny audits websites (typically Drupal) against policies grouped into profiles.',
                 'Use policySearch to find policies and read policy:// resources for details.',
+                'Use profileList to see the available profiles and profileRun to run one.',
                 'Before auditing, use targetTest to check the target reference loads.',
+                'Audit results omit raw tokens; fetch them with getAuditResponseTokens and the result\'s response_id if the message is not enough.',
                 'To author a policy, read ' . Resources::POLICY_SCHEMA . ' and the audit:// resource of the audit class,',
+                'use expressionReference for the functions available in expressions,',
                 'iterate with runtimePolicyAudit, then save it with policyCreate.',
             ]))
             ->setLogger($this->logger)

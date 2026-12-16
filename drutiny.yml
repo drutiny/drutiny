@@ -8,6 +8,9 @@ parameters:
   drutiny_releases_dir: '%drutiny_config_dir%/releases'
   drutiny_release_bin: '%drutiny_config_dir%/bin/drutiny'
   policy.library.fs: '%drutiny_config_dir%/policy'
+  # Policies managed by the MCP server. Nested so the localfs source
+  # (which scans extension directories one level deep) doesn't load them.
+  policy.library.mcp: '%drutiny_config_dir%/mcp/policy'
   policy.sources.fs: '%drutiny_config_dir%/sources/policy'
   profile.sources.fs: '%drutiny_config_dir%/sources/profile'
   profile.library.fs: '%drutiny_config_dir%/profile'

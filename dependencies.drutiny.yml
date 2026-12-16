@@ -29,7 +29,7 @@ Policy:
     expression: response.hasWarning
     return: bool
   omits:
-    description: A given policy warns an audit against the given target.
+    description: A given policy is omitted from an audit against the given target.
     arguments:
       $policy_name: policy
     use_audit: Drutiny\Audit\AuditResponseAnalysis

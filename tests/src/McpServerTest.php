@@ -2,6 +2,7 @@
 
 namespace DrutinyTests;
 
+use Drutiny\Mcp\AuditResponseCache;
 use Drutiny\Mcp\ExecutionLock;
 use Drutiny\Mcp\ResourceLoader;
 use Drutiny\Mcp\Resources;
@@ -125,6 +126,7 @@ class McpServerTest extends KernelTestCase
             ]),
             $this->toolCall('profileRun', ['profile_name' => 'test', 'target' => 'none:none']),
             $this->toolCall('targetTest', ['target' => 'bogus:target']),
+            $this->toolCall('policyAudit', ['policy_name' => 'Test:NA', 'target' => 'none:none']),
         );
 
         $result = self::data($responses[1])['results'][0];
@@ -142,11 +144,13 @@ class McpServerTest extends KernelTestCase
 
         $this->assertTrue($responses[5]['result']['isError']);
         $this->assertFalse(self::data($responses[5])['valid']);
+
+        $this->assertSame('The expression returned not applicable: NOT_APPLICABLE', self::data($responses[6])['results'][0]['reason']);
     }
 
     public function testLocalPolicyLifecycle(): void
     {
-        $filename = $this->container->getParameter('policy.library.fs') . '/Mcp-Lifecycle.policy.yml';
+        $filename = $this->container->getParameter('policy.library.mcp') . '/Mcp-Lifecycle.policy.yml';
         $this->assertFileDoesNotExist($filename);
         $definition = [
             'name' => 'Mcp:Lifecycle',
@@ -160,26 +164,43 @@ class McpServerTest extends KernelTestCase
                 '2025-06-18',
                 $this->toolCall('policyCreate', ['policy' => $definition]),
                 $this->toolCall('policyCreate', ['policy' => $definition]),
-                $this->toolCall('policyUpdate', ['policy_name' => 'Mcp:Lifecycle', 'changes' => ['parameters' => ['expression' => 'true']]]),
+                $this->toolCall('policyUpdate', ['policy_name' => 'Mcp:Lifecycle', 'changes' => ['parameters' => [
+                    'expression' => 'answer == 42',
+                    'variables' => ['answer' => '40 + 2', 'other' => '1'],
+                ]]]),
                 $this->toolCall('policyAudit', ['policy_name' => 'Mcp:Lifecycle', 'target' => 'none:none']),
                 $this->toolCall('policyUpdate', ['policy_name' => 'Mcp:Lifecycle', 'changes' => ['bogus' => 1]]),
+                // Overrides merge into the policy parameters, including variables.
+                $this->toolCall('policyAudit', ['policy_name' => 'Mcp:Lifecycle', 'target' => 'none:none', 'parameters' => ['failIf' => 'other != 1']]),
+                $this->toolCall('policyAudit', ['policy_name' => 'Mcp:Lifecycle', 'target' => 'none:none', 'parameters' => ['variables' => ['answer' => '41']]]),
                 $this->toolCall('policyUpdate', ['policy_name' => 'Mcp:Lifecycle', 'changes' => ['name' => 'Mcp:Renamed']]),
                 $this->toolCall('policyDelete', ['policy_name' => 'Mcp:Lifecycle']),
                 $this->toolCall('policySearch', ['keyword' => 'mcp:lifecycle']),
+                // localfs policies can't be changed through the MCP server.
+                $this->toolCall('policyDelete', ['policy_name' => 'Test:Pass']),
             );
         } finally {
             @unlink($filename);
         }
 
         $this->assertFalse($responses[1]['result']['isError'], json_encode(self::data($responses[1])));
+        $this->assertSame('mcp', self::data($responses[1])['source']);
+        $this->assertSame(realpath($filename) ?: $filename, self::data($responses[1])['location']);
+        $this->assertArrayNotHasKey('uri', self::data($responses[1])['policy']);
         $this->assertTrue($responses[2]['result']['isError']);
         $this->assertFalse($responses[3]['result']['isError'], json_encode(self::data($responses[3])));
         $this->assertTrue(self::data($responses[4])['successful']);
         $this->assertTrue($responses[5]['result']['isError']);
-        $this->assertTrue($responses[6]['result']['isError']);
-        $this->assertFalse($responses[7]['result']['isError']);
-        $this->assertSame(0, self::data($responses[8])['count']);
+        $this->assertSame('success', self::data($responses[6])['results'][0]['outcome'], json_encode(self::data($responses[6])));
+        $result = self::data($responses[7])['results'][0];
+        $this->assertSame('failure', $result['outcome'], json_encode($result));
+        $this->assertTrue($responses[8]['result']['isError']);
+        $this->assertFalse($responses[9]['result']['isError']);
+        $this->assertSame(0, self::data($responses[10])['count']);
         $this->assertFileDoesNotExist($filename);
+        $this->assertTrue($responses[11]['result']['isError']);
+        $this->assertStringContainsString("provided by the 'localfs' source", self::data($responses[11]));
+        $this->assertArrayHasKey('Test:Pass', $this->container->get(PolicyFactory::class)->getPolicyList());
     }
 
     public function testPolicyResourcesFollowLocalPolicyChanges(): void
@@ -187,7 +208,7 @@ class McpServerTest extends KernelTestCase
         $registry = new Registry();
         $this->container->get(ResourceLoader::class)->load($registry);
         $tools = $this->container->get(Tools::class);
-        $filename = $this->container->getParameter('policy.library.fs') . '/Mcp-Registry.policy.yml';
+        $filename = $this->container->getParameter('policy.library.mcp') . '/Mcp-Registry.policy.yml';
 
         try {
             $created = $tools->call('policyCreate', ['policy' => [
@@ -205,6 +226,68 @@ class McpServerTest extends KernelTestCase
         } finally {
             @unlink($filename);
         }
+    }
+
+    public function testAuditTokensAreFetchedSeparately(): void
+    {
+        $runtime = fn (string $expression) => $this->toolCall('runtimePolicyAudit', [
+            'audit_uri' => 'audit://Drutiny/Audit/AbstractAnalysis',
+            'target' => 'none:none',
+            'policy_definition' => ['parameters' => ['expression' => $expression, 'variables' => ['answer' => '40 + 2']]],
+        ]);
+        $responses = $this->exchange('2025-06-18', $runtime('answer == 42'), $runtime('no_such_function(1)'));
+
+        $result = self::data($responses[1])['results'][0];
+        $this->assertArrayNotHasKey('tokens', $result);
+        $this->assertContains('answer', $result['token_keys']);
+
+        $error = self::data($responses[2])['results'][0];
+        $this->assertSame('error', $error['outcome']);
+        $this->assertStringContainsString('expressionReference', $error['hint']);
+        $this->assertNotContains('trace', $error['token_keys']);
+
+        $responses = $this->exchange(
+            '2025-06-18',
+            $this->toolCall('getAuditResponseTokens', ['response_id' => $result['response_id'], 'tokens' => ['answer']]),
+            $this->toolCall('getAuditResponseTokens', ['response_id' => $result['response_id'], 'tokens' => ['bogus']]),
+            $this->toolCall('getAuditResponseTokens', ['response_id' => 'expired']),
+        );
+        $this->assertSame(['answer' => 42], self::data($responses[1])['tokens']);
+        $this->assertTrue($responses[2]['result']['isError']);
+        $this->assertStringContainsString('Unknown tokens: bogus', self::data($responses[2]));
+        $this->assertTrue($responses[3]['result']['isError']);
+
+        $cache = new AuditResponseCache(0);
+        $this->assertNull($cache->get($cache->set('Test:Pass', [])));
+    }
+
+    public function testProfileList(): void
+    {
+        $response = $this->exchange(
+            '2025-06-18',
+            ['method' => 'tools/call', 'params' => ['name' => 'profileList', 'arguments' => new \stdClass()]],
+        )[1];
+        $profiles = array_column(self::data($response)['profiles'], null, 'name');
+        $this->assertSame(['empty', 'test'], array_keys($profiles));
+        $this->assertSame(6, $profiles['test']['policy_count']);
+        $this->assertArrayNotHasKey('policies', $profiles['test']);
+        $links = array_column(array_filter($response['result']['content'], fn ($c) => $c['type'] == 'resource_link'), 'uri');
+        $this->assertContains($profiles['test']['uri'], $links);
+    }
+
+    public function testExpressionReference(): void
+    {
+        $responses = $this->exchange(
+            '2025-06-18',
+            ['method' => 'tools/call', 'params' => ['name' => 'expressionReference', 'arguments' => new \stdClass()]],
+            ['method' => 'resources/read', 'params' => ['uri' => Resources::EXPRESSION_REFERENCE]],
+        );
+        $reference = self::data($responses[1]);
+        $this->assertContains('Drupal.moduleIsEnabled(module)', array_column($reference['expression_functions'], 'signature'));
+        $this->assertContains('semver_satisfies', array_column($reference['drutiny_functions'], 'name'));
+        $this->assertContains('upper', $reference['twig_builtins']['filters']);
+        $this->assertNotContains('semver', $reference['twig_builtins']['filters']);
+        $this->assertSame($reference, json_decode($responses[2]['result']['contents'][0]['text'], true));
     }
 
     public function testExecutionLockRejectsOverlappingOperations(): void

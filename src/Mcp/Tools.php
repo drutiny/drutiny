@@ -31,11 +31,13 @@ class Tools
         protected TargetFactory $targetFactory,
         protected ReportFactory $reportFactory,
         protected Resources $resources,
-        protected LocalPolicyStore $localPolicyStore,
+        protected McpPolicyStore $policyStore,
         protected ResultFormatter $formatter,
         protected ResourceLoader $resourceLoader,
         protected EventDispatcher $eventDispatcher,
         protected ExecutionLock $lock,
+        protected AuditResponseCache $responseCache,
+        protected ExpressionReference $expressionReference,
         protected LoggerInterface $logger,
     ) {
     }
@@ -73,23 +75,23 @@ class Tools
                 true,
             ],
             'policyCreate' => [
-                'Create a new policy in the local filesystem (localfs) policy source.',
+                'Create a new policy in the mcp policy source. Only policies created this way can be updated or deleted.',
                 ['policy' => $policyDefinition],
                 ['policy'],
                 false,
             ],
             'policyUpdate' => [
-                'Update a policy in the local filesystem (localfs) policy source. Provided fields replace existing ones; null removes a field. Policies cannot be renamed.',
+                'Update a policy created with policyCreate (the mcp policy source). Provided fields replace existing ones; null removes a field. Policies cannot be renamed.',
                 [
-                    'policy_name' => $string('The name of the localfs policy to update.'),
-                    'changes' => $policyDefinition + ['description' => 'Policy fields to change. See the ' . Resources::POLICY_SCHEMA . ' resource for the schema.'],
+                    'policy_name' => $string('The name of the mcp policy to update.'),
+                    'changes' => ['description' => 'Policy fields to change. See the ' . Resources::POLICY_SCHEMA . ' resource for the schema.'] + $policyDefinition,
                 ],
                 ['policy_name', 'changes'],
                 false,
             ],
             'policyDelete' => [
-                'Delete a policy from the local filesystem (localfs) policy source.',
-                ['policy_name' => $string('The name of the localfs policy to delete.')],
+                'Delete a policy created with policyCreate (the mcp policy source).',
+                ['policy_name' => $string('The name of the mcp policy to delete.')],
                 ['policy_name'],
                 false,
                 true,
@@ -100,9 +102,15 @@ class Tools
                     'policy_name' => $string('The policy name.'),
                     'target' => $target,
                     'uri' => $uri,
-                    'parameters' => ['type' => 'object', 'additionalProperties' => true, 'description' => 'Optional parameter overrides for the policy.'],
+                    'parameters' => ['type' => 'object', 'additionalProperties' => true, 'description' => 'Optional parameter overrides, merged into the policy parameters. Keyed parameters such as variables are merged too, so you only need to give the keys you change.'],
                 ] + $reporting,
                 ['policy_name', 'target'],
+                true,
+            ],
+            'profileList' => [
+                'List all available profiles with their title, description, source and number of policies. Use profileInfo for the policies in a profile.',
+                [],
+                [],
                 true,
             ],
             'profileInfo' => [
@@ -134,7 +142,7 @@ class Tools
                 true,
             ],
             'runtimePolicyAudit' => [
-                'Audit an ad-hoc policy definition against a target without saving it. Use to develop and test policies before creating them.',
+                'Audit an ad-hoc policy definition against a target without saving it. Use to develop and test policies before creating them. Use expressionReference for the functions available in expressions.',
                 [
                     'audit_uri' => $string('The audit class resource URI, e.g. "audit://Drutiny/Audit/AbstractAnalysis". Sets the policy class.'),
                     'policy_definition' => $policyDefinition + ['description' => 'A policy definition (see ' . Resources::POLICY_SCHEMA . '). name, title, description and uuid are optional.'],
@@ -142,6 +150,21 @@ class Tools
                     'uri' => $uri,
                 ] + $reporting,
                 ['audit_uri', 'policy_definition', 'target'],
+                true,
+            ],
+            'getAuditResponseTokens' => [
+                'Get the raw tokens (audit data) of an audit result by its response_id. Audit results omit tokens to stay small; use this when the rendered message is not enough. Tokens are kept for ' . $this->responseCache->getTtl() . ' seconds after the audit.',
+                [
+                    'response_id' => $string('The response_id from an audit result.'),
+                    'tokens' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Optional token names to return (see token_keys in the audit result). Defaults to all tokens.'],
+                ],
+                ['response_id'],
+                true,
+            ],
+            'expressionReference' => [
+                'List the functions, filters, tests and variables available in policy expressions (expression, failIf, variables, depends) and messages.',
+                [],
+                [],
                 true,
             ],
         ];
@@ -154,7 +177,7 @@ class Tools
                 'description' => $description,
                 'inputSchema' => [
                     'type' => 'object',
-                    'properties' => $properties,
+                    'properties' => $properties ?: new \stdClass(),
                     'required' => $required,
                 ],
                 'annotations' => [
@@ -187,11 +210,14 @@ class Tools
             'policyUpdate' => $this->policyUpdate($this->string($arguments, 'policy_name'), $this->object($arguments, 'changes')),
             'policyDelete' => $this->policyDelete($this->string($arguments, 'policy_name')),
             'policyAudit' => ['data' => $this->policyAudit($arguments)],
+            'profileList' => $this->profileList(),
             'profileInfo' => ['data' => $this->profileInfo($this->string($arguments, 'profile_name'))],
             'profileRun' => ['data' => $this->profileRun($arguments, $gateway)],
             'targetTest' => $this->targetTest($arguments),
             'targetInfo' => ['data' => Json::extract($this->loadTarget($arguments))],
             'runtimePolicyAudit' => ['data' => $this->runtimePolicyAudit($arguments)],
+            'getAuditResponseTokens' => ['data' => $this->getAuditResponseTokens($arguments)],
+            'expressionReference' => ['data' => $this->expressionReference->build()],
             default => throw new InvalidArgumentException("Unknown tool: $name"),
         };
     }
@@ -240,14 +266,14 @@ class Tools
 
     private function policyCreate(array $definition): array
     {
-        [$policy, $filepath] = $this->localPolicyStore->create($definition);
+        [$policy, $filepath] = $this->policyStore->create($definition);
         $this->resourceLoader->syncPolicies();
         return $this->policyWritten($policy, $filepath, 'created');
     }
 
     private function policyUpdate(string $name, array $changes): array
     {
-        [$policy, $filepath] = $this->localPolicyStore->update($name, $changes);
+        [$policy, $filepath] = $this->policyStore->update($name, $changes);
         $this->resourceLoader->syncPolicies();
         return $this->policyWritten($policy, $filepath, 'updated');
     }
@@ -265,7 +291,7 @@ class Tools
 
     private function policyDelete(string $name): array
     {
-        $filepath = $this->localPolicyStore->delete($name);
+        $filepath = $this->policyStore->delete($name);
         $this->resourceLoader->syncPolicies();
         return ['data' => ['status' => 'deleted', 'policy' => $name, 'filepath' => $filepath]];
     }
@@ -273,12 +299,20 @@ class Tools
     private function policyAudit(array $arguments): array
     {
         $name = $this->string($arguments, 'policy_name');
+        // Load early so an unknown policy errors before the target loads.
+        $policy = $this->policyFactory->loadPolicyByName($name);
         $definition = ['name' => $name];
         if (isset($arguments['parameters'])) {
-            $definition['parameters'] = $this->object($arguments, 'parameters');
+            // Profiles replace a policy's parameters; a single audit merges them so
+            // overriding failIf doesn't drop the variables it relies on.
+            $parameters = $policy->parameters->all();
+            foreach ($this->object($arguments, 'parameters') as $key => $value) {
+                $existing = $parameters[$key] ?? null;
+                $keyed = fn ($v) => is_array($v) && $v !== [] && !array_is_list($v);
+                $parameters[$key] = $keyed($existing) && $keyed($value) ? array_replace($existing, $value) : $value;
+            }
+            $definition['parameters'] = $parameters;
         }
-        // Load early so an unknown policy errors before the target loads.
-        $this->policyFactory->loadPolicyByName($name);
         return $this->audit($this->wrapperProfile($name, [$name => $definition]), $arguments);
     }
 
@@ -308,6 +342,51 @@ class Tools
 
         // Passing the policy in the definition avoids loading it from the PolicyFactory.
         return $this->audit($this->wrapperProfile($policy->name, [PolicyDefinition::fromPolicy($policy)]), $arguments);
+    }
+
+    private function getAuditResponseTokens(array $arguments): array
+    {
+        $id = $this->string($arguments, 'response_id');
+        $cached = $this->responseCache->get($id)
+            ?? throw new InvalidArgumentException("No audit response '$id'. Responses expire after " . $this->responseCache->getTtl() . ' seconds; run the audit again.');
+
+        $tokens = $cached['tokens'];
+        if (isset($arguments['tokens'])) {
+            if (!is_array($arguments['tokens']) || !array_is_list($arguments['tokens'])) {
+                throw new InvalidArgumentException("Argument 'tokens' must be a list of token names.");
+            }
+            $missing = array_diff($arguments['tokens'], array_keys($tokens));
+            if ($missing) {
+                throw new InvalidArgumentException('Unknown tokens: ' . implode(', ', $missing) . '. Available: ' . implode(', ', array_keys($tokens)) . '.');
+            }
+            $tokens = array_intersect_key($tokens, array_flip($arguments['tokens']));
+        }
+        return ['response_id' => $id, 'policy' => $cached['policy'], 'tokens' => $tokens];
+    }
+
+    private function profileList(): array
+    {
+        $profiles = [];
+        foreach ($this->profileFactory->getProfileList() as $item) {
+            $profiles[] = array_filter([
+                'name' => $item['name'],
+                'title' => $item['title'] ?? $item['name'],
+                'description' => isset($item['description']) ? trim($item['description']) : null,
+                'source' => $item['source'],
+                'policy_count' => count($item['policies'] ?? []),
+                'uri' => Resources::profileUri($item),
+            ], fn ($v) => $v !== null && $v !== '');
+        }
+        usort($profiles, fn ($a, $b) => strcasecmp($a['name'], $b['name']));
+
+        $links = array_map(fn ($p) => [
+            'uri' => $p['uri'],
+            'name' => $p['name'],
+            'title' => $p['title'],
+            'mimeType' => Resources::MIME_TYPE,
+        ], $profiles);
+
+        return ['data' => ['count' => count($profiles), 'profiles' => $profiles], 'links' => $links];
     }
 
     private function profileInfo(string $name): array

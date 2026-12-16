@@ -7,7 +7,7 @@ use Drutiny\AuditFactory;
 use Drutiny\LanguageManager;
 use Drutiny\Policy;
 use Drutiny\PolicyFactory;
-use Drutiny\Settings;
+use Drutiny\PolicySource\McpPolicySource;
 use InvalidArgumentException;
 use ReflectionClass;
 use RuntimeException;
@@ -16,13 +16,16 @@ use Symfony\Component\Yaml\Yaml;
 use Throwable;
 
 /**
- * Writes policies to the localfs policy source.
+ * Writes policies to the mcp policy source.
+ *
+ * Only policies in the mcp source can be changed, so policies from localfs
+ * and other sources are never modified or deleted.
  */
-class LocalPolicyStore
+class McpPolicyStore
 {
-    public const SOURCE = 'localfs';
+    public const SOURCE = 'mcp';
 
-    // Keys derived by the localfs source that should not be stored.
+    // Keys derived by the policy source that should not be stored.
     private const DERIVED_KEYS = ['uuid', 'uri', 'source'];
 
     private const KEY_ORDER = [
@@ -37,23 +40,14 @@ class LocalPolicyStore
         protected PolicyFactory $policyFactory,
         protected AuditFactory $auditFactory,
         protected LanguageManager $languageManager,
-        protected Settings $settings,
+        protected McpPolicySource $source,
         protected Filesystem $filesystem,
     ) {
     }
 
     public function getDirectory(): string
     {
-        $directory = (array) $this->settings->get('policy.library.fs');
-        return array_shift($directory);
-    }
-
-    /**
-     * The localfs source only scans directories that exist when it is built.
-     */
-    public function ensureDirectory(): void
-    {
-        $this->filesystem->mkdir($this->getDirectory());
+        return $this->source->getDirectory();
     }
 
     /**
@@ -74,7 +68,7 @@ class LocalPolicyStore
         $definition['class'] ??= AbstractAnalysis::class;
         $this->validate($definition);
 
-        $this->ensureDirectory();
+        $this->filesystem->mkdir($this->getDirectory());
         $filepath = $this->getDirectory() . DIRECTORY_SEPARATOR . str_replace(':', '-', $name) . '.policy.yml';
         if (file_exists($filepath)) {
             throw new InvalidArgumentException("$filepath already exists.");
@@ -130,13 +124,9 @@ class LocalPolicyStore
             $source = $this->policyFactory->getPolicyList(true)[$name]['source'] ?? null;
             throw new InvalidArgumentException($source === null
                 ? "Policy '$name' does not exist."
-                : "Policy '$name' is provided by the '$source' source. Only localfs policies can be modified.");
+                : "Policy '$name' is provided by the '$source' source. Only policies created with policyCreate (the mcp source) can be modified. Use policyCreate to create a new policy instead.");
         }
         $filepath = $list[$name]['uri'];
-        // Policies shipped by Composer packages would be overwritten on update.
-        if (str_contains(strtr($filepath, '\\', '/'), '/vendor/')) {
-            throw new InvalidArgumentException("Policy '$name' is provided by an installed package ($filepath) and cannot be modified. Use policyCreate to create a new local policy instead.");
-        }
         if (!is_file($filepath) || !is_writable($filepath)) {
             throw new RuntimeException("Policy file $filepath is not writable.");
         }
@@ -197,7 +187,7 @@ class LocalPolicyStore
     {
         $list = $this->policyFactory->getSourcePolicyList(self::SOURCE);
         if (!isset($list[$name])) {
-            throw new RuntimeException("Policy '$name' was written but the localfs source did not load it. Check the policy language matches '{$this->languageManager->getCurrentLanguage()}'.");
+            throw new RuntimeException("Policy '$name' was written but the mcp source did not load it. Check the policy language matches '{$this->languageManager->getCurrentLanguage()}'.");
         }
         return $this->policyFactory->getSource(self::SOURCE)->load($list[$name]);
     }

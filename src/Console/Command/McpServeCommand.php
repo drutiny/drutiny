@@ -3,7 +3,6 @@
 namespace Drutiny\Console\Command;
 
 use Drutiny\LanguageManager;
-use Drutiny\Mcp\LocalPolicyStore;
 use Drutiny\Mcp\ServerFactory;
 use Mcp\Server\Transport\StdioTransport;
 use Psr\Log\LoggerInterface;
@@ -20,7 +19,6 @@ class McpServeCommand extends Command
 
     public function __construct(
         protected ServerFactory $serverFactory,
-        protected LocalPolicyStore $localPolicyStore,
         protected LanguageManager $languageManager,
         #[Autowire(service: 'progress_bar_output')]
         protected OutputInterface $progressOutput,
@@ -48,10 +46,6 @@ class McpServeCommand extends Command
         // STDOUT carries the protocol: keep PHP errors and progress output off it.
         ini_set('display_errors', 'stderr');
         $this->progressOutput->setVerbosity(OutputInterface::VERBOSITY_QUIET);
-
-        // The localfs source only scans directories that exist when it loads,
-        // so create the directory before any policy lookup for policyCreate to work.
-        $this->localPolicyStore->ensureDirectory();
 
         // The transport writes to STDOUT directly; anything Drutiny echoes would
         // corrupt the protocol stream, so send it to STDERR instead.

@@ -1,6 +1,7 @@
 parameters:
   cache.directory: .cache/phpunit
   policy.sources.fs: .cache/phpunit
+  policy.library.mcp: .cache/phpunit/mcp-policy
   profile.sources.fs: .cache/phpunit
   cache.ttl: 0
   sources.ttl: 0

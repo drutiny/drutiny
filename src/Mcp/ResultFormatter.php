@@ -18,17 +18,26 @@ class ResultFormatter
 {
     public function __construct(
         protected Environment $twig,
+        protected AuditResponseCache $cache,
         protected LoggerInterface $logger,
     ) {
     }
 
     public function policy(Policy $policy, ?array $listItem = null): array
     {
+        $export = $policy->export();
+        // Sources use uri for their own location (e.g. a file path), which
+        // would be confused with the policy:// resource URI.
+        $location = $export['uri'] ?? null;
+        unset($export['uri']);
         $info = [
             'uri' => Resources::policyUri($listItem ?? ['uuid' => $policy->uuid, 'name' => $policy->name]),
             'audit_uri' => Resources::auditUri($policy->class),
-            'policy' => $policy->export(),
+            'source' => $policy->source,
+            'location' => $location,
+            'policy' => $export,
         ];
+        $info = array_filter($info, fn ($v) => $v !== null && $v !== '');
         try {
             $policy->isCompatible();
         } catch (PolicyCompatibilityException $e) {
@@ -71,7 +80,8 @@ class ResultFormatter
         $policy = $response->policy;
         $state = $response->state;
         $tokens = $response->tokens;
-        unset($tokens['chart']);
+        // Stack traces and source locations don't help MCP clients.
+        unset($tokens['chart'], $tokens['trace'], $tokens['file'], $tokens['line']);
 
         $result = [
             'policy' => $policy->name,
@@ -84,6 +94,13 @@ class ResultFormatter
         if ($state->hasError() || $state->isNotApplicable()) {
             $result['exception'] = $response->getExceptionMessage();
             $result['exception_type'] = $tokens['exception_type'] ?? null;
+            if ($state->isNotApplicable() && $result['exception'] === '') {
+                $result['reason'] = $tokens['not_applicable_reason'] ?? null;
+            }
+            if (str_starts_with($result['exception_type'] ?? '', 'Twig\\Error\\')) {
+                $result['hint'] = 'Check the expression syntax. Use the expressionReference tool (or the '
+                    . Resources::EXPRESSION_REFERENCE . ' resource) to list the available functions, filters and variables.';
+            }
         } elseif ($state->isFailure()) {
             $result['message'] = $this->render($policy->failure, $tokens);
             $result['remediation'] = $this->render($policy->remediation, $tokens);
@@ -95,7 +112,10 @@ class ResultFormatter
             $result['warning'] = $this->render($policy->warning ?? '', $tokens);
         }
 
-        $result['tokens'] = Json::extract($tokens);
+        // Tokens can be large, so they are cached and fetched on demand.
+        $tokens = Json::extract($tokens);
+        $result['response_id'] = $this->cache->set($policy->name, $tokens);
+        $result['token_keys'] = array_keys($tokens);
         return array_filter($result, fn ($v) => $v !== null && $v !== '');
     }
 

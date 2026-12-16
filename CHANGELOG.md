@@ -211,6 +211,11 @@ for the full migration inventory.
 - The `mcp:serve` command, which runs Drutiny as a Model Context Protocol
   server over stdio. It is built on `mcp/sdk` (`~0.10.0`), which is now a
   dependency. See [docs/Usage/MCP.md](docs/Usage/MCP.md).
+- The `mcp` policy source, which loads the policies the MCP server creates
+  from `policy.library.mcp` (`~/.drutiny/mcp/policy`). The MCP server can
+  only update and delete policies in this source.
+- The `not_applicable_reason` token, which `AbstractAnalysis` sets when its
+  `not_applicable` or `expression` parameter makes a policy not applicable.
 - `PolicyFactory::resetPolicyList()`. The policy list is now cached per
   factory instance instead of in static variables.
 

@@ -41,6 +41,7 @@ server loads.
 | URI | Description |
 | --- | ----------- |
 | `meta://policy_schema` | The JSON Schema for a policy definition. `policyCreate`, `policyUpdate` and `runtimePolicyAudit` use it. |
+| `meta://expression_reference` | The functions, filters, tests and variables you can use in policy expressions and messages. The same as the `expressionReference` tool. |
 | `policy://<policy_uuid>` | A policy definition. The UUID is URL encoded. You can also use the policy name. |
 | `profile://<profile_uuid>` | A profile and the policies it includes. The UUID is URL encoded (local profiles use their file path). You can also use the profile name. |
 | `audit://<audit_class>` | An audit class, the parameters it accepts and the policies that use it. Use `/` between namespace parts, e.g. `audit://Drutiny/Audit/AbstractAnalysis`, or URL encode the class name, e.g. `audit://Drutiny%5CAudit%5CAbstractAnalysis`. |
@@ -55,23 +56,33 @@ the change. Clients on revision `2026-07-28` are told when the list changes.
 | ---- | ----------- |
 | `policySearch(keyword)` | Finds policies whose title, name or tag matches the keyword. Returns links to `policy://` resources. |
 | `policyInfo(policy_name)` | Returns a policy definition and the profiles that include it. |
-| `policyCreate(policy)` | Creates a policy in the `localfs` source (`~/.drutiny/policy`). |
-| `policyUpdate(policy_name, changes)` | Changes a `localfs` policy. The fields you give replace the old ones. A `null` value removes a field. You can't rename a policy. |
-| `policyDelete(policy_name)` | Deletes a `localfs` policy. |
-| `policyAudit(policy_name, target)` | Audits one policy against a target. |
+| `policyCreate(policy)` | Creates a policy in the `mcp` source (`~/.drutiny/mcp/policy`). |
+| `policyUpdate(policy_name, changes)` | Changes an `mcp` policy. The fields you give replace the old ones. A `null` value removes a field. You can't rename a policy. |
+| `policyDelete(policy_name)` | Deletes an `mcp` policy. |
+| `policyAudit(policy_name, target, parameters)` | Audits one policy against a target. `parameters` is optional and is merged into the policy's parameters, so you only need to give the ones you change. Keyed parameters, such as `variables`, are merged too. |
+| `profileList()` | Lists all profiles with their title, description, source and number of policies. |
 | `profileInfo(profile_name)` | Returns a profile and the policies it includes. |
 | `profileRun(profile_name, target)` | Runs a profile against a target. |
 | `targetTest(target)` | Checks that a target reference is valid and the target loads. |
 | `targetInfo(target)` | Returns the target's properties. |
 | `runtimePolicyAudit(audit_uri, policy_definition, target)` | Audits a policy definition against a target without saving it. |
+| `getAuditResponseTokens(response_id, tokens)` | Returns the raw tokens of an audit result. `tokens` is an optional list of token names to return. |
+| `expressionReference()` | Lists the functions, filters, tests and variables you can use in policy expressions and messages. |
 
 The tools that take a target also accept an optional `uri`. The audit tools
 also accept `reporting_period_start`, `reporting_period_end` and
 `reporting_timezone`.
 
 Audit results include each policy's outcome, its success or failure message
-(with tokens filled in), the remediation for failures and the raw audit
-tokens.
+(with tokens filled in) and the remediation for failures. Errors include the
+exception message but not a stack trace. Not applicable results include the
+exception message or a `reason`. Twig syntax errors also include a
+hint to check `expressionReference`.
+
+To keep results small, they don't include the raw audit tokens. Each result
+has a `response_id` and a list of `token_keys` instead. Pass the
+`response_id` to `getAuditResponseTokens` to get the tokens. The server keeps
+tokens in memory for 5 minutes, then you need to run the audit again.
 
 `profileRun` reports progress after each policy if the client asks for it.
 
@@ -79,15 +90,28 @@ The server runs one tool call or resource read at a time. If a request comes
 in while `profileRun` is still running, the server answers that Drutiny is
 busy. Wait for the run to finish, then send the request again.
 
-!!! note
-    `policyUpdate` and `policyDelete` only work on `localfs` policies. They
-    can't change policies from Composer packages (in `vendor/`). When
-    `policyUpdate` saves a file, it drops the comments in it.
+## The mcp policy source
+
+Policies you create with `policyCreate` are saved in the `mcp` policy source,
+in `~/.drutiny/mcp/policy` (the `policy.library.mcp` parameter). The CLI loads
+them too, so you can run them with `drutiny policy:audit`.
+
+`policyUpdate` and `policyDelete` only work on `mcp` policies. The server
+can't change or delete policies from other sources, such as `localfs` or
+Composer packages. To change one of those, create a new policy with a
+different name. If a `localfs` policy has the same name as an `mcp` policy,
+Drutiny uses the `localfs` policy.
+
+When `policyUpdate` saves a file, it drops the comments in it.
+
+`policyInfo` and `policy://` resources show the policy's `source` and its
+`location`, such as the file it was loaded from.
 
 ## Writing a policy with an assistant
 
 1. Read `meta://policy_schema` and the `audit://` resource for the audit class
-   you want to use.
+   you want to use. Use `expressionReference` to find the functions you can
+   use in expressions.
 2. Run `runtimePolicyAudit` against a target and change the definition until
    the result is what you expect.
 3. Save the policy with `policyCreate`.

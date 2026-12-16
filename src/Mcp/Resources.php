@@ -20,6 +20,7 @@ use Throwable;
 class Resources
 {
     public const POLICY_SCHEMA = 'meta://policy_schema';
+    public const EXPRESSION_REFERENCE = 'meta://expression_reference';
     public const MIME_TYPE = 'application/json';
     private const JSON_FLAGS = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
 
@@ -28,6 +29,7 @@ class Resources
         protected ProfileFactory $profileFactory,
         protected AuditFactory $auditFactory,
         protected PolicySchema $policySchema,
+        protected ExpressionReference $expressionReference,
         protected ResultFormatter $formatter,
         protected ExecutionLock $lock,
         protected LoggerInterface $logger,
@@ -67,6 +69,13 @@ class Resources
             'title' => 'Policy definition JSON Schema',
             'description' => 'JSON Schema for policy definitions used by policyCreate, policyUpdate '
                 . 'and runtimePolicyAudit.',
+            'mimeType' => self::MIME_TYPE,
+        ], [
+            'uri' => self::EXPRESSION_REFERENCE,
+            'name' => 'expression_reference',
+            'title' => 'Expression and template reference',
+            'description' => 'Functions, filters, tests and variables available in policy expressions '
+                . '(e.g. expression, failIf, variables) and messages.',
             'mimeType' => self::MIME_TYPE,
         ]];
 
@@ -147,7 +156,11 @@ class Resources
 
         try {
             $data = $this->lock->run("reading $uri", fn () => match ($scheme) {
-                'meta' => $uri == self::POLICY_SCHEMA ? $this->policySchema->build() : null,
+                'meta' => match ($uri) {
+                    self::POLICY_SCHEMA => $this->policySchema->build(),
+                    self::EXPRESSION_REFERENCE => $this->expressionReference->build(),
+                    default => null,
+                },
                 'policy' => $this->readPolicy($id),
                 'profile' => $this->readProfile($id),
                 'audit' => $this->auditInfo(self::auditClassFromUri($uri)),

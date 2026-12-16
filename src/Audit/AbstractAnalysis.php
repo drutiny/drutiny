@@ -201,6 +201,7 @@ class AbstractAnalysis extends Audit
         if ($expression = $this->getParameter('not_applicable', 'false')) {
             $this->logger->debug(__CLASS__ . ':INAPPLICABILITY ' . $expression);
             if ($this->evaluate($expression, $syntax)) {
+                $this->set('not_applicable_reason', "The not_applicable expression is true: $expression");
                 return State::NOT_APPLICABLE->value;
             }
         }
@@ -229,6 +230,9 @@ class AbstractAnalysis extends Audit
             $expression = $this->getParameter('expression', 'true');
             $this->logger->debug(__CLASS__ . ':EXPRESSION: ' . $expression);
             $outcome = State::fromValue($this->evaluate($expression, $syntax));
+            if ($outcome === State::NOT_APPLICABLE) {
+                $this->set('not_applicable_reason', "The expression returned not applicable: $expression");
+            }
         }
 
         // Add a warning if warningIf expression is true.

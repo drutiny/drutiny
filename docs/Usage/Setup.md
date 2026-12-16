@@ -50,6 +50,7 @@ Parameter | Default | Description
 --------- | ------- | -----------
 `drutiny_config_dir` | `%user_home_dir%/.drutiny` | Where Drutiny stores its configuration, credentials, caches and logs.
 `policy.library.fs` | `%drutiny_config_dir%/policy` | An extra directory to load local `*.policy.yml` files from.
+`policy.library.mcp` | `%drutiny_config_dir%/mcp/policy` | Where the [MCP server](MCP.md) saves the policies it creates (the `mcp` source).
 `profile.library.fs` | `%drutiny_config_dir%/profile` | An extra directory to load local `*.profile.yml` files from.
 `policy.sources.fs` / `profile.sources.fs` | `%drutiny_config_dir%/sources/policy` / `.../profile` | Where cached policy and profile lists from remote sources are stored.
 `sources.ttl` | `2592000` (30 days) | How long policy and profile source lists are cached, in seconds.
