@@ -133,6 +133,14 @@ for the full migration inventory.
   classes implementing `Twig\Extension\RuntimeExtensionInterface` are tagged
   automatically. Tag any other service that templates or helpers fetch with
   `getRuntime()`.
+- The `twig` service is built by `Drutiny\Twig\EnvironmentFactory` from
+  `twig.drutiny.yml` files and Twig attributes. The `twig.filters.*`,
+  `twig.functions.*`, `twig.function.*` and `twig.test.*` service IDs are
+  removed. Declare Twig filters, functions, tests, extensions and globals in
+  a `twig.drutiny.yml` file instead of adding method calls to `twig`.
+  Compiled templates are cached in a subdirectory of `twig.cache` named after
+  a hash of the helper definitions, so they're recompiled when a helper's
+  callable or options change.
 
 - The global `drutiny()` helper, which returned the kernel's service
   container, is removed. Inject the services you need instead.
@@ -183,6 +191,17 @@ for the full migration inventory.
 ### Added
 
 - The `twig.runtime` service tag.
+- `twig.drutiny.yml` files, which declare Twig filters, functions, tests,
+  extensions and globals with their documentation, and the `twig.helper` and
+  `twig.extension` service tags. Services tagged `twig.helper` can declare
+  helpers with Twig's `#[AsTwigFilter]`, `#[AsTwigFunction]` and
+  `#[AsTwigTest]` attributes and document them with `#[TwigDoc]`. See
+  [docs/Develop/Policy/TwigExtensions.md](docs/Develop/Policy/TwigExtensions.md).
+- `expression:reference` lists Twig filters, functions and tests, and has
+  `--format` (`table`, `json` or `markdown`), `--origin` and `--update`
+  options. `composer docs:reference` regenerates the reference sections of
+  the Twig documentation. The MCP `expressionReference` tool includes
+  details, examples, deprecations, extensions and globals.
 - `Drutiny\Audit\Exception\ServiceNotInjectedException`, thrown when an audit
   needs a `#[UseService]` service that was not injected.
 - The `audit.runtime` service tag and `audit.runtime_services` locator.

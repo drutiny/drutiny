@@ -1,0 +1,355 @@
+# Twig filters, functions, tests, extensions and globals.
+#
+# Drutiny\DependencyInjection\TwigRegistryPass reads this file from every
+# extension directory (core, plugins and projects) when the service container
+# is built. Drutiny\Twig\EnvironmentFactory uses the result to build the "twig"
+# service. The same definitions are documented by `drutiny expression:reference`,
+# the MCP expressionReference tool and the generated sections of
+# docs/Develop/Policy/TwigExtensions.md. Regenerate those with:
+#
+#   composer docs:reference
+#
+# Filters, functions and tests can also be declared in PHP with Twig's
+# #[AsTwigFilter], #[AsTwigFunction] and #[AsTwigTest] attributes on a service
+# tagged "twig.helper", and documented with #[Drutiny\Attribute\TwigDoc].
+#
+# Filters, functions and tests
+#   Keyed by the name used in Twig.
+#     callable     A PHP function name, or a [class, method] pair. Twig calls a
+#                  non-static method on the class's service, so the class must
+#                  be a service.
+#     description  One sentence. Required.
+#     signature    How the helper is used. Derived from the callable when omitted.
+#     options      Twig options, e.g. is_safe: [html] or needs_environment: true.
+#     details      Further Markdown documentation.
+#     examples     A list of examples. Each is a string of YAML, or a map with
+#                  "code" and "lang" (e.g. twig).
+#     deprecated   Why the helper is deprecated and what to use instead.
+#
+# Extensions
+#   Keyed by the service ID of a Twig extension, with a description of what it
+#   adds. Services tagged "twig.extension" are also added.
+#
+# Globals
+#   Keyed by the variable name, with a value and description. A value starting
+#   with "@" is a service reference ("@@" for a literal "@").
+#
+# A definition with the same name as one in a lower priority extension
+# directory replaces it. In the production environment, run
+# `drutiny cache:clear` after changing this file.
+
+extensions:
+  Twig\Extension\DebugExtension:
+    description: '`dump()`'
+  Twig\Extension\StringLoaderExtension:
+    description: '`template_from_string()`'
+  Twig\Extra\Markdown\MarkdownExtension:
+    description: '`markdown_to_html` and `html_to_markdown` filters'
+  Twig\Extra\String\StringExtension:
+    description: '`u` filter and `slug` filter'
+
+globals:
+  logger:
+    value: '@logger'
+    description: A PSR-3 logger.
+  ext:
+    value: md
+    description: The file extension of the format being rendered, such as `html` or `md`.
+
+filters:
+  chart:
+    callable: [Drutiny\Report\Twig\Helper, filterChart]
+    signature: chart.name|chart
+    options: { is_safe: [html] }
+    description: Renders a chart defined in the policy's `chart` field.
+    details: |
+      See the policy [`chart`](GettingStarted.md#chart) field. Charts appear
+      in HTML reports.
+    examples:
+      - |
+        success: |
+          {{ chart.my_chart|chart }}
+
+  escape_md:
+    callable: [Drutiny\Report\Twig\Helper, escapeMarkdown]
+    signature: value|escape_md
+    options: { is_safe: [html] }
+    description: Escapes characters that Markdown would otherwise interpret.
+    details: |
+      Use it for values such as commands and file names in tables.
+    examples:
+      - |
+        failure: |
+          Command | Result
+          ------- | ------
+          {{ command|escape_md }} | {{ result }}
+
+  extract:
+    callable: [Drutiny\Report\Twig\Helper, filterExtract]
+    signature: "value|extract('/regex/', group = 0)"
+    description: Extracts text with a regular expression.
+    details: |
+      The first argument is the pattern and the second is the group to
+      return. `0`, the default, returns the whole match.
+    examples:
+      - |
+        parameters:
+          variables:
+            output: "'The quick brown fox jumps over the lazy dog'"
+            # "brown"
+            colour: output|extract('/quick ([a-z]+) fox/', 1)
+
+  format_bytes:
+    callable: [Drutiny\Report\Twig\Helper, formatBytes]
+    signature: bytes|format_bytes(decimals = 2)
+    description: Formats a number of bytes as `B`, `KB`, `MB`, `GB` or `TB`.
+    details: |
+      The optional argument is the number of decimal places (default `2`).
+    examples:
+      - |
+        success: There are {{ bytes|format_bytes }} of data.
+        # There are 1.2 MB of data.
+
+  heading:
+    callable: [Drutiny\Report\Twig\Helper, filterSectionHeading]
+    signature: text|heading(level = 2)
+    options: { needs_environment: true, is_safe: [html] }
+    description: Renders a heading for profile report templates.
+    details: |
+      The heading has an ID and class so the HTML report can include it in the
+      table of contents. The optional argument is the heading level
+      (default `2`).
+    examples:
+      - lang: twig
+        code: |
+          {{ 'Findings'|heading }}
+          {{ response.policy.title|heading(3) }}
+
+  json_decode:
+    callable: json_decode
+    signature: string|json_decode
+    description: Decodes a JSON string.
+    details: |
+      Like PHP's [`json_decode`](https://www.php.net/json_decode).
+    examples:
+      - |
+        parameters:
+          variables:
+            data: output|json_decode
+
+  semver:
+    callable: [Drutiny\Report\Twig\Helper, semver]
+    signature: "version|semver(behaviour = 'pop')"
+    description: Converts a Drupal-style version, such as `8.x-3.10`, into a semantic version, such as `3.10`.
+    details: |
+      Versions that are already semantic are returned unchanged. Pass `'join'`
+      to keep the major version (`8.x-3.10` becomes `8.3.10`) or `'shift'` to
+      return only the major version (`8`).
+    examples:
+      - |
+        parameters:
+          failIf: semver_satisfies(modules.purge.version|semver, '<3.4')
+
+  sum:
+    callable: array_sum
+    signature: list|sum
+    description: Sums a list of numbers.
+    details: |
+      Like PHP's [`array_sum`](https://www.php.net/array_sum).
+    examples:
+      - |
+        # 10
+        total: '[1, 2, 3, 4]|sum'
+
+  unique:
+    callable: array_unique
+    signature: list|unique
+    description: Removes duplicate values.
+    details: |
+      Like PHP's [`array_unique`](https://www.php.net/array_unique).
+    examples:
+      - |
+        # [1, 2, 3, 4]
+        values: '[1, 2, 1, 3, 2, 4, 3]|unique'
+
+  values:
+    callable: array_values
+    signature: map|values
+    description: Returns the values of a keyed list as a list.
+    details: |
+      Like PHP's [`array_values`](https://www.php.net/array_values).
+    examples:
+      - |
+        # ['bar']
+        values: "{foo: 'bar'}|values"
+
+  yaml_dump:
+    callable: [Symfony\Component\Yaml\Yaml, dump]
+    signature: value|yaml_dump
+    options: { is_safe: [html] }
+    description: Dumps a value as YAML.
+    details: |
+      Useful for debugging and for showing configuration in messages.
+    examples:
+      - |
+        failure: |
+          Your configuration is incorrect:
+          ```yaml
+          {{ configuration|yaml_dump }}
+          ```
+
+  array_merge:
+    callable: array_merge
+    signature: list|array_merge(other)
+    description: The same as Twig's [`merge`](https://twig.symfony.com/doc/3.x/filters/merge.html) filter.
+    deprecated: Use `merge` instead.
+
+functions:
+  chart_and_table:
+    callable: [Drutiny\Report\Twig\Helper, filterChartTable]
+    signature: chart_and_table(headers, rows, chart)
+    options: { is_safe: [html] }
+    description: Renders a Markdown table and a chart of its data.
+    details: |
+      Takes the table headers, the rows, and a chart from the policy's `chart`
+      field. The first column is used for the x-axis and each other column
+      becomes a series. Rows can be lists, or keyed by header; missing values
+      are left blank.
+    examples:
+      - |
+        chart:
+          speed:
+            type: line
+            title: Speed over time
+        build_parameters:
+          '!headers': [Seconds, Car, Bike]
+          '!rows':
+            - [1, 20, 30]
+            - [2, 25, 40]
+            - [3, 30, 50]
+        success: |
+          {{ chart_and_table(headers, rows, chart.speed) }}
+
+  pie_and_table:
+    callable: [Drutiny\Report\Twig\Helper, filterPieTable]
+    signature: pie_and_table(headers, [row], chart)
+    options: { is_safe: [html] }
+    description: Like `chart_and_table`, but for `pie` and `doughnut` charts.
+    details: |
+      Each header is a slice label and the row holds the values, so pass one
+      row.
+    examples:
+      - |
+        success: |
+          {{ pie_and_table(['Pass', 'Fail'], [[passes, failures]], chart.results) }}
+
+  combine:
+    callable: array_combine
+    signature: combine(keys, values)
+    description: Combines a list of keys and a list of values.
+    details: |
+      Like PHP's [`array_combine`](https://www.php.net/array_combine).
+    examples:
+      - |
+        # {foo: 'bar'}
+        data: "combine(['foo'], ['bar'])"
+
+  is_target:
+    callable: [Drutiny\Target\TargetFactory, typeOf]
+    signature: "is_target(target, 'drush')"
+    description: Checks the target's type.
+    details: |
+      The first argument is the target and the second is a target type from
+      `drutiny target:sources` or a class or interface name. In expressions,
+      `Target.typeOf()` is shorter.
+    examples:
+      - |
+        depends:
+          - expression: is_target(target, 'drush')
+
+  parse_url:
+    callable: parse_url
+    signature: parse_url(url)
+    description: Parses a URL into its parts.
+    details: |
+      Like PHP's [`parse_url`](https://www.php.net/parse_url). The result can
+      have `scheme`, `host`, `port`, `user`, `pass`, `path`, `query` and
+      `fragment` keys.
+    examples:
+      - |
+        parameters:
+          variables:
+            host: parse_url(uri).host
+
+  pluralize:
+    callable: [Drutiny\Report\Twig\Helper, pluralize]
+    signature: "pluralize(count_or_list, 'singular', 'plural')"
+    description: Chooses a singular or plural word.
+    details: |
+      The first argument is a number or a list (which is counted). Values of 1
+      or less use the singular form.
+    examples:
+      - lang: twig
+        code: |
+          Found {{ files|length }} {{ pluralize(files, 'file', 'files') }}.
+
+  policy_result:
+    callable: [Drutiny\Report\Twig\Helper, renderAuditReponse]
+    signature: policy_result(result, assessment)
+    options: { is_safe: [html], needs_environment: true }
+    description: Renders a policy result in profile templates.
+    details: |
+      Takes the result and the `assessment`.
+    examples:
+      - lang: twig
+        code: |
+          {{ policy_result(assessment.getPolicyResult('Test:Pass'), assessment) }}
+
+  semver_satisfies:
+    callable: [Composer\Semver\Semver, satisfies]
+    signature: "semver_satisfies(version, '>=8.3')"
+    options: { is_safe: [html] }
+    description: Checks a version against a Composer version constraint.
+    details: |
+      See [Composer version constraints](https://getcomposer.org/doc/articles/versions.md).
+      `SemVer.satisfies()` is the same.
+    examples:
+      - |
+        parameters:
+          failIf: semver_satisfies(core.version, '<10.3')
+
+  base64File:
+    callable: [Drutiny\Report\Twig\Helper, base64File]
+    signature: base64File(path)
+    options: { is_safe: [html], needs_environment: true }
+    description: Renders a template and returns it as base64, for HTML report templates.
+
+  bscolor:
+    callable: [Drutiny\Report\Twig\Helper, bootstrapColorMap]
+    signature: bscolor(state)
+    description: Maps an outcome or severity, such as `failure` or `high`, to a Bootstrap colour class, for HTML report templates.
+
+  explode:
+    callable: explode
+    signature: explode(delimiter, string)
+    description: Like PHP's [`explode`](https://www.php.net/explode).
+    deprecated: Use Twig's [`split`](https://twig.symfony.com/doc/3.x/filters/split.html) filter instead.
+
+tests:
+  numeric:
+    callable: is_numeric
+    signature: value is numeric
+    description: True if the value is a number or a numeric string.
+    details: |
+      Like PHP's [`is_numeric`](https://www.php.net/is_numeric).
+    examples:
+      - |
+        failIf: value is not numeric
+
+  keyed:
+    callable: [Drutiny\Report\Twig\Helper, keyed]
+    signature: value is keyed
+    description: True if the value is a list whose first key is a string.
+    examples:
+      - |
+        values: "data is keyed ? data|values : data"

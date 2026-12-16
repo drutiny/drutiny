@@ -50,6 +50,16 @@ class TwigEvaluatorPass implements CompilerPassInterface
      */
     public function getRegistry(ContainerInterface|Settings $container): array
     {
+        return array_merge([], ...array_values($this->getRegistryByDirectory($container)));
+    }
+
+    /**
+     * Get the registry of each extension directory with a dependencies.drutiny.yml
+     * file. A namespace in a later directory replaces the same namespace in an
+     * earlier one.
+     */
+    public function getRegistryByDirectory(ContainerInterface|Settings $container): array
+    {
         // At compile time, we'll get the ContainerInterface while later on we should recieve a Settings
         // instance if called again.
         $dirs = ($container instanceof ContainerInterface) ? $container->getParameter('extension.dirs') : $container->get('extension.dirs');
@@ -58,7 +68,7 @@ class TwigEvaluatorPass implements CompilerPassInterface
         });
         $registry = [];
         foreach ($dirs as $dir) {
-            $registry = array_merge($registry, Yaml::parseFile($dir."/".self::FILENAME));
+            $registry[$dir] = Yaml::parseFile($dir."/".self::FILENAME) ?? [];
         }
         return $registry;
     }

@@ -215,201 +215,29 @@ services:
       arguments: [ '%twig.templates%' ]
       tags: [twig.loader]
 
+    # Built by Drutiny\Twig\EnvironmentFactory from the Twig registry. Declare
+    # filters, functions, tests, extensions and globals in twig.drutiny.yml or
+    # with Twig attributes, not here. See twig.drutiny.yml.
     twig:
       class: Twig\Environment
+      factory: ['@Drutiny\Twig\EnvironmentFactory', 'create']
       arguments:
-        - '@twig.loader'
-        - cache: '%twig.cache%'
+        $loader: '@twig.loader'
+        $options:
+          cache: '%twig.cache%'
           debug: '%twig.debug%'
           auto_reload: '%twig.auto_reload%'
           strict_variables: '%twig.strict%'
-      calls:
-        - [addExtension, ['@Twig\Extension\DebugExtension']]
-        - [addExtension, ['@Twig\Extension\StringLoaderExtension']]
-        - [addExtension, ['@Twig\Extra\Markdown\MarkdownExtension']]
-        - [addExtension, ['@Twig\Extra\String\StringExtension']]
-        - [addFilter, ['@twig.filters.array_merge']]
-        - [addFilter, ['@twig.filters.array_sum']]
-        - [addFilter, ['@twig.filters.array_unique']]
-        - [addFilter, ['@twig.filters.array_values']]
-        - [addFilter, ['@twig.filters.chart']]
-        - [addFilter, ['@twig.filters.escape_md']]
-        - [addFilter, ['@twig.filters.extract']]
-        - [addFilter, ['@twig.filters.format_bytes']]
-        - [addFilter, ['@twig.filters.json_decode']]
-        - [addFilter, ['@twig.filters.sectionHeading']]
-        - [addFilter, ['@twig.filters.yaml_dump']]
-        - [addFilter, ['@twig.filters.semver']]
-        - [addFunction, ['@twig.functions.chartTable']]
-        - [addFunction, ['@twig.functions.PieTable']]
-        - [addFunction, ['@twig.functions.combine']]
-        - [addFunction, ['@twig.functions.base64File']]
-        - [addFunction, ['@twig.function.bootstrapColorMap']]
-        - [addFunction, ['@twig.functions.explode']]
-        - [addFunction, ['@twig.functions.is_target']]
-        - [addFunction, ['@twig.functions.parse_url']]
-        - [addFunction, ['@twig.functions.policy_result']]
-        - [addFunction, ['@twig.functions.semver_satisfies']]
-        - [addFunction, ['@twig.function.pluralize']]
-        - [addTest, ['@twig.test.is_numeric']]
-        - [addTest, ['@twig.test.keyed']]
-        - [addRuntimeLoader, ['@Twig\RuntimeLoader\ContainerRuntimeLoader']]
-        - [addGlobal, ['logger', '@logger']]
-        - [addGlobal, ['ext', 'md']]
 
     Twig\Environment:
       alias: twig
-    
+
     # Loads Twig runtimes tagged "twig.runtime", keyed by the tag's "key"
-    # attribute or else the service ID. Static Twig helpers also use
-    # Environment::getRuntime() to reach these services.
+    # attribute or else the service ID. Twig calls non-static helper methods
+    # on these services; TwigRegistryPass tags the classes of those helpers.
+    # Static Twig helpers also use Environment::getRuntime() to reach them.
     Twig\RuntimeLoader\ContainerRuntimeLoader:
       arguments: [!tagged_locator { tag: 'twig.runtime', index_by: 'key' }]
-
-    twig.functions.policy_result:
-      class: Twig\TwigFunction
-      arguments:
-        - policy_result
-        - ['Drutiny\Report\Twig\Helper', 'renderAuditReponse']
-        - is_safe: [html]
-          needs_environment: true
-
-    twig.functions.parse_url:
-      class: Twig\TwigFunction
-      arguments:
-        - parse_url
-        - parse_url
-    
-    twig.functions.base64File:
-      class: Twig\TwigFunction
-      arguments:
-        - base64File
-        - ['Drutiny\Report\Twig\Helper', 'base64File']
-        - is_safe: [html]
-          needs_environment: true
-
-    twig.function.bootstrapColorMap:
-      class: Twig\TwigFunction
-      arguments:
-        - bscolor
-        - ['Drutiny\Report\Twig\Helper', 'bootstrapColorMap']
-
-    twig.functions.semver_satisfies:
-      class: Twig\TwigFunction
-      arguments:
-        - semver_satisfies
-        - ['Composer\Semver\Semver', 'satisfies']
-        - is_safe: [html]
-
-    twig.functions.explode:
-      class: Twig\TwigFunction
-      arguments:
-        - explode
-        - explode
-
-    twig.functions.combine:
-      class: Twig\TwigFunction
-      arguments:
-        - combine
-        - array_combine
-
-    twig.functions.is_target:
-      class: Twig\TwigFunction
-      arguments:
-        - is_target
-        - ['@Drutiny\Target\TargetFactory', 'typeOf']
-
-    twig.function.pluralize:
-      class: Twig\TwigFunction
-      arguments:
-        - pluralize
-        - ['Drutiny\Report\Twig\Helper', 'pluralize']
-
-    twig.filters.array_sum:
-      class: Twig\TwigFilter
-      arguments: ['sum', 'array_sum']
-
-    twig.filters.array_values:
-      class: Twig\TwigFilter
-      arguments: ['values', 'array_values']
-
-    twig.filters.array_merge:
-      class: Twig\TwigFilter
-      arguments: ['array_merge', 'array_merge']
-
-    twig.filters.array_unique:
-      class: Twig\TwigFilter
-      arguments: ['unique', 'array_unique']
-
-    twig.filters.extract:
-      class: Twig\TwigFilter
-      arguments: ['extract', ['Drutiny\Report\Twig\Helper', 'filterExtract']]
-
-    twig.filters.json_decode:
-      class: Twig\TwigFilter
-      arguments: ['json_decode', 'json_decode']
-
-    twig.filters.semver:
-      class: Twig\TwigFilter
-      arguments: ['semver', ['Drutiny\Report\Twig\Helper', 'semver']]
-
-
-    twig.test.is_numeric:
-      class: Twig\TwigTest
-      arguments: ['numeric', 'is_numeric']
-
-    twig.test.keyed:
-      class: Twig\TwigTest
-      arguments: ['keyed', ['Drutiny\Report\Twig\Helper', 'keyed']]
-
-    twig.filters.format_bytes:
-      class: Twig\TwigFilter
-      arguments:
-        - 'format_bytes'
-        - ['Drutiny\Report\Twig\Helper', 'formatBytes']
-
-    twig.filters.sectionHeading:
-      class: Twig\TwigFilter
-      arguments:
-        - 'heading'
-        - ['Drutiny\Report\Twig\Helper', 'filterSectionHeading']
-        - needs_environment: true
-          is_safe: ['html']
-
-    twig.filters.yaml_dump:
-      class: Twig\TwigFilter
-      arguments:
-        - yaml_dump
-        - ['Symfony\Component\Yaml\Yaml', 'dump']
-        - is_safe: ['html']
-
-    twig.filters.chart:
-      class: Twig\TwigFilter
-      arguments:
-        - 'chart'
-        - ['Drutiny\Report\Twig\Helper', 'filterChart']
-        - is_safe: ['html']
-    
-    twig.filters.escape_md:
-      class: Twig\TwigFilter
-      arguments:
-        - 'escape_md'
-        - ['Drutiny\Report\Twig\Helper', 'escapeMarkdown']
-        - is_safe: ['html']
-
-    twig.functions.chartTable:
-      class: Twig\TwigFunction
-      arguments:
-        - 'chart_and_table'
-        - ['Drutiny\Report\Twig\Helper', 'filterChartTable']
-        - is_safe: ['html']
-
-    twig.functions.PieTable:
-      class: Twig\TwigFunction
-      arguments:
-        - 'pie_and_table'
-        - ['Drutiny\Report\Twig\Helper', 'filterPieTable']
-        - is_safe: ['html']
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
@@ -430,6 +258,8 @@ services:
           - src/Upgrade/*
           - src/*/*{Exception.php}
           - src/Sandbox/{Sandbox.php}
+          # A value object stored in Drutiny\Twig\Registry.
+          - src/Twig/HelperDefinition.php
           # Instantiated per plugin collection by AddPluginCommandsPass.
           - src/Console/Command/PluginCollectionActionCommand.php
           - src/functions.php
@@ -445,6 +275,14 @@ services:
 
     Drutiny\Console\Helper\User:
       tags: [twig.runtime]
+
+    # Arguments are set by Drutiny\DependencyInjection\TwigRegistryPass from
+    # twig.drutiny.yml files and Twig attributes. Defined after the Drutiny\
+    # resource so the resource does not replace them.
+    Drutiny\Twig\Registry:
+    Drutiny\Twig\EnvironmentFactory:
+      arguments:
+        $runtimeLoader: '@Twig\RuntimeLoader\ContainerRuntimeLoader'
 
     # Public: fetched by Drutiny\Kernel::getApplication(). Defined after the
     # Drutiny\ resource so the resource does not replace it.

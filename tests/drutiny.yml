@@ -31,3 +31,6 @@ services:
   DrutinyTests\PolicySource\FakePushablePolicySource:
     tags: [ policy.source ]
 
+  DrutinyTests\Twig\TwigHelperFixture:
+    tags: [ twig.helper ]
+

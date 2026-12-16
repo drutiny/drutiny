@@ -37,6 +37,7 @@ Path | Contents
 `drutiny.yml`, `drutiny.php` | Core services and parameters.
 `compiler.drutiny.yml` | Core compiler passes, with comments explaining each one.
 `dependencies.drutiny.yml` | Core expression functions.
+`twig.drutiny.yml` | Core Twig filters, functions, tests, extensions and globals. Run `composer docs:reference` after changing it.
 `docs/` | This documentation.
 
 ## Documentation

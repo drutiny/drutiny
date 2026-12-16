@@ -57,6 +57,7 @@ acme-site-audit/
 ├── composer.json
 ├── drutiny.yml               # Services and parameters.
 ├── dependencies.drutiny.yml  # Optional: custom expression functions.
+├── twig.drutiny.yml          # Optional: custom Twig filters, functions and tests.
 ├── compiler.drutiny.yml      # Optional: custom compiler passes.
 ├── Policies/
 │   └── ReleaseChannel.policy.yml
@@ -99,6 +100,7 @@ Audit classes | PHP files in any `Audit` directory inside the extension. See [au
 Policies | `*.policy.yml` files in the extension directory or one directory below it, such as `Policies/`.
 Profiles | `*.profile.yml` files in the extension directory or one directory below it, such as `Profiles/`.
 Expression functions | A `dependencies.drutiny.yml` file. See [custom expression functions](Policy/TwigExtensions.md#custom-expression-functions).
+Twig filters, functions and tests | A `twig.drutiny.yml` file. See [custom Twig helpers](Policy/TwigExtensions.md#custom-twig-filters-functions-and-tests).
 Compiler passes | A `compiler.drutiny.yml` file. See [The service container](Extending/Container.md).
 
 !!! note "Caching"

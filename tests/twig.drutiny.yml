@@ -1,0 +1,10 @@
+# Test fixtures for Drutiny\DependencyInjection\TwigRegistryPass.
+filters:
+  fixture_reverse:
+    callable: [DrutinyTests\Twig\TwigHelperFixture, reverse]
+    description: Reverses a string.
+
+globals:
+  fixture_global:
+    value: '@@literal'
+    description: A literal value starting with @.
