@@ -7,6 +7,7 @@ use Composer\Semver\Semver;
 use Drutiny\Attribute\DataProvider;
 use Drutiny\Attribute\UseService;
 use Drutiny\Http\Client;
+use Symfony\Component\Process\Process;
 
 /**
  * Generic module is enabled check.
@@ -45,7 +46,7 @@ class ModuleUpdateAnalysis extends ModuleAnalysis
     protected function getModuleFilepathData(array $modules):array
     {
       // Get the locations of all the modules in the codebase.
-        $filepaths = $this->target->run('find $DRUSH_ROOT \( -name \*.info.yml -or -name \*.info \) -type f', function ($output) {
+        $filepaths = $this->target->execute(Process::fromShellCommandline('find $DRUSH_ROOT \( -name \*.info.yml -or -name \*.info \) -type f'), function ($output) {
             return array_map(function ($line) {
                 return trim($line);
             }, explode(PHP_EOL, $output));

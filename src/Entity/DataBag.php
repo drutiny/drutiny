@@ -61,7 +61,7 @@ class DataBag implements ExportableInterface, IteratorAggregate, ArrayAccess
     }
 
     /**
-     * @deprecated
+     * {@inheritdoc}
      */
     public function export():array
     {

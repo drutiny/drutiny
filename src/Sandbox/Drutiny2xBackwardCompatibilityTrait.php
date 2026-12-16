@@ -3,6 +3,7 @@
 namespace Drutiny\Sandbox;
 
 use Drutiny\Audit\AuditInterface;
+use Symfony\Component\Process\Process;
 
 /**
  * Deprecated 2.x Drutiny functions on the Sandbox.
@@ -53,7 +54,7 @@ trait Drutiny2xBackwardCompatibilityTrait
         }
         $this->logger()->warning(__METHOD__.' is a deprecated method. Please use $this->target->getService("exec"). In ' . $audit);
 
-        return $this->getTarget()->run($command);
+        return $this->getTarget()->execute(Process::fromShellCommandline($command));
     }
 
     public function drush($opts = [])

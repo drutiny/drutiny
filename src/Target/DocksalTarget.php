@@ -2,6 +2,7 @@
 
 namespace Drutiny\Target;
 
+use Drutiny\Target\Exception\InvalidTargetException;
 use Drutiny\Attribute\AsTarget;
 use Drutiny\Target\Exception\TargetLoadingException;
 use Drutiny\Target\Exception\TargetSourceFailureException;

@@ -5,6 +5,7 @@ namespace Drutiny\Audit\Filesystem;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Symfony\Component\Process\Process;
 
 /**
  * Large files
@@ -43,7 +44,7 @@ class FsSize extends Audit
 
         $path = strtr($path, $path_tokens);
 
-        $size = trim($this->target->run("du -d 0 -m $path | awk '{print $1}'"));
+        $size = trim($this->target->execute(Process::fromShellCommandline("du -d 0 -m $path | awk '{print $1}'")));
 
         $max_size = (int) $this->getParameter('max_size', 20);
 

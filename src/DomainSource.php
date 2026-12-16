@@ -75,20 +75,6 @@ class DomainSource
     }
 
     /**
-     * @deprecated use getAll() instead.
-     */
-    public function getSources():array
-    {
-        return $this->cache->get('domain_list.sources', function ($item) {
-            $sources = [];
-            foreach ($this->settings->get('domain_list.registry') as $name => $id) {
-                $sources[$name] = $this->container->get($id)->getOptionsDefinitions();
-            }
-            return $sources;
-        });
-    }
-
-    /**
      * Get a list of domains from a given source provider.
      */
     public function getDomains(TargetInterface $target, string $source, array $options = []): array

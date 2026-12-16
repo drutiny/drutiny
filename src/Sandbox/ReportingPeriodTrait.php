@@ -48,28 +48,6 @@ trait ReportingPeriodTrait
     }
 
     /**
-     * @deprecated use reportingPeriodStart property
-     */
-    public function getReportingPeriodStart():DateTimeInterface
-    {
-        if (empty($this->reportingPeriodStart)) {
-            $this->reportingPeriodStart = new DateTime();
-        }
-        return $this->reportingPeriodStart;
-    }
-
-    /**
-     * @deprecated use reportingPeriodEnd property.
-     */
-    public function getReportingPeriodEnd():DateTimeInterface
-    {
-        if (empty($this->reportingPeriodEnd)) {
-            $this->reportingPeriodEnd = new DateTime();
-        }
-        return $this->reportingPeriodEnd;
-    }
-
-    /**
      * @return DateInterval
      */
     public function getReportingPeriodInterval():DateInterval

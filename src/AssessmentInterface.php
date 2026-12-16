@@ -7,7 +7,6 @@ use Drutiny\Target\TargetInterface;
 
 interface AssessmentInterface
 {
-    public function getErrorCode();
     public function getPolicyResult(string $name):AuditResponse;
     public function getResults();
     public function getSeverityCode(): int;

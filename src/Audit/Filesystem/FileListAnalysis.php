@@ -5,6 +5,7 @@ namespace Drutiny\Audit\Filesystem;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
+use Symfony\Component\Process\Process;
 
 /**
  * Perform List command and return formatted result.
@@ -86,7 +87,7 @@ class FileListAnalysis extends AbstractAnalysis
         $command = implode(' ', $command);
         $this->logger->info('[' . __CLASS__ . '] ' . $command);
     
-        $files = $this->target->run($command, function ($output) {
+        $files = $this->target->execute(Process::fromShellCommandline($command), function ($output) {
             return array_filter(explode(PHP_EOL, $output));
         });
 

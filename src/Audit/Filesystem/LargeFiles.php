@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
+use Symfony\Component\Process\Process;
 
 /**
  * Large files
@@ -48,7 +49,7 @@ class LargeFiles extends Audit
           '@print-format' => '%k\t%p\n',
         ]);
 
-        $files = $this->target->run($command, function ($output) {
+        $files = $this->target->execute(Process::fromShellCommandline($command), function ($output) {
             $lines = array_filter(explode("\n", $output));
             return array_map(function ($line) {
                 $parts = array_map('trim', explode("\t", $line));

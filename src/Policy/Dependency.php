@@ -63,14 +63,6 @@ class Dependency
     }
 
     /**
-     * @deprecated use description property.
-     */
-    public function getDescription():string
-    {
-        return $this->description;
-    }
-
-    /**
      * When dependencies are expressed as a string, they implicitly refer to another policy.
      */
     public static function fromString(string $dependency):Dependency

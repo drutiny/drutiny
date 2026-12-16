@@ -462,9 +462,6 @@ services:
     Drutiny\Console\Application:
       public: true
 
-    Drutiny\Entity\DataBag:
-      shared: false
-
     Drutiny\Config\ConfigFile:
       alias: config
 

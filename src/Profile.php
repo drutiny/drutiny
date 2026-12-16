@@ -64,15 +64,6 @@ class Profile
         return new static(...$args);
     }
 
-
-    /**
-     * @deprecated Use dependencies property.
-     */
-    public function getDependencyDefinitions(): array
-    {
-        return $this->dependencies;
-    }
-
     /**
      * Build format definitions.
      */

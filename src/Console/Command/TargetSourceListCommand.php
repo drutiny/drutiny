@@ -3,7 +3,7 @@
 namespace Drutiny\Console\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
-use Drutiny\Target\InvalidTargetException;
+use Drutiny\Target\Exception\InvalidTargetException;
 use Drutiny\Target\TargetFactory;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;

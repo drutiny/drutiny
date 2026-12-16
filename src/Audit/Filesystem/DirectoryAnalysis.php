@@ -5,6 +5,7 @@ namespace Drutiny\Audit\Filesystem;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
+use Symfony\Component\Process\Process;
 
 /**
  * Audit disk usage for a given directory.
@@ -37,7 +38,7 @@ class DirectoryAnalysis extends AbstractAnalysis
 
         $cmd = "du -sLB$unit $directory && df -B$unit $directory && df --inodes $directory";
 
-        [$usage, $disk, $inode] = $this->target->run($cmd, function ($output) {
+        [$usage, $disk, $inode] = $this->target->execute(Process::fromShellCommandline($cmd), function ($output) {
               return array_values(explode(PHP_EOL, $output));
         });
 

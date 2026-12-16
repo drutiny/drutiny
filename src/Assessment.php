@@ -108,14 +108,6 @@ class Assessment implements ExportableInterface, AssessmentInterface, \Serializa
     }
 
     /**
-     * @deprecated use getSeverityCode()
-     */
-    public function getErrorCode():int|false
-    {
-        return $this->report->successful ? false : $this->report->severity->getWeight();
-    }
-
-    /**
      * Get the uri of Assessment object.
      *
      * @return string uri.

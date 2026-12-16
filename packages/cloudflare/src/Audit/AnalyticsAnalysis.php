@@ -33,8 +33,8 @@ class AnalyticsAnalysis extends AbstractAnalysis
 
         $response = $this->api()->request(
             "GET", "zones/{$zone['id']}/analytics/dashboard", ['query' => [
-            'since' => $sandbox->getReportingPeriodStart()->format(\DateTime::RFC3339),
-            'until' => $sandbox->getReportingPeriodEnd()->format(\DateTime::RFC3339),
+            'since' => $sandbox->reportingPeriodStart->format(\DateTime::RFC3339),
+            'until' => $sandbox->reportingPeriodEnd->format(\DateTime::RFC3339),
             ]]
         );
 

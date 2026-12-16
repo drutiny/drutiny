@@ -12,10 +12,6 @@ interface DomainListInterface
      */
     public function getDomains(TargetInterface $target, array $options = []):array;
     
-    /**
-     * @deprecated
-     */
-    public function getOptionsDefinitions();
     
     /**
      * Get an array of Symfony\Component\Console\Input\InputOption objects.

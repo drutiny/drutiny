@@ -7,6 +7,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Annotation\Param;
+use Symfony\Component\Process\Process;
 
 class CodeScanAnalysis extends AbstractAnalysis
 {
@@ -98,7 +99,7 @@ class CodeScanAnalysis extends AbstractAnalysis
 
         $command = implode(' ', $command);
         $this->logger->info('[' . __CLASS__ . '] ' . $command);
-        $output = $this->target->run($command);
+        $output = $this->target->execute(Process::fromShellCommandline($command));
 
         $this->set('has_results', !empty($output));
 

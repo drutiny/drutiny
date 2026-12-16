@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
+use Symfony\Component\Process\Process;
 
 /**
  * Sensitive public files
@@ -59,7 +60,7 @@ class SensitivePublicFiles extends Audit
         '@print-format' => '%k\t%p\n',
         ]);
 
-        $output = $this->target->run($command);
+        $output = $this->target->execute(Process::fromShellCommandline($command));
 
         if (empty($output)) {
             return Audit::SUCCESS;

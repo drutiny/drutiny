@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
+use Symfony\Component\Process\Process;
 
 /**
  * Scan files in a directory for matching criteria.
@@ -106,7 +107,7 @@ class CodeScan extends Audit
 
         $command = implode(' ', $command);
         $sandbox->logger()->info('[' . __CLASS__ . '] ' . $command);
-        $output = $this->target->run($command);
+        $output = $this->target->execute(Process::fromShellCommandline($command));
 
         if (empty($output)) {
             return true;

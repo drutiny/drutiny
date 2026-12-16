@@ -27,10 +27,5 @@ abstract class AbstractDomainList implements DomainListInterface
         return $this;
     }
 
-    public function getOptionsDefinitions()
-    {
-        return $this->options;
-    }
-
     abstract public function getDomains(TargetInterface $target, array $options = []):array;
 }

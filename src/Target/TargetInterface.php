@@ -18,13 +18,6 @@ interface TargetInterface
     public function load(string $id, ?string $uri = null):void;
 
     /**
-     * Run a command through the ExecutionService.
-     *
-     * @deprecated use Drutiny\Target\TargetInterface::execute() instead.
-     */
-    public function run(string $cmd, callable $preProcess, int $ttl = 3600);
-
-    /**
      * Send a process to be executed on the target.
      */
     public function execute(Process $process, ?callable $processor = null);

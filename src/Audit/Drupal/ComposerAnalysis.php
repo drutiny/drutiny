@@ -5,6 +5,7 @@ namespace Drutiny\Audit\Drupal;
 use Drutiny\Attribute\DataProvider;
 use Drutiny\Audit\AbstractAnalysis;
 use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Process;
 
 /**
  * Adds the contents of composer.lock to the dataBag.
@@ -18,7 +19,7 @@ class ComposerAnalysis extends AbstractAnalysis
     {
 
         try {
-            $composer_info = $this->target->run('cat $DRUSH_ROOT/../composer.lock || cat $DRUSH_ROOT/composer.lock || echo "[]"', function ($output) {
+            $composer_info = $this->target->execute(Process::fromShellCommandline('cat $DRUSH_ROOT/../composer.lock || cat $DRUSH_ROOT/composer.lock || echo "[]"'), function ($output) {
                 return json_decode($output, true);
             });
         } catch (ProcessFailedException $e) {
