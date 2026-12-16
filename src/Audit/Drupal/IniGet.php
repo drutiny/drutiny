@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Drupal;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\AbstractComparison;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
@@ -31,17 +32,17 @@ class IniGet extends AbstractComparison
     {
         $this->addParameter(
             'setting',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The name of the ini setting to check.'
         );
         $this->addParameter(
             'value',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The local value of the ini setting to compare for.'
         );
         $this->addParameter(
             'comp_type',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The comparison operator to use for the comparison.'
         );
 

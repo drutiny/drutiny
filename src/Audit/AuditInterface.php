@@ -62,20 +62,8 @@ interface AuditInterface
    */
     const IRRELEVANT = -2;
 
-    /**
-     * @deprecated Use Attribute\Parameter::REQUIRED.
-     */
-    const PARAMETER_REQUIRED = 1;
     
-    /**
-     * @deprecated Use Attribute\Parameter::OPTIONAL.
-     */
-    const PARAMETER_OPTIONAL = 2;
     
-    /**
-     * @deprecated Use Attribute\Parameter::IS_ARRAY.
-     */
-    const PARAMETER_IS_ARRAY = 4;
 
     /**
      * Define how the audit class is to be
@@ -91,13 +79,12 @@ interface AuditInterface
      * Execute an audit against a given policy.
      *
      * @param Policy $policy
-     * @param bool $remediate (@deprecated)
      *
      * @return AuditResponse
      *
      * @throws \Drutiny\Audit\AuditValidationException
      */
-    public function execute(Policy $policy, $remediate = false): AuditResponse;
+    public function execute(Policy $policy): AuditResponse;
 
     /**
      * Report if the audit class is deprecated from use.
@@ -105,11 +92,6 @@ interface AuditInterface
     public function isDeprecated(): bool;
 
     public function getDefinition():InputDefinition;
-
-    /**
-     * @deprecated use getDefinition()->hasParameter($name).
-     */
-    public function hasArgument(string $name): bool;
 
     /**
      * Know if a parameter exists in the databag.

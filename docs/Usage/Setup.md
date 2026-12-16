@@ -28,6 +28,9 @@ projects using Drutiny may provide their own `drutiny.yml` file. You can
 override Drutiny's default configuration by creating a `drutiny.yml` file and
 overwriting any value.
 
+Drutiny also loads `drutiny.<environment>.yml` from the same directories,
+which takes precedence over `drutiny.yml`. Drutiny ships a
+`drutiny.production.yml` that turns off `twig.debug` for released builds.
 ### Parameters
 
 Configuration      | Default Value                             | Description
@@ -46,7 +49,8 @@ log.level          | WARNING                                   | The log level t
 log.max_files      | 20                                        | The maximum number of files before they are rotated.
 twig.templates     | ['%drutiny_core_dir%/twig', '%drutiny_core_dir%/twig/report'] | Locations hwere to find twig templates.
 twig.cache         | '%drutiny_config_dir%/twig'               | Location where to find twig cache.
-twig.debug         | true                                      | Turn on twig debugging.
+twig.debug         | true (false in production)                | Turn on twig debugging.
+twig.auto_reload   | true                                      | Recompile cached templates when their source changes.
 twig.strict        | true                                      | Whether twig is strict or relazed.
 process.max_concurrency | 7                                    | Maximum number of child processes to run in parallel
 language_default   | en                                        | The default language to operate in.

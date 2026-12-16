@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Database;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
@@ -26,12 +27,12 @@ class DatabaseSize extends Audit
     {
          $this->addParameter(
              'max_size',
-             static::PARAMETER_OPTIONAL,
+             Parameter::OPTIONAL,
              'Fail the audit if the database size is greater than this value',
          );
         $this->addParameter(
             'warning_size',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Issue a warning if the database size is greater than this value',
         );
     }

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 
 /**
@@ -13,12 +14,12 @@ class HttpHeaderMatch extends Http
     {
         $this->addParameter(
             'header',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'The HTTP header to check the value of.'
         );
         $this->addParameter(
             'header_value',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'The value to check against.'
         );
         $this->HttpTrait_configure();

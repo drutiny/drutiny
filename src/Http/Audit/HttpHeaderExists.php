@@ -2,6 +2,7 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Http\Message\ResponseInterface;
@@ -26,7 +27,7 @@ class HttpHeaderExists extends Http
     {
          $this->addParameter(
              'header',
-             static::PARAMETER_OPTIONAL,
+             Parameter::OPTIONAL,
              'The HTTP header to check the value of.'
          );
         $this->HttpTrait_configure();

@@ -45,7 +45,7 @@ class AuditPolicyLibraryCommand extends Command
             }
             $audit = $this->auditFactory->mock($policy->class);
             $definition = $audit->getDefinition();
-            if (!$definition->hasArgument('syntax')) {
+            if (!$definition->hasParameter('syntax')) {
                 continue;
             }
             $syntax = $policy->parameters['syntax'] ?? 'expression_language';

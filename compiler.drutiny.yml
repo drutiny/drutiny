@@ -105,13 +105,13 @@ compiler_pass:
   # #[AsSource] and located by the policy factory.
   policy:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
-    args: ['policy.source', 'policy.source.registry', [policy.factory, Drutiny\PolicyFactory], Drutiny\Attribute\AsSource]
+    args: ['policy.source', 'policy.source.registry', Drutiny\PolicyFactory, Drutiny\Attribute\AsSource]
 
   # Profile sources tagged "profile.source" -> profile.source.registry, keyed by
   # #[AsSource] and located by the profile factory.
   profile:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
-    args: ['profile.source', 'profile.source.registry', [profile.factory, Drutiny\ProfileFactory], Drutiny\Attribute\AsSource]
+    args: ['profile.source', 'profile.source.registry', Drutiny\ProfileFactory, Drutiny\Attribute\AsSource]
 
   # Domain list providers tagged "domain_list" -> domain_list.registry, keyed by
   # #[Name] and located by DomainSource.

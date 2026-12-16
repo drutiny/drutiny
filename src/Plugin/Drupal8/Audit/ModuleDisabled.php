@@ -2,6 +2,7 @@
 
 namespace Drutiny\Plugin\Drupal8\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 
@@ -16,7 +17,7 @@ class ModuleDisabled extends Audit
     {
            $this->addParameter(
                'module',
-               static::PARAMETER_OPTIONAL,
+               Parameter::OPTIONAL,
                'The module to check is enabled.',
            );
            $this->setDeprecated();

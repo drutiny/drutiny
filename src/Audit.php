@@ -155,16 +155,6 @@ abstract class Audit implements AuditInterface
     }
 
     /**
-     * Validate the contexts of the audit and target,
-     *
-     * @deprecated use Drutiny\Policy\Dependency attributes instead.
-     */
-    protected function validate(): bool
-    {
-        return true;
-    }
-
-    /**
      * {@inheritdoc}
      */
     public function prepare(Policy $policy):null|string
@@ -179,7 +169,7 @@ abstract class Audit implements AuditInterface
     /**
      * {@inheritdoc}
      */
-    final public function execute(Policy $policy, $remediate = false): AuditResponse
+    final public function execute(Policy $policy): AuditResponse
     {
         $this->resetDataBag();
 
@@ -205,10 +195,6 @@ abstract class Audit implements AuditInterface
             /* @throws \Drutiny\Policy\Compatibility\PolicyCompatibilityException */
             $policy->isCompatible();
 
-            if (!$this->validate()) {
-                throw new AuditValidationException("Target of type ".get_class($this->target)." is not suitable for audit class ".get_class($this). " with policy: ".$policy->name);
-            }
-            
             $reflection = new ReflectionClass($this);
             // Ensure audit dependencies are met.
             foreach ($reflection->getAttributes(Dependency::class) as $attr) {
@@ -523,16 +509,6 @@ abstract class Audit implements AuditInterface
     public function get(string $name)
     {
         return $this->dataBag->get($name);
-    }
-
-    /**
-     * Check if an Audit has a given argument.
-     *
-     * @deprecated use getDefinition()->hasParameter($name) instead.
-     */
-    public function hasArgument(string $name): bool
-    {
-        return $this->definition->hasParameter($name);
     }
 
     /**

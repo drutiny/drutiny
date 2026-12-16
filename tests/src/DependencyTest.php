@@ -59,10 +59,10 @@ class DependencyTest extends KernelTestCase
 
         $policy = $this->getPolicyWithDepends('Drupal.isBootstrapped');
         $audit = $this->container->get(AuditFactory::class)->mock($policy->class, $target);
-        $this->assertFalse($audit->execute($policy, $target)->state->isSuccessful(), "Dependency check failed the policy.");
+        $this->assertFalse($audit->execute($policy)->state->isSuccessful(), "Dependency check failed the policy.");
 
         $target['drush.bootstrap'] = 'Successful';
-        $this->assertTrue($audit->execute($policy, $target)->state->isSuccessful(), "Dependency check passes.");
+        $this->assertTrue($audit->execute($policy)->state->isSuccessful(), "Dependency check passes.");
     }
 
     protected function getPolicyWithDepends(...$expressions):Policy

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Cloudflare\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\UseService;
 use Drutiny\Cloudflare\Client;
 use Drutiny\Audit;
@@ -25,13 +26,13 @@ class PageRuleAnalysis extends AbstractAnalysis
     {
         $this->addParameter(
             'zone',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The apex domain registered with Cloudflare.',
             NULL
         );
         $this->addParameter(
             'rule',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The page rule pattern to look up.',
             ''
         );

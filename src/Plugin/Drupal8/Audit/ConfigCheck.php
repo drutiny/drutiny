@@ -2,6 +2,7 @@
 
 namespace Drutiny\Plugin\Drupal8\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractComparison;
@@ -17,22 +18,22 @@ class ConfigCheck extends AbstractComparison
     {
            $this->addParameter(
                'collection',
-               static::PARAMETER_OPTIONAL,
+               Parameter::OPTIONAL,
                'The collection the config belongs to.',
            );
         $this->addParameter(
             'key',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The key the config belongs to.',
         );
         $this->addParameter(
             'value',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The value to compare against the retrived value.',
         );
         $this->addParameter(
             'comp_type',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The type of comparison to conduct. Defaults to equals. See Drutiny\Audit\AbstractComparison',
         );
         $this->setDeprecated();

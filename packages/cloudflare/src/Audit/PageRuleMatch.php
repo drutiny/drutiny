@@ -2,6 +2,7 @@
 
 namespace Drutiny\Cloudflare\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Cloudflare\Client;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
@@ -30,19 +31,19 @@ class PageRuleMatch extends ApiEnabledAudit {
   {
       $this->addParameter(
         'zone',
-        static::PARAMETER_OPTIONAL,
+        Parameter::OPTIONAL,
         'The apex domain registered with Cloudflare.',
         NULL
       );
       $this->addParameter(
         'rule',
-        static::PARAMETER_OPTIONAL,
+        Parameter::OPTIONAL,
         'The page rule pattern to look up.',
         ''
       );
       $this->addParameter(
         'settings',
-        static::PARAMETER_OPTIONAL,
+        Parameter::OPTIONAL,
         'A keyed list of actions the page rule should action.',
         ''
       );

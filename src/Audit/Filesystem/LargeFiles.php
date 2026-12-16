@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Filesystem;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
@@ -29,7 +30,7 @@ class LargeFiles extends Audit
     {
         $this->addParameter(
             'max_size',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Report files larger than this value measured in megabytes.'
         );
     }

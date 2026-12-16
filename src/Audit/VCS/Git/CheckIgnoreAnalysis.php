@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\VCS\Git;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Process\Exception\ProcessFailedException;
@@ -19,12 +20,12 @@ class CheckIgnoreAnalysis extends AbstractAnalysis
         $dir = $this->target instanceof FilesystemInterface ? $this->target->getDirectory() : "";
         $this->addParameter(
             'paths',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'A list of paths to check against a repositories git ignore setup.'
         );
         $this->addParameter(
             'repository',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Location of the git repository.',
             $dir
         );

@@ -38,7 +38,7 @@ class AuditUpgrade
         return $params;
     }
 
-    public function addParameter($name, $desc = '', $mode = 'static::PARAMETER_OPTIONAL', $default = null)
+    public function addParameter($name, $desc = '', $mode = '\Drutiny\Attribute\Parameter::OPTIONAL', $default = null)
     {
         $this->params[$name] = [
             'name' => $name,
@@ -69,7 +69,7 @@ class AuditUpgrade
         return $replacements;
     }
 
-    public function getParameterDeclaration($name, $desc = '', $mode = 'static::PARAMETER_OPTIONAL', $default = null)
+    public function getParameterDeclaration($name, $desc = '', $mode = '\Drutiny\Attribute\Parameter::OPTIONAL', $default = null)
     {
         $configure_code = [];
         $configure_code[] = '$this->addParameter(';

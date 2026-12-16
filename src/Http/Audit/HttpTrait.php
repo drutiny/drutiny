@@ -2,6 +2,7 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Http\Client;
@@ -27,23 +28,23 @@ trait HttpTrait
     {
         $this->addParameter(
             'use_cache',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Indicator if Guzzle client should use cache middleware.'
         );
         $this->addParameter(
             'options',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'An options array passed to the Guzzle client request method.'
         );
         $this->addParameter(
             'force_ssl',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Whether to force SSL',
             true
         );
         $this->addParameter(
             'method',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Which method to use.',
             'GET'
         );

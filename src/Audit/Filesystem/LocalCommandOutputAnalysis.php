@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Filesystem;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Audit\AuditValidationException;
 use Drutiny\Sandbox\Sandbox;
@@ -17,17 +18,17 @@ class LocalCommandOutputAnalysis extends AbstractAnalysis
         parent::configure();
         $this->addParameter(
             'local_commands',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'Path to local command. Absolute or in user PATH.',
         );
         $this->addParameter(
             'commands',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'A keyed array of commands. Each key will become a variable in the subsequent commands.',
         );
         $this->addParameter(
             'transfer',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'An array of files or directories to download locally from target before running command.'
         );
     }

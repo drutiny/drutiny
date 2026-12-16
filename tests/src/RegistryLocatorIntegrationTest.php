@@ -72,6 +72,12 @@ class RegistryLocatorIntegrationTest extends KernelTestCase
         $this->assertEqualsCanonicalizing(array_values($sourceRegistry), array_keys($locator->getProvidedServices()));
     }
 
+    public function testFactoryServiceIdsShareTheClassInstance(): void
+    {
+        $this->assertSame($this->container->get(PolicyFactory::class), $this->container->get('policy.factory'));
+        $this->assertSame($this->container->get(ProfileFactory::class), $this->container->get('profile.factory'));
+    }
+
     public static function sourceFactories(): iterable
     {
         yield 'policy factory' => ['policy.factory', 'policy.source.registry'];

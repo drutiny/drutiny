@@ -2,6 +2,7 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 
 /**
@@ -14,12 +15,12 @@ class HttpHeaderRegex extends Http
     {
         $this->addParameter(
             'header',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The HTTP header to check the value of.'
         );
         $this->addParameter(
             'regex',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'A regular expressions to validate the header value against.'
         );
         $this->HttpTrait_configure();

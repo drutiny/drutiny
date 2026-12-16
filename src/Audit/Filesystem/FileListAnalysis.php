@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Filesystem;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 
@@ -16,23 +17,23 @@ class FileListAnalysis extends AbstractAnalysis
         parent::configure();
         $this->addParameter(
             'directory',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Absolute filepath to directory to scan',
             '%root'
         );
         $this->addParameter(
             'filetypes',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'File extensions to include in the scan.',
         );
         $this->addParameter(
             'sortbytime',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Sort listing by created timestamp.',
         );
         $this->addParameter(
             'limit',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Limit listing result to specific count.',
         );
     }

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 
 class HttpStatusCode extends Http
@@ -10,7 +11,7 @@ class HttpStatusCode extends Http
     {
         $this->addParameter(
             'status_code',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The desired value of the HTTP status code.'
         );
         $this->HttpTrait_configure();

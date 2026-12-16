@@ -120,6 +120,11 @@ for the full migration inventory.
   locator), `BulkEventSubscriber::commandRun()` takes a
   `ConsoleCommandEvent`, and `WorkCommand` uses constructor injection.
 - Cloudflare: `Client::__construct()` no longer takes a container.
+- `cache.global` is now an alias of `cache.filesystem` rather than a separate
+  pool, so it is no longer listed by `CacheFactory` and can't be fetched from
+  it by name. `policy.factory` and `profile.factory` are aliases of
+  `Drutiny\PolicyFactory` and `Drutiny\ProfileFactory`, so audits and
+  commands share one factory instance.
 
 ### Deprecated
 
@@ -133,6 +138,8 @@ for the full migration inventory.
   needs a `#[UseService]` service that was not injected.
 - The `audit.runtime` service tag and `audit.runtime_services` locator.
 - The `audit.service_locator` service: the services available to audits.
+- `drutiny.production.yml`, which sets `twig.debug: false` for released
+  builds, and the `twig.auto_reload` parameter (default `true`).
 
 ### Fixed
 

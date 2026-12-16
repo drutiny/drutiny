@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\DNS;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
 use InvalidArgumentException;
@@ -17,7 +18,7 @@ class DnsAuthority extends AbstractAnalysis
         parent::configure();
         $this->addParameter(
             'zone',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             '',
         );
     }

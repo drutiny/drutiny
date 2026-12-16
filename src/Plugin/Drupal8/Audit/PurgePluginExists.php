@@ -2,6 +2,7 @@
 
 namespace Drutiny\Plugin\Drupal8\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Helper\TextCleaner;
 use Drutiny\Sandbox\Sandbox;
@@ -16,7 +17,7 @@ class PurgePluginExists extends Audit
     {
          $this->addParameter(
              'plugin',
-             static::PARAMETER_OPTIONAL,
+             Parameter::OPTIONAL,
              'The plugins to check exists',
          );
     }

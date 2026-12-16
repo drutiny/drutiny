@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Apache;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Process\Process;
@@ -24,7 +25,7 @@ class HtaccessRedirects extends Audit
          $this
         ->addParameter(
             'max_redirects',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The maximum number of redirects to allow.'
         );
     }

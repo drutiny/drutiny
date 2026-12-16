@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Filesystem;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
@@ -28,7 +29,7 @@ class SensitivePublicFiles extends Audit
     {
            $this->addParameter(
                'extensions',
-               static::PARAMETER_OPTIONAL,
+               Parameter::OPTIONAL,
                'The sensitive file extensions to look for.',
            );
     }

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Filesystem;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 
@@ -15,13 +16,13 @@ class FsSize extends Audit
     {
         $this->addParameter(
             'max_size',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The maximum size in MegaBytes a directory should be.',
             20
         );
         $this->addParameter(
             'path',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'The path of the directory to check for size.'
         );
     }

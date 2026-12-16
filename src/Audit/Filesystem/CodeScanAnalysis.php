@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Filesystem;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
@@ -15,33 +16,33 @@ class CodeScanAnalysis extends AbstractAnalysis
         parent::configure();
         $this->addParameter(
             'directory',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Absolute filepath to directory to scan',
             '%root'
         );
         $this->addParameter(
             'exclude',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Absolute filepaths to directories omit from scanning',
         );
         $this->addParameter(
             'filetypes',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'file extensions to include in the scan',
         );
         $this->addParameter(
             'patterns',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'patterns to run over each matching file.',
         );
         $this->addParameter(
             'allowlist',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Patterns which the \'patterns\' parameter may yield false positives from',
         );
         $this->addParameter(
             'maxdepth',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'An optional max depth for the scan.',
         );
     }

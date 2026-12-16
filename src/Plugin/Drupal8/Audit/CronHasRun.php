@@ -2,6 +2,7 @@
 
 namespace Drutiny\Plugin\Drupal8\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 
@@ -14,7 +15,7 @@ class CronHasRun extends Audit
     {
            $this->addParameter(
                'cron_max_interval',
-               static::PARAMETER_OPTIONAL,
+               Parameter::OPTIONAL,
                'The maximum interval between ',
            );
     }

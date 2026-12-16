@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\Filesystem;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 
@@ -15,12 +16,12 @@ class DirectoryAnalysis extends AbstractAnalysis
         parent::configure();
         $this->addParameter(
             'directory',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'the directory to analyze',
         );
         $this->addParameter(
             'unit',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'the unit of measurement to describe the volume usage in. E.g. B,M,G,T.',
             'G'
         );

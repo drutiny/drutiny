@@ -2,6 +2,7 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Attribute\Parameter;
 use DateTime;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
@@ -18,12 +19,12 @@ class SslCertificateAnalysis extends AbstractAnalysis
         parent::configure();
         $this->addParameter(
             'domain',
-            AuditInterface::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'A domain to gather SSL information from.'
         );
         $this->addParameter(
             'servers',
-            AuditInterface::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'An array of hosts to attempt to retrieve SSL information on a given domain from',
             []
         );

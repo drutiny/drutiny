@@ -475,7 +475,7 @@ services:
       alias: Drutiny\Assessment
 
     Symfony\Contracts\Cache\CacheInterface:
-      alias: 'cache.filesystem'
+      alias: 'cache.global'
 
     Symfony\Component\Console\Output\OutputInterface:
       alias: Symfony\Component\Console\Output\ConsoleOutput

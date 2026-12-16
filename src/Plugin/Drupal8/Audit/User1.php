@@ -2,6 +2,7 @@
 
 namespace Drutiny\Plugin\Drupal8\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Composer\Semver\Comparator;
@@ -17,17 +18,17 @@ class User1 extends Audit
     {
         $this->addParameter(
             'email',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The email the user account should be.',
         );
         $this->addParameter(
             'blacklist',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'List of usernames that are not acceptable.',
         );
         $this->addParameter(
             'status',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'Whether the account should be enabled or disabled.',
         );
         $this->setDeprecated();

@@ -2,6 +2,7 @@
 
 namespace Drutiny\Audit\DNS;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 
@@ -21,18 +22,18 @@ class SPF extends Audit
     {
         $this->addParameter(
             'type',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The type of DNS record to lookup',
             'A'
         );
         $this->addParameter(
             'zone',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             '',
         );
         $this->addParameter(
             'matching_value',
-            static::PARAMETER_REQUIRED,
+            Parameter::REQUIRED,
             'A value that should be present in the queried DNS record.',
         );
     }

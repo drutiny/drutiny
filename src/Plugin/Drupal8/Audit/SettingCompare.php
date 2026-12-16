@@ -2,6 +2,7 @@
 
 namespace Drutiny\Plugin\Drupal8\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractComparison;
@@ -21,19 +22,19 @@ class SettingCompare extends AbstractComparison
     {
         $this->addParameter(
             'key',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The settings key to evauate',
             ''
         );
         $this->addParameter(
             'value',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The value of the key you want to compare against.',
             ''
         );
         $this->addParameter(
             'conditional_expression',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The expression language to evaludate. See https://symfony.com/doc/current/components/expression_language/syntax.html',
             'true'
         );

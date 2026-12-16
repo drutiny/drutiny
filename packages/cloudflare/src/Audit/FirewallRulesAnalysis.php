@@ -2,6 +2,7 @@
 
 namespace Drutiny\Cloudflare\Audit;
 
+use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\UseService;
 use Drutiny\Cloudflare\Client;
 use Drutiny\Audit;
@@ -25,7 +26,7 @@ class FirewallRulesAnalysis extends AbstractAnalysis
     {
         $this->addParameter(
             'zone',
-            static::PARAMETER_OPTIONAL,
+            Parameter::OPTIONAL,
             'The apex domain registered with Cloudflare.',
             NULL
         );
