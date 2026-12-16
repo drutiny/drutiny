@@ -4,7 +4,10 @@ namespace DrutinyTests;
 
 use Drutiny\Attribute\UseService;
 use Drutiny\Audit;
+use Drutiny\Attribute\DataProvider as DataProviderAttribute;
+use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Audit\AbstractComparison;
+use Drutiny\Audit\RuntimeAnalysis;
 use Drutiny\Audit\AuditValidationException;
 use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Audit\Drupal\ModuleUpdateAnalysis;
@@ -17,6 +20,7 @@ use Drutiny\Http\Audit\HttpTrait;
 use Drutiny\Http\Client;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Report\FormatFactory;
+use Drutiny\PolicyFactory;
 use Drutiny\Settings;
 use Drutiny\Target\TargetFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -91,6 +95,23 @@ class MissingServiceAuditFixture extends Audit
     }
 }
 
+class DataProviderAuditFixture extends AbstractAnalysis
+{
+    #[DataProviderAttribute]
+    protected function provide(PolicyFactory $policyFactory): void
+    {
+        $this->set('policy_factory', $policyFactory);
+    }
+}
+
+class UnavailableDataProviderAuditFixture extends AbstractAnalysis
+{
+    #[DataProviderAttribute]
+    protected function provide(UnregisteredTargetServiceDependency $dependency): void
+    {
+    }
+}
+
 class WithPolicyAuditFixture extends Audit
 {
     public function audit(Sandbox $sandbox)
@@ -130,6 +151,49 @@ class AuditServiceAccessTest extends KernelTestCase
         $this->expectException(AuditValidationException::class);
         $this->expectExceptionMessage(MissingServiceAuditFixture::class . " requires the 'missing.audit.service' service, which is not available to audits.");
         $this->container->get(AuditFactory::class)->mock(MissingServiceAuditFixture::class);
+    }
+
+    public function testDataProvidersReceiveServicesFromTheAuditLocator(): void
+    {
+        $audit = $this->container->get(AuditFactory::class)->mock(DataProviderAuditFixture::class);
+        $data = $audit->getGatheredData([], new Sandbox($audit));
+
+        $this->assertSame($this->container->get(PolicyFactory::class), $data->get('policy_factory'));
+
+        $factory = $this->container->get(AuditFactory::class);
+        $locator = (new ReflectionProperty($factory, 'container'))->getValue($factory);
+        $this->assertNotContains(\Psr\Container\ContainerInterface::class, array_keys($locator->getProvidedServices()));
+    }
+
+    public function testDataProvidersRequiringUnavailableServicesExplainTheFix(): void
+    {
+        $audit = $this->container->get(AuditFactory::class)->mock(UnavailableDataProviderAuditFixture::class);
+
+        $this->expectException(AuditValidationException::class);
+        $this->expectExceptionMessage(UnavailableDataProviderAuditFixture::class . "::provide() requires '" . UnregisteredTargetServiceDependency::class . "', which is not available to audits.");
+        $audit->getGatheredData([], new Sandbox($audit));
+    }
+
+    public function testRuntimeAnalysisOnlyLoadsServicesTaggedForTheRuntime(): void
+    {
+        $kernel = new Kernel('phpunit', 'test-dev');
+        $kernel->addCompilerPass(new class implements CompilerPassInterface {
+            public function process(ContainerBuilder $container): void
+            {
+                $container->findDefinition(Settings::class)->addTag('audit.runtime');
+            }
+        }, PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
+        $container = $kernel->getContainer();
+        $factory = $container->get(AuditFactory::class);
+
+        $audit = $factory->mock(RuntimeAnalysis::class);
+        $data = $audit->getGatheredData(['services' => ['settings' => Settings::class]], new Sandbox($audit));
+        $this->assertSame($container->get(Settings::class), $data->get('settings'));
+
+        $audit = $factory->mock(RuntimeAnalysis::class);
+        $this->expectException(AuditValidationException::class);
+        $this->expectExceptionMessage("Service 'policy.factory' cannot be loaded into the policy runtime. Tag the service with 'audit.runtime' to allow policies to load it.");
+        $audit->getGatheredData(['services' => ['factory' => 'policy.factory']], new Sandbox($audit));
     }
 
     #[DataProvider('comparisons')]

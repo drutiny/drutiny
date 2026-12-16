@@ -5,14 +5,17 @@ namespace Drutiny\Audit;
 use Drutiny\Attribute\DataProvider;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\Type;
+use Drutiny\Attribute\UseService;
 use Drutiny\Attribute\Version;
 use Drutiny\Audit;
 use Drutiny\AuditResponse\State;
+use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Entity\DataBag;
 use Drutiny\Policy;
 use Drutiny\Policy\Severity;
 use Drutiny\Sandbox\Sandbox;
 use InvalidArgumentException;
+use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use Twig\Error\RuntimeError;
 
@@ -48,8 +51,18 @@ use Twig\Error\RuntimeError;
  * 2.1: Added Policy.omits to the expression reference.
  */
 #[Version('2.1', compatibilty: '^2.0')]
+#[UseService(id: 'audit.service_locator', method: 'setAuditServices')]
 class AbstractAnalysis extends Audit
 {
+    private ?ContainerInterface $auditServices = null;
+
+    /**
+     * Services available to #[DataProvider] method arguments.
+     */
+    public function setAuditServices(ContainerInterface $auditServices): void
+    {
+        $this->auditServices = $auditServices;
+    }
 
     public function prepare(Policy $policy): ?string
     {
@@ -112,11 +125,20 @@ class AbstractAnalysis extends Audit
                 if ($type == Sandbox::class) {
                     $args[$name] = $sandbox;
                 } else {
-                    $args[$name] = $this->container->get($type);
+                    $args[$name] = $this->getDataProviderService($type, $method->getName());
                 }
             }
             $method->invoke($this, ...$args);
         }
+    }
+
+    private function getDataProviderService(string $type, string $method): mixed
+    {
+        $services = $this->auditServices ?? throw ServiceNotInjectedException::create($this, 'audit.service_locator', 'setAuditServices');
+        if (!$services->has($type)) {
+            throw new AuditValidationException(static::class . "::$method() requires '$type', which is not available to audits. Data provider argument types are collected when the container is compiled from audit classes in extension Audit directories: ensure the service exists and the audit class is in an Audit directory, then rebuild the container.");
+        }
+        return $services->get($type);
     }
 
     /**

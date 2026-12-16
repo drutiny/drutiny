@@ -78,6 +78,10 @@ compiler_pass:
   # AuditFactory receives a locator of only those services.
   audit.services: Drutiny\DependencyInjection\AuditServiceLocatorPass
 
+  # Services tagged "audit.runtime" -> audit.runtime_services locator: the
+  # allow-list of services policies may load with RuntimeAnalysis.
+  audit.runtime: Drutiny\DependencyInjection\AuditRuntimeServicesPass
+
   # Target services tagged "service" (e.g. drush) -> service.registry, keyed by
   # #[AsService]. ServiceFactory builds them with the target's transport and
   # receives a locator of only their declared constructor dependencies.
