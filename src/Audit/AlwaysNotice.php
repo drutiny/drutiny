@@ -4,6 +4,7 @@ namespace Drutiny\Audit;
 
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * An audit that always succeeds.
@@ -12,6 +13,10 @@ use Drutiny\Sandbox\Sandbox;
  * auditing. As dependencies run first, this audit won't pass until all of
  * its dependencies pass first.
  */
+#[AuditDoc(
+    description: 'Always returns a notice. For testing.',
+    group: 'Testing',
+)]
 class AlwaysNotice extends Audit
 {
 

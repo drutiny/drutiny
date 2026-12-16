@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Http\Message\ResponseInterface;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *
@@ -20,6 +21,11 @@ use Psr\Http\Message\ResponseInterface;
  *  type = "string"
  * )
  */
+#[AuditDoc(
+    description: 'Checks a response header exists.',
+    group: 'HTTP and HTML',
+    tokens: ['header', 'header_value', 'request_error'],
+)]
 class HttpHeaderExists extends Http
 {
 

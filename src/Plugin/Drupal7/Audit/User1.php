@@ -5,6 +5,7 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * User #1 Locked Down
@@ -25,6 +26,10 @@ use Drutiny\Annotation\Param;
  *  default = 1
  * )
  */
+#[AuditDoc(
+    description: 'User #1 Locked Down.',
+    group: 'Drupal 7',
+)]
 class User1 extends Audit
 {
 

@@ -6,6 +6,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Driver\DrushFormatException;
 use Drutiny\Annotation\Param;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Generic module is disabled check.
@@ -15,6 +16,10 @@ use Drutiny\Annotation\Param;
  *  type = "string"
  * )
  */
+#[AuditDoc(
+    description: 'Generic module is disabled check.',
+    group: 'Drupal 7',
+)]
 class ModuleDisabled extends Audit
 {
 

@@ -8,6 +8,7 @@ use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AuditValidationException;
 use Drutiny\Policy\Dependency;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Checks for existence of requested file/directory on specified path.
@@ -15,6 +16,11 @@ use Symfony\Component\Process\Process;
 #[Dependency(expression: "Target.typeOf('Drutiny\\\Target\\\FilesystemInterface')")]
 #[Parameter(name: 'contents_index', description: 'The index in the search results to retrieve file contents from. Default 0.', default: 0, type: Type::INTEGER)]
 #[Parameter(name: 'filepath', description: "If a search isn't required, you can specify the explicit filepath to get contents from.", type: Type::STRING)]
+#[AuditDoc(
+    description: 'Finds files and reads their contents.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['contents'],
+)]
 class FilesContentsAnalysis extends FilesExistenceAnalysis
 {
 

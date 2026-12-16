@@ -82,7 +82,8 @@ abstract class Audit implements AuditInterface
 
         $reflect = new ReflectionClass($this);
         $attrs = $reflect->getAttributes(Deprecated::class);
-        $this->deprecated = !empty($attrs);
+        // configure() may already have called setDeprecated().
+        $this->deprecated = $this->deprecated || !empty($attrs);
     }
 
     /**
@@ -548,6 +549,14 @@ abstract class Audit implements AuditInterface
     public function isDeprecated(): bool
     {
         return $this->deprecated;
+    }
+
+    /**
+     * What to use instead of a deprecated audit class, if given.
+     */
+    public function getDeprecationMessage(): string
+    {
+        return $this->deprecationMessage;
     }
 
     protected function runCacheable($contexts, callable $func)

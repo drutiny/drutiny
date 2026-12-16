@@ -4,10 +4,16 @@ namespace Drutiny\Plugin\Drupal8\Audit;
 
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Generic module is disabled check.
  */
+#[AuditDoc(
+    description: 'Generic module is disabled check.',
+    group: 'Drupal 8 and later',
+    tokens: ['modules'],
+)]
 class NoExperimentalCore extends Audit
 {
 

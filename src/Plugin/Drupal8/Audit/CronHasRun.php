@@ -5,10 +5,16 @@ namespace Drutiny\Plugin\Drupal8\Audit;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *  Cron last run.
  */
+#[AuditDoc(
+    description: 'Cron last run.',
+    group: 'Drupal 8 and later',
+    tokens: ['cron_last'],
+)]
 class CronHasRun extends Audit
 {
     public function configure():void

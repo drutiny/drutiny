@@ -8,7 +8,13 @@ use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use Drutiny\Target\FilesystemInterface;
+use Drutiny\Attribute\AuditDoc;
 
+#[AuditDoc(
+    description: 'Runs `git check-ignore` to find files Git ignores.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['results'],
+)]
 class CheckIgnoreAnalysis extends AbstractAnalysis
 {
     /**

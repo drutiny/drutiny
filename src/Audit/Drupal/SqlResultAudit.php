@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\Type;
 use Drutiny\Audit\AbstractAnalysis;
 use Psr\Cache\CacheItemInterface;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Audit the first row returned from a SQL query.
@@ -27,6 +28,11 @@ use Psr\Cache\CacheItemInterface;
     type: Type::INTEGER,
     default: 3600,
     description: 'Cache time-to-live where other policies may reuse the result.',
+)]
+#[AuditDoc(
+    description: 'Runs a SQL query with `drush sqlq` and exposes the results.',
+    group: 'Drupal',
+    tokens: ['count', 'first_row', 'results'],
 )]
 class SqlResultAudit extends AbstractAnalysis
 {

@@ -5,10 +5,16 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Driver\DrushFormatException;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check a configuration is set correctly.
  */
+#[AuditDoc(
+    description: 'Check a configuration is set correctly.',
+    group: 'Drupal 7',
+    tokens: ['cron_last'],
+)]
 class CronLast extends Audit
 {
 

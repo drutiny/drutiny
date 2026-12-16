@@ -38,6 +38,7 @@ class Tools
         protected ExecutionLock $lock,
         protected AuditResponseCache $responseCache,
         protected ExpressionReference $expressionReference,
+        protected AuditReference $auditReference,
         protected LoggerInterface $logger,
     ) {
     }
@@ -142,7 +143,7 @@ class Tools
                 true,
             ],
             'runtimePolicyAudit' => [
-                'Audit an ad-hoc policy definition against a target without saving it. Use to develop and test policies before creating them. Use expressionReference for the functions available in expressions.',
+                'Audit an ad-hoc policy definition against a target without saving it. Use to develop and test policies before creating them. Use auditInfo for the parameters of the audit class and expressionReference for the functions available in expressions.',
                 [
                     'audit_uri' => $string('The audit class resource URI, e.g. "audit://Drutiny/Audit/AbstractAnalysis". Sets the policy class.'),
                     'policy_definition' => $policyDefinition + ['description' => 'A policy definition (see ' . Resources::POLICY_SCHEMA . '). name, title, description and uuid are optional.'],
@@ -159,6 +160,18 @@ class Tools
                     'tokens' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Optional token names to return (see token_keys in the audit result). Defaults to all tokens.'],
                 ],
                 ['response_id'],
+                true,
+            ],
+            'auditList' => [
+                'List the audit classes policies can use, with a description of each. Use auditInfo for the parameters an audit class accepts and the tokens it sets.',
+                ['keyword' => $string('Optional keyword to filter by (matches class name, group or description), e.g. "module" or "http".')],
+                [],
+                true,
+            ],
+            'auditInfo' => [
+                'Get the documentation of an audit class: what it does, the parameters it accepts, the tokens it sets for expressions and messages, and the policies that use it. The same as the audit:// resource.',
+                ['audit_class' => $string('The audit class name, e.g. "Drutiny\\Audit\\Drupal\\ModuleAnalysis".')],
+                ['audit_class'],
                 true,
             ],
             'expressionReference' => [
@@ -218,8 +231,33 @@ class Tools
             'runtimePolicyAudit' => ['data' => $this->runtimePolicyAudit($arguments)],
             'getAuditResponseTokens' => ['data' => $this->getAuditResponseTokens($arguments)],
             'expressionReference' => ['data' => $this->expressionReference->build()],
+            'auditList' => $this->auditList($arguments['keyword'] ?? null),
+            'auditInfo' => ['data' => $this->auditInfo($this->string($arguments, 'audit_class'))],
             default => throw new InvalidArgumentException("Unknown tool: $name"),
         };
+    }
+
+    private function auditList(?string $keyword): array
+    {
+        $audits = $this->auditReference->summary();
+        if ($keyword !== null && $keyword !== '') {
+            $audits = array_values(array_filter($audits, fn ($audit) => stripos(implode(' ', $audit), $keyword) !== false));
+        }
+        $audits = array_map(fn ($audit) => $audit + ['uri' => Resources::auditUri($audit['class'])], $audits);
+        $links = array_map(fn ($audit) => [
+            'uri' => $audit['uri'],
+            'name' => $audit['class'],
+            'description' => $audit['description'] ?? '',
+            'mimeType' => Resources::MIME_TYPE,
+        ], $audits);
+        return ['data' => ['count' => count($audits), 'audits' => $audits], 'links' => $links];
+    }
+
+    private function auditInfo(string $class): array
+    {
+        $class = ltrim($class, '\\');
+        return $this->resources->auditInfo($class)
+            ?? throw new InvalidArgumentException("$class is not an available audit class. Use auditList to find one.");
     }
 
     private function policySearch(string $keyword): array

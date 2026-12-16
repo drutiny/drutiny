@@ -8,11 +8,17 @@ use Drutiny\Attribute\Type;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Helper\TextCleaner;
 use Symfony\Component\Process\Exception\ProcessFailedException;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check a configuration is set correctly.
  */
 #[Parameter(name: 'collection', description: 'The collection the config belongs to.', type: Type::STRING, mode: Parameter::REQUIRED)]
+#[AuditDoc(
+    description: 'Check a configuration is set correctly.',
+    group: 'Drupal 8 and later',
+    tokens: ['config'],
+)]
 class ConfigAnalysis extends AbstractAnalysis
 {
   /**

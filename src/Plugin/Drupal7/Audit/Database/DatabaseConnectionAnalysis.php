@@ -4,10 +4,16 @@ namespace Drutiny\Plugin\Drupal7\Audit\Database;
 
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Provides all database connection information.
  */
+#[AuditDoc(
+    description: 'Provides all database connection information.',
+    group: 'Drupal 7',
+    tokens: ['database_connections'],
+)]
 class DatabaseConnectionAnalysis extends AbstractAnalysis
 {
 

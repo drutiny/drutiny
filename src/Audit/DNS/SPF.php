@@ -5,6 +5,7 @@ namespace Drutiny\Audit\DNS;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Assert a value is present in the DNS record of the zone.
@@ -15,6 +16,12 @@ use Drutiny\Sandbox\Sandbox;
  *  type = "array"
  * )
  */
+#[AuditDoc(
+    description: 'Checks a zone\'s SPF record contains a value.',
+    group: 'DNS',
+    tokens: ['zone'],
+    knownIssue: 'uses the removed `local` target service, so it currently errors.',
+)]
 class SPF extends Audit
 {
 

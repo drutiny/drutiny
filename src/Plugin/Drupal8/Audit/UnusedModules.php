@@ -5,10 +5,16 @@ namespace Drutiny\Plugin\Drupal8\Audit;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Driver\DrushFormatException;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *  Cron last run.
  */
+#[AuditDoc(
+    description: 'Cron last run.',
+    group: 'Drupal 8 and later',
+    tokens: ['enabled_paths', 'unused_modules', 'unused_modules_info'],
+)]
 class UnusedModules extends Audit
 {
 

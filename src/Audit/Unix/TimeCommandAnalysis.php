@@ -8,8 +8,14 @@ use Drutiny\Attribute\Type;
 use Drutiny\Audit\AbstractAnalysis;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 #[Parameter(name: 'command', description: 'The unix command to time', mode: Parameter::REQUIRED, type: Type::STRING)]
+#[AuditDoc(
+    description: 'Times how long a command takes on the target.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['command', 'timing'],
+)]
 class TimeCommandAnalysis extends AbstractAnalysis
 {
     #[DataProvider]

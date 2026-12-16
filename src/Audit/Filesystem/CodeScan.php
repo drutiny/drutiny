@@ -7,6 +7,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Scan files in a directory for matching criteria.
@@ -17,6 +18,11 @@ use Symfony\Component\Process\Process;
  *   default = {}
  * )
  */
+#[AuditDoc(
+    description: 'Scans files in a directory for patterns.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['results'],
+)]
 class CodeScan extends Audit
 {
 

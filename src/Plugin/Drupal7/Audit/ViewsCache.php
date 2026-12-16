@@ -4,10 +4,16 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Views Cache
  */
+#[AuditDoc(
+    description: 'Views Cache.',
+    group: 'Drupal 7',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class ViewsCache extends Audit
 {
 

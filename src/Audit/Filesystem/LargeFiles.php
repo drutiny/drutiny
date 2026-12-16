@@ -7,6 +7,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Large files
@@ -22,6 +23,11 @@ use Symfony\Component\Process\Process;
  *  default = ""
  * )
  */
+#[AuditDoc(
+    description: 'Finds public files larger than a size.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['files', 'issues', 'plural'],
+)]
 class LargeFiles extends Audit
 {
     /**

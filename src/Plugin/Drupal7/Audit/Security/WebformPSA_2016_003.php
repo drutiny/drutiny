@@ -4,10 +4,15 @@ namespace Drutiny\Plugin\Drupal7\Audit\Security;
 
 use Drutiny\Audit\Drupal\ModuleEnabled;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *
  */
+#[AuditDoc(
+    description: 'Looks for temporary files uploaded through the Webform vulnerability described in Drupal PSA-2016-003.',
+    group: 'Drupal 7',
+)]
 class WebformPSA_2016_003 extends ModuleEnabled
 {
 

@@ -6,10 +6,16 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
 use InvalidArgumentException;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Provide information about the authority of a DNS entry.
  */
+#[AuditDoc(
+    description: 'Finds the authoritative name servers for a zone.',
+    group: 'DNS',
+    tokens: ['dns', 'ns_host', 'ns_records', 'zone'],
+)]
 class DnsAuthority extends AbstractAnalysis
 {
 

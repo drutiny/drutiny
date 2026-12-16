@@ -9,6 +9,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
 use Drutiny\Audit\AbstractAnalysis;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * @Token(
@@ -18,6 +19,12 @@ use Drutiny\Audit\AbstractAnalysis;
  * )
  */
 #[UseService(id: 'cloudflare.api', method: 'setCloudflareApi')]
+#[AuditDoc(
+    description: 'Finds the zone\'s page rule for a URL pattern.',
+    group: 'Cloudflare',
+    details: 'Requires the `cloudflare:api` plugin. Run `drutiny plugin:setup cloudflare:api` to set your API credentials.',
+    tokens: ['host', 'rule', 'settings', 'zone'],
+)]
 class PageRuleAnalysis extends AbstractAnalysis
 {
     use ApiEnabledAuditTrait;

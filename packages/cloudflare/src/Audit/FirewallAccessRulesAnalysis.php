@@ -9,6 +9,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
 use Drutiny\Audit\AbstractAnalysis;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * @Token(
@@ -18,6 +19,12 @@ use Drutiny\Audit\AbstractAnalysis;
  * )
  */
 #[UseService(id: 'cloudflare.api', method: 'setCloudflareApi')]
+#[AuditDoc(
+    description: 'Lists the zone\'s firewall IP access rules.',
+    group: 'Cloudflare',
+    details: 'Requires the `cloudflare:api` plugin. Run `drutiny plugin:setup cloudflare:api` to set your API credentials.',
+    tokens: ['host', 'rules', 'zone'],
+)]
 class FirewallAccessRulesAnalysis extends AbstractAnalysis
 {
     use ApiEnabledAuditTrait;

@@ -4,10 +4,16 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Retrieve all Drupal settings. Settings can be set in settings.php in the $settings array.
  */
+#[AuditDoc(
+    description: 'Retrieve all Drupal settings. Settings can be set in settings.php in the $settings array.',
+    group: 'Drupal 7',
+    tokens: ['settings'],
+)]
 class SettingAnalysis extends AbstractAnalysis
 {
   /**

@@ -3,7 +3,13 @@
 namespace Drutiny\Audit\Drupal;
 
 use Drutiny\Audit\AbstractAnalysis;
+use Drutiny\Attribute\AuditDoc;
 
+#[AuditDoc(
+    description: 'Reads the PHP ini settings on the target.',
+    group: 'Drupal',
+    tokens: ['phpini'],
+)]
 class PhpIniAnalysis extends AbstractAnalysis
 {
   /**

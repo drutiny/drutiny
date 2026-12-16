@@ -4,10 +4,16 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Views Analysis
  */
+#[AuditDoc(
+    description: 'Views Analysis.',
+    group: 'Drupal 7',
+    tokens: ['views'],
+)]
 class ViewsAnalysis extends AbstractAnalysis
 {
 

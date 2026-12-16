@@ -4,10 +4,16 @@ namespace Drutiny\Plugin\Drupal8\Audit;
 
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check a configuration is set correctly.
  */
+#[AuditDoc(
+    description: 'Check a configuration is set correctly.',
+    group: 'Drupal 8 and later',
+    tokens: ['cron_last'],
+)]
 class CronLast extends Audit
 {
 

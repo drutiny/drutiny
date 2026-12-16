@@ -9,6 +9,7 @@ use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Policy;
 use Drutiny\Policy\Dependency;
 use Drutiny\Target\Service\Drush;
+use Drutiny\Attribute\AuditDoc;
 
 #[Parameter(
     name: 'state',
@@ -17,6 +18,11 @@ use Drutiny\Target\Service\Drush;
     mode: Parameter::REQUIRED
 )]
 #[Dependency(expression: 'Drupal.isVersion8orLater')]
+#[AuditDoc(
+    description: 'Reads a value from the Drupal state API.',
+    group: 'Drupal',
+    tokens: ['value'],
+)]
 class StateAnalysis extends AbstractAnalysis
 {
     protected array $states = [];

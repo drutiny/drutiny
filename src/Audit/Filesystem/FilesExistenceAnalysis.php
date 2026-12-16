@@ -10,6 +10,7 @@ use Drutiny\Policy\Dependency;
 use Drutiny\Target\DrushTargetInterface;
 use Drutiny\Target\FilesystemInterface;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Checks for existence of requested file/directory on specified path.
@@ -61,6 +62,11 @@ use Symfony\Component\Process\Process;
     type: Type::INTEGER,
 )]
 #[Dependency(expression: 'Target.typeOf("Drutiny\\\Target\\\FilesystemInterface")')]
+#[AuditDoc(
+    description: 'Finds files that match names, types, owners and sizes.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['has_results', 'results'],
+)]
 class FilesExistenceAnalysis extends AbstractAnalysis
 {
 

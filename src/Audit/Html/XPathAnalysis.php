@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\Type;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Run a local command and analyse the output.
@@ -21,6 +22,11 @@ use Drutiny\Sandbox\Sandbox;
     type: Type::STRING,
     mode: Parameter::REQUIRED,
     description: 'An XPath query to run against the downloaded HTML document.'
+)]
+#[AuditDoc(
+    description: 'Requests a URL and evaluates an XPath query against the HTML.',
+    group: 'HTTP and HTML',
+    tokens: ['html', 'text'],
 )]
 class XPathAnalysis extends AbstractAnalysis
 {

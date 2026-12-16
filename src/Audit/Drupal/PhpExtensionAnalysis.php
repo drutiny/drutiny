@@ -3,7 +3,13 @@
 namespace Drutiny\Audit\Drupal;
 
 use Drutiny\Audit\AbstractAnalysis;
+use Drutiny\Attribute\AuditDoc;
 
+#[AuditDoc(
+    description: 'Lists the PHP extensions loaded on the target.',
+    group: 'Drupal',
+    tokens: ['phpextensions'],
+)]
 class PhpExtensionAnalysis extends AbstractAnalysis
 {
   /**

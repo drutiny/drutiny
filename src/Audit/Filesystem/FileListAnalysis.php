@@ -6,10 +6,16 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Perform List command and return formatted result.
  */
+#[AuditDoc(
+    description: 'Lists files in a directory.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['has_results', 'results'],
+)]
 class FileListAnalysis extends AbstractAnalysis
 {
 

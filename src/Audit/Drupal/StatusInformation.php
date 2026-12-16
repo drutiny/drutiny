@@ -4,10 +4,15 @@ namespace Drutiny\Audit\Drupal;
 
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Drush Status Information
  */
+#[AuditDoc(
+    description: 'Reports `drush status` information.',
+    group: 'Drupal',
+)]
 class StatusInformation extends Audit
 {
     /**

@@ -79,7 +79,10 @@
     "scripts": {
       "docs": "docker run --rm -it -p 8000:8000 -v ${PWD}:/docs zensical/zensical",
       "docs:build": "docker run --rm -it -v ${PWD}:/docs zensical/zensical build --clean",
-      "docs:reference": "bin/drutiny expression:reference --origin=. --update=docs/Develop/Policy/TwigExtensions.md"
+      "docs:reference": [
+        "bin/drutiny expression:reference --origin=. --update=docs/Develop/Policy/TwigExtensions.md",
+        "bin/drutiny audit:reference --origin=. --update=docs/Develop/Audit/Reference.md --pages=docs/Develop/Audit/Reference --nav=mkdocs.yml"
+      ]
     },
     "config": {
         "allow-plugins": {

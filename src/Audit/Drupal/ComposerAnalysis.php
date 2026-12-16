@@ -6,10 +6,16 @@ use Drutiny\Attribute\DataProvider;
 use Drutiny\Audit\AbstractAnalysis;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Adds the contents of composer.lock to the dataBag.
  */
+#[AuditDoc(
+    description: 'Reads the site\'s `composer.lock` file into tokens.',
+    group: 'Drupal',
+    tokens: ['has_composer_lock'],
+)]
 class ComposerAnalysis extends AbstractAnalysis
 {
 

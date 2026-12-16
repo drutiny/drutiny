@@ -7,7 +7,13 @@ use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
 use Psr\Cache\CacheItemInterface;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
+#[AuditDoc(
+    description: 'Lists running processes with `ps`.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['procs'],
+)]
 class ProcessStatusAnalysis extends AbstractAnalysis
 {
 

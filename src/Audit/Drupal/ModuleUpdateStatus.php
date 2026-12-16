@@ -5,6 +5,7 @@ namespace Drutiny\Audit\Drupal;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Token;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Look for modules with available updates.
@@ -14,6 +15,11 @@ use Drutiny\Annotation\Token;
  *  description = "Description of module updates available."
  * )
  */
+#[AuditDoc(
+    description: 'Looks for modules with available updates.',
+    group: 'Drupal',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class ModuleUpdateStatus extends Audit
 {
 

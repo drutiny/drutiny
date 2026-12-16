@@ -6,11 +6,17 @@ use Drutiny\Attribute\DataProvider;
 use Drutiny\Attribute\Version;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Helper\TextCleaner;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Ensure all module updates have been applied.
  */
 #[Version('2.0')]
+#[AuditDoc(
+    description: 'Lists pending database updates.',
+    group: 'Drupal',
+    tokens: ['updates'],
+)]
 class UpdateDBStatus extends AbstractAnalysis
 {
     #[DataProvider]

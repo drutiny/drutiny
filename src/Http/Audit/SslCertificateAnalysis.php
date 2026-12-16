@@ -8,10 +8,16 @@ use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Audit\AuditInterface;
 use Exception;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *
  */
+#[AuditDoc(
+    description: 'Reads the TLS certificate for a domain.',
+    group: 'HTTP and HTML',
+    tokens: ['certificate', 'dns', 'valid_from', 'valid_till'],
+)]
 class SslCertificateAnalysis extends AbstractAnalysis
 {
     public function configure(): void

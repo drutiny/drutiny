@@ -7,6 +7,7 @@ use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
 use Drutiny\Annotation\Param;
 use Drutiny\Annotation\Token;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Identify files larger than a specfied size. Pass if no matching files found.
@@ -38,6 +39,11 @@ use Drutiny\Annotation\Token;
  *  default = ""
  * )
  */
+#[AuditDoc(
+    description: 'Finds managed files larger than a size.',
+    group: 'Drupal',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class LargeDrupalFiles extends Audit
 {
 

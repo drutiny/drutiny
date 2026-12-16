@@ -5,6 +5,7 @@ namespace Drutiny\Cloudflare\Audit;
 use Drutiny\Attribute\UseService;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * @Token(
@@ -14,6 +15,12 @@ use Drutiny\Sandbox\Sandbox;
  * )
  */
 #[UseService(id: 'cloudflare.api', method: 'setCloudflareApi')]
+#[AuditDoc(
+    description: 'Fetches the zone\'s analytics dashboard for the reporting period. Each top-level key of the response is set as a token.',
+    group: 'Cloudflare',
+    details: 'Requires the `cloudflare:api` plugin. Run `drutiny plugin:setup cloudflare:api` to set your API credentials.',
+    tokens: ['host', 'zone'],
+)]
 class AnalyticsAnalysis extends AbstractAnalysis
 {
     use ApiEnabledAuditTrait;

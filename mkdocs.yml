@@ -27,7 +27,20 @@ nav:
       - Parameters: Develop/Audit/Parameters.md
       - Dependencies: Develop/Audit/Dependencies.md
       - Versions: Develop/Audit/Version.md
-      - Bundled audit classes: Develop/Audit/Reference.md
+      - Bundled audit classes:
+        - Overview: Develop/Audit/Reference.md
+        # BEGIN GENERATED: audit-reference-nav
+        - "Analysis and utilities": Develop/Audit/Reference/analysis-and-utilities.md
+        - "Cloudflare": Develop/Audit/Reference/cloudflare.md
+        - "Composer": Develop/Audit/Reference/composer.md
+        - "DNS": Develop/Audit/Reference/dns.md
+        - "Drupal": Develop/Audit/Reference/drupal.md
+        - "Drupal 7": Develop/Audit/Reference/drupal-7.md
+        - "Drupal 8 and later": Develop/Audit/Reference/drupal-8-and-later.md
+        - "Filesystem, Unix and Git": Develop/Audit/Reference/filesystem-unix-and-git.md
+        - "HTTP and HTML": Develop/Audit/Reference/http-and-html.md
+        - "Testing": Develop/Audit/Reference/testing.md
+        # END GENERATED: audit-reference-nav
     - Extending:
       - The service container: Develop/Extending/Container.md
       - Targets: Develop/Extending/Targets.md
@@ -62,6 +75,7 @@ markdown_extensions:
   - pymdownx.snippets
   - pymdownx.superfences
   - admonition
+  - attr_list
   - pymdownx.details
   - tables
   - toc:

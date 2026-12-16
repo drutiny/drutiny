@@ -8,7 +8,13 @@ use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Annotation\Param;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
+#[AuditDoc(
+    description: 'Scans files in a directory for patterns and exposes the matches.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['has_results', 'results'],
+)]
 class CodeScanAnalysis extends AbstractAnalysis
 {
 

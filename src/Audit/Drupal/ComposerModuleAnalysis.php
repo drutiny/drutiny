@@ -8,10 +8,16 @@ use Drutiny\Audit\Exception\AuditNotApplicableException;
 use Drutiny\Helper\TextCleaner;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Adds the contents of composer.lock to the dataBag.
  */
+#[AuditDoc(
+    description: 'Lists Drupal modules with their Composer package information.',
+    group: 'Drupal',
+    tokens: ['modules'],
+)]
 class ComposerModuleAnalysis extends AbstractAnalysis
 {
 

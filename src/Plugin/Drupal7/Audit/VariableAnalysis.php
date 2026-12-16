@@ -9,12 +9,17 @@ use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Helper\TextCleaner;
 use Drutiny\Policy;
 use Drutiny\Policy\Dependency;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check a configuration is set correctly.
  */
 #[Parameter(name: 'key', description: 'The name of the variable to get.', type: Type::STRING, mode: Parameter::REQUIRED)]
 #[Dependency(expression: 'Drupal.isVersion7')]
+#[AuditDoc(
+    description: 'Check a configuration is set correctly.',
+    group: 'Drupal 7',
+)]
 class VariableAnalysis extends AbstractAnalysis
 {
     private array $vars;

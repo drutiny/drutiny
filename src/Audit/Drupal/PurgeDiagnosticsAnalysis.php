@@ -7,8 +7,14 @@ use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Helper\TextCleaner;
 use Drutiny\Policy\Dependency;
 use Drutiny\Target\Service\Drush;
+use Drutiny\Attribute\AuditDoc;
 
 #[Dependency('Drupal.moduleIsEnabled("purge_drush")')]
+#[AuditDoc(
+    description: 'Reads the Purge module\'s diagnostics.',
+    group: 'Drupal',
+    tokens: ['diagnostics'],
+)]
 class PurgeDiagnosticsAnalysis extends AbstractAnalysis
 {
     #[DataProvider]

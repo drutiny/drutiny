@@ -5,10 +5,16 @@ namespace Drutiny\Plugin\Drupal8\Audit;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * User #1
  */
+#[AuditDoc(
+    description: 'User #1.',
+    group: 'Drupal 8 and later',
+    tokens: ['rows'],
+)]
 class UntrustedRoles extends Audit
 {
     public function configure():void

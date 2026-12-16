@@ -6,10 +6,17 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Audit\AuditValidationException;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Run a local command and analyse the output.
  */
+#[AuditDoc(
+    description: 'Runs commands locally and on the target and exposes their output.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['command_outputs', 'working_dir'],
+    knownIssue: 'uses the removed `local` target service, so it currently errors.',
+)]
 class LocalCommandOutputAnalysis extends AbstractAnalysis
 {
 

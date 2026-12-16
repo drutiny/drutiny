@@ -6,11 +6,16 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Helper\TextCleaner;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Generic module is enabled check.
  *
  */
+#[AuditDoc(
+    description: 'Checks a module is enabled.',
+    group: 'Drupal',
+)]
 class ModuleEnabled extends Audit
 {
 

@@ -10,6 +10,7 @@ use Drutiny\Helper\TextCleaner;
 use Drutiny\Policy\Dependency;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Checks for existence of requested file/directory on specified path.
@@ -28,6 +29,11 @@ use Symfony\Component\Yaml\Yaml;
     mode: Parameter::OPTIONAL,
     default: 'raw',
     enums: ['raw', 'json', 'yaml']
+)]
+#[AuditDoc(
+    description: 'Reads the contents of a file, optionally parsing it.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['contents'],
 )]
 class FileContentsAnalysis extends AbstractAnalysis
 {

@@ -7,8 +7,14 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\Type;
 use Drutiny\AuditFactory;
 use Drutiny\PolicyFactory;
+use Drutiny\Attribute\AuditDoc;
 
-#[Parameter('policy', 'The name of the policy to evaluate', Parameter::REQUIRED, Type::STRING)]
+#[Parameter('policy', 'The name of the policy to evaluate', Parameter::REQUIRED, type: Type::STRING)]
+#[AuditDoc(
+    description: 'Audits the target against another policy and exposes its `AuditResponse` as the `response` token. Used by the `Policy.*` expression functions.',
+    group: 'Analysis and utilities',
+    tokens: ['response'],
+)]
 class AuditResponseAnalysis extends AbstractAnalysis
 {
 

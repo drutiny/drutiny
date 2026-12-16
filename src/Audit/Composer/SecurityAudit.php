@@ -9,6 +9,7 @@ use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Audit\DynamicParameterType;
 use Psr\Cache\CacheItemInterface;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Audit a target's Composer dependencies for known security advisories.
@@ -39,6 +40,11 @@ use Symfony\Component\Process\Process;
     description: 'How to treat abandoned packages: "report" (include in data, default), "fail" (treat as an advisory) or "ignore".',
     type: Type::STRING,
     default: 'report',
+)]
+#[AuditDoc(
+    description: 'Runs `composer audit --format=json --locked` on the target and exposes the advisories, abandoned packages and severity counts. Used by the bundled `Composer:SecurityAudit` policy.',
+    group: 'Composer',
+    tokens: ['abandoned', 'abandoned_count', 'advisories', 'advisories_by_package', 'advisory_count', 'error', 'severity_counts'],
 )]
 class SecurityAudit extends AbstractAnalysis
 {

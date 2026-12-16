@@ -5,6 +5,7 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check untrusted roles for administrative permissions.
@@ -15,6 +16,11 @@ use Drutiny\Annotation\Param;
  *  default = "['anonymous user','authenticated user']",
  * )
  */
+#[AuditDoc(
+    description: 'Check untrusted roles for administrative permissions.',
+    group: 'Drupal 7',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class UntrustedRoles extends Audit
 {
 

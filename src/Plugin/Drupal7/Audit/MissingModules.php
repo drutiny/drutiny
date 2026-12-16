@@ -6,6 +6,7 @@ use Drutiny\Annotation\Param;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Missing modules.
@@ -15,6 +16,11 @@ use Symfony\Component\Yaml\Yaml;
  *  type = "string",
  * )
  */
+#[AuditDoc(
+    description: 'Missing modules.',
+    group: 'Drupal 7',
+    tokens: ['messages'],
+)]
 class MissingModules extends Audit
 {
 

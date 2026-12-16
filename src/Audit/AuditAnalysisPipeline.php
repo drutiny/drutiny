@@ -12,12 +12,17 @@ use Drutiny\Entity\DataBag;
 use Drutiny\Sandbox\Sandbox;
 use InvalidArgumentException;
 use Twig\Error\RuntimeError;
+use Drutiny\Attribute\AuditDoc;
 
 #[Parameter(
     name: 'pipeline',
-    description: 'A hash of audit classes to gather data from. The key should be the class name and the value should be a hash of parameters to pass.',
+    description: 'The stages to run, in order. Each stage has a `class`, optional `parameters`, an optional `continueIf` expression and a `name` (or uses its key as the name).',
     mode: Parameter::REQUIRED,
     type: Type::HASH,
+)]
+#[AuditDoc(
+    description: 'Gathers data from several analysis classes in turn. See [Pipelines](https://github.com/drutiny/drutiny/blob/main/docs/Develop/Policy/Pipelines.md).',
+    group: 'Analysis and utilities',
 )]
 class AuditAnalysisPipeline extends AbstractAnalysis
 {

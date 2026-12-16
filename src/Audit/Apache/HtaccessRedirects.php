@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * .htaccess redirects
@@ -17,6 +18,11 @@ use Symfony\Component\Process\Process;
  *  default = 10
  * )
  */
+#[AuditDoc(
+    description: 'Counts the redirect rules in the site\'s `.htaccess` file.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['total_redirects'],
+)]
 class HtaccessRedirects extends Audit
 {
 

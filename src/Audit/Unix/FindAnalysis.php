@@ -10,6 +10,7 @@ use Drutiny\Audit\DynamicParameterType;
 use InvalidArgumentException;
 use Psr\Cache\CacheItemInterface;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Run a `find` command on a unix server.
@@ -27,6 +28,11 @@ use Symfony\Component\Process\Process;
     type: Type::STRING,
     preprocess: DynamicParameterType::REPLACE,
     mode: Parameter::REQUIRED,
+)]
+#[AuditDoc(
+    description: 'Runs `find` on the target.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['results'],
 )]
 class FindAnalysis extends AbstractAnalysis
 {

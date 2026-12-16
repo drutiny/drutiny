@@ -6,10 +6,16 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Composer\Semver\Comparator;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * User #1
  */
+#[AuditDoc(
+    description: 'User #1.',
+    group: 'Drupal 8 and later',
+    tokens: ['blacklist_fail', 'email_fail', 'errors', 'status_fail', 'user', 'username'],
+)]
 class User1 extends Audit
 {
 

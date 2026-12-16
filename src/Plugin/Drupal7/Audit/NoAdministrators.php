@@ -4,10 +4,16 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *
  */
+#[AuditDoc(
+    description: 'Checks that no users other than user 1 have the administrator role.',
+    group: 'Drupal 7',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class NoAdministrators extends Audit
 {
 

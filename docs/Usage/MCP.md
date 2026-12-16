@@ -44,7 +44,7 @@ server loads.
 | `meta://expression_reference` | The functions, filters, tests and variables you can use in policy expressions and messages. The same as the `expressionReference` tool. |
 | `policy://<policy_uuid>` | A policy definition. The UUID is URL encoded. You can also use the policy name. |
 | `profile://<profile_uuid>` | A profile and the policies it includes. The UUID is URL encoded (local profiles use their file path). You can also use the profile name. |
-| `audit://<audit_class>` | An audit class, the parameters it accepts and the policies that use it. Use `/` between namespace parts, e.g. `audit://Drutiny/Audit/AbstractAnalysis`, or URL encode the class name, e.g. `audit://Drutiny%5CAudit%5CAbstractAnalysis`. |
+| `audit://<audit_class>` | An audit class: what it does, the parameters it accepts, the tokens it sets and the policies that use it. The same as the `auditInfo` tool. Use `/` between namespace parts, e.g. `audit://Drutiny/Audit/AbstractAnalysis`, or URL encode the class name, e.g. `audit://Drutiny%5CAudit%5CAbstractAnalysis`. |
 
 The resource list shows every policy, profile and audit class, a page at a
 time. After you create or delete a policy, list the resources again to see
@@ -68,6 +68,8 @@ the change. Clients on revision `2026-07-28` are told when the list changes.
 | `runtimePolicyAudit(audit_uri, policy_definition, target)` | Audits a policy definition against a target without saving it. |
 | `getAuditResponseTokens(response_id, tokens)` | Returns the raw tokens of an audit result. `tokens` is an optional list of token names to return. |
 | `expressionReference()` | Lists the functions, filters, tests and variables you can use in policy expressions and messages. |
+| `auditList(keyword)` | Lists the audit classes with a description of each. `keyword` is optional and filters by class name, group or description. |
+| `auditInfo(audit_class)` | Returns the documentation of an audit class: what it does, its parameters, the tokens it sets and the policies that use it. The same as the `audit://` resource and `drutiny audit:info`. |
 
 The tools that take a target also accept an optional `uri`. The audit tools
 also accept `reporting_period_start`, `reporting_period_end` and
@@ -109,8 +111,9 @@ When `policyUpdate` saves a file, it drops the comments in it.
 
 ## Writing a policy with an assistant
 
-1. Read `meta://policy_schema` and the `audit://` resource for the audit class
-   you want to use. Use `expressionReference` to find the functions you can
+1. Read `meta://policy_schema`. Use `auditList` to find an audit class and
+   `auditInfo` (or its `audit://` resource) for the parameters it accepts and
+   the tokens it sets. Use `expressionReference` to find the functions you can
    use in expressions.
 2. Run `runtimePolicyAudit` against a target and change the definition until
    the result is what you expect.

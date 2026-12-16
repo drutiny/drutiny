@@ -6,10 +6,16 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Large files
  */
+#[AuditDoc(
+    description: 'Checks the size of a path.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['output', 'path', 'size'],
+)]
 class FsSize extends Audit
 {
 

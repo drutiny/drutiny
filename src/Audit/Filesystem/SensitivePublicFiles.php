@@ -7,6 +7,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Sensitive public files
@@ -23,6 +24,11 @@ use Symfony\Component\Process\Process;
  *  default = ""
  * )
  */
+#[AuditDoc(
+    description: 'Finds public files with sensitive extensions.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['issues', 'plural'],
+)]
 class SensitivePublicFiles extends Audit
 {
 

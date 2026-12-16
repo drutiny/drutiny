@@ -36,7 +36,8 @@ For a file to be recognised as an audit class:
 - the class must implement `Drutiny\Audit\AuditInterface`.
 
 Run `drutiny audit:list` to check that your class was found, and
-`drutiny audit:info '<class>'` to see its parameters.
+`drutiny audit:info '<class>'` to see its documentation, parameters and
+tokens. See [Document an audit class](#document-an-audit-class).
 
 To try an audit without writing a policy, use `audit:run`. It creates a
 temporary policy for you, and takes parameters with `-p`:
@@ -326,6 +327,74 @@ public function prepare(Policy $policy): ?string
 {
     return static::class;
 }
+```
+
+## Document an audit class
+
+Policy authors need to know what an audit does, which parameters it takes and
+which tokens they can use. Describe the parameters with `#[Parameter]` and
+the rest with `#[AuditDoc]`:
+
+```php
+use Drutiny\Attribute\AuditDoc;
+
+#[AuditDoc(
+    description: 'Counts the files in a directory as the `count` token.',
+    group: 'Filesystem',
+    tokens: ['count' => 'The number of files in the directory.'],
+    examples: [<<<'YAML'
+        class: Acme\SiteAudit\Audit\FileCountAnalysis
+        parameters:
+          path: sites/default/files/private
+          failIf: count > 10000
+        YAML],
+)]
+class FileCountAnalysis extends AbstractAnalysis
+```
+
+Argument | Description
+-------- | -----------
+`description` | One or two sentences on what the audit gathers or checks. Required.
+`group` | The category to list the class under. Each category is a page of the reference. Worked out from the namespace if omitted, e.g. `Filesystem` for `Acme\Audit\Filesystem\FileCountAnalysis`.
+`details` | Further Markdown documentation, such as requirements.
+`tokens` | The main tokens the audit sets. A list of names, or descriptions keyed by name.
+`examples` | Example policy YAML. Each is a string, or a map with `code` and `lang`.
+`knownIssue` | A known problem that stops the audit from working as expected.
+
+The version, parent class, `#[Dependency]` attributes and deprecation
+(`setDeprecated()`) are read from the class, so you don't need to document
+them. Without `#[AuditDoc]`, the first paragraph of the class doc comment is
+used as the description. The text is also shown in the terminal and by the
+MCP server, so use absolute URLs for links.
+
+The documentation is shown by `drutiny audit:info '<class>'`, the MCP
+`auditInfo` tool and `audit://` resources.
+
+### Generate reference pages
+
+To print a reference for your extension's audit classes, run this from its
+directory:
+
+```
+drutiny audit:reference --origin=. --format=markdown
+```
+
+`--origin` leaves out classes in the `vendor` and `tests` directories. To
+write the reference into your documentation instead:
+
+Option | Description
+------ | -----------
+`--update=FILE` | Replace the generated regions of a Markdown file. The `<!-- BEGIN GENERATED: audit-index -->` region lists the classes by category, and the `<!-- BEGIN GENERATED: audit-classes -->` region documents them in full.
+`--pages=DIR` | Write a page for each category to a directory. With `--update`, the `audit-index` region links to the pages. Pages from categories that no longer exist are deleted.
+`--nav=mkdocs.yml` | Replace the `# BEGIN GENERATED: audit-reference-nav` ... `# END GENERATED: audit-reference-nav` region of an MkDocs configuration with the pages. Requires `--pages`.
+
+The pages use the MkDocs `attr_list`, `admonition` and `pymdownx.details`
+Markdown extensions. The [bundled audit classes](Reference.md) are generated
+with `composer docs:reference`:
+
+```
+drutiny audit:reference --origin=. --update=docs/Develop/Audit/Reference.md \
+  --pages=docs/Develop/Audit/Reference --nav=mkdocs.yml
 ```
 
 ## Rename an audit class

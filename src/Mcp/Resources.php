@@ -3,7 +3,6 @@
 namespace Drutiny\Mcp;
 
 use Drutiny\AuditFactory;
-use Drutiny\Policy\AuditClass;
 use Drutiny\PolicyFactory;
 use Drutiny\Profile;
 use Drutiny\ProfileFactory;
@@ -11,7 +10,6 @@ use Mcp\Schema\Content\TextResourceContents;
 use Mcp\Server\Exception\ResourceNotFoundException;
 use Mcp\Server\Exception\ResourceReadException;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use Throwable;
 
 /**
@@ -30,6 +28,7 @@ class Resources
         protected AuditFactory $auditFactory,
         protected PolicySchema $policySchema,
         protected ExpressionReference $expressionReference,
+        protected AuditReference $auditReference,
         protected ResultFormatter $formatter,
         protected ExecutionLock $lock,
         protected LoggerInterface $logger,
@@ -91,11 +90,11 @@ class Resources
             ];
         }
 
-        foreach ($this->getAuditClasses() as $class) {
+        foreach ($this->auditReference->summary() as $audit) {
             $resources[] = [
-                'uri' => self::auditUri($class),
-                'name' => $class,
-                'description' => 'Audit class.',
+                'uri' => self::auditUri($audit['class']),
+                'name' => $audit['class'],
+                'description' => $audit['description'] ?? 'Audit class.',
                 'mimeType' => self::MIME_TYPE,
             ];
         }
@@ -135,7 +134,7 @@ class Resources
             [
                 'uriTemplate' => 'audit://{audit_class}',
                 'name' => 'audit',
-                'description' => 'An audit class and the parameters it accepts, by its URL encoded class name, '
+                'description' => 'An audit class, the parameters it accepts and the tokens it sets, by its URL encoded class name, '
                     . 'e.g. audit://Drutiny%5CAudit%5CAbstractAnalysis. Each available audit class is also listed '
                     . 'as a resource, e.g. audit://Drutiny/Audit/AbstractAnalysis.',
                 'mimeType' => self::MIME_TYPE,
@@ -247,53 +246,22 @@ class Resources
     }
 
     /**
-     * Describe an audit class and the parameters it accepts.
+     * Describe an audit class, the parameters it accepts and the tokens it
+     * sets. The same description as audit:info.
      */
     public function auditInfo(string $class): ?array
     {
-        if (!$this->auditFactory->has($class)) {
+        $info = $this->auditReference->describe($class);
+        if ($info === null) {
             return null;
         }
-        $class = $this->auditFactory->registry[$class];
-        $audit = AuditClass::fromClass($class);
-        $reflection = new ReflectionClass($class);
-
-        $parameters = [];
-        try {
-            foreach ($this->auditFactory->mock($class)->getDefinition()->getParameters() as $param) {
-                $parameters[$param->name] = [
-                    'name' => $param->name,
-                    'description' => $param->description,
-                    'type' => $param->type?->value,
-                    'required' => $param->isRequired(),
-                    'default' => $param->default,
-                    'enums' => $param->enums,
-                    'preprocess' => $param->preprocess->getTitle(),
-                    'defined_by' => $param->class,
-                ];
-            }
-        } catch (Throwable $e) {
-            $this->logger->warning("Cannot load parameters of $class: " . $e->getMessage());
-        }
-
-        $policies = [];
-        foreach ($this->policyFactory->getPolicyList() as $item) {
-            if ($item['class'] == $class) {
-                $policies[] = ['name' => $item['name'], 'uri' => self::policyUri($item)];
-            }
-        }
-
-        return [
-            'uri' => self::auditUri($class),
-            'class' => $class,
-            'version' => $audit->version?->version,
-            'compatibility' => $audit->version?->compatibilty,
-            'extends' => $reflection->getParentClass() ? $reflection->getParentClass()->name : null,
-            'description' => $this->getDocComment($reflection),
-            'parameters' => array_values($parameters),
-            'policies' => $policies,
-            'filename' => $reflection->getFileName(),
-        ];
+        $info = ['uri' => self::auditUri($info['class'])] + array_filter($info, fn ($value) => $value !== null && $value !== []);
+        $info['policies'] = array_map(fn ($item) => [
+            'name' => $item['name'],
+            'title' => $item['title'] ?? $item['name'],
+            'uri' => self::policyUri($item),
+        ], $info['policies'] ?? []);
+        return $info;
     }
 
     /**
@@ -301,18 +269,6 @@ class Resources
      */
     public function getAuditClasses(): array
     {
-        $classes = array_values(array_unique($this->auditFactory->registry));
-        sort($classes);
-        return $classes;
-    }
-
-    private function getDocComment(ReflectionClass $reflection): ?string
-    {
-        $comment = $reflection->getDocComment();
-        if ($comment === false) {
-            return null;
-        }
-        $lines = array_map(fn ($l) => preg_replace('#^\s*(/\*\*|\*/|\*)\s?#', '', $l), explode("\n", $comment));
-        return trim(implode("\n", $lines)) ?: null;
+        return $this->auditReference->classes();
     }
 }

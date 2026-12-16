@@ -12,6 +12,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *
@@ -22,6 +23,11 @@ use Psr\Http\Message\ResponseInterface;
 #[Parameter(name: 'options', description: 'An options array passed to the Guzzle client request method.', type: Type::HASH, default: [])]
 #[Parameter(name: 'force_ssl', description: 'Whether to force SSL.', type: Type::BOOLEAN, default: true)]
 #[Parameter(name: 'method', description: 'Which method to use.', type: Type::STRING, default: 'GET')]
+#[AuditDoc(
+    description: 'Requests a URL and exposes the status code and headers.',
+    group: 'HTTP and HTML',
+    tokens: ['cold_headers', 'headers', 'req_headers', 'res_headers', 'status_code', 'url'],
+)]
 class HttpAnalysis extends AbstractAnalysis
 {
     #[DataProvider]

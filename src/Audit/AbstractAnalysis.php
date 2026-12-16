@@ -18,6 +18,7 @@ use InvalidArgumentException;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use Twig\Error\RuntimeError;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Audit gathered data.
@@ -52,6 +53,11 @@ use Twig\Error\RuntimeError;
  */
 #[Version('2.1', compatibilty: '^2.0')]
 #[UseService(id: 'audit.service_locator', method: 'setAuditServices')]
+#[AuditDoc(
+    description: 'The base analysis class. Gathers nothing itself: policies use `variables`, `failIf`, `expression` and the other parameters below to evaluate target properties and other tokens. Most audits extend it.',
+    group: 'Analysis and utilities',
+    tokens: ['exception', 'exception_type'],
+)]
 class AbstractAnalysis extends Audit
 {
     private ?ContainerInterface $auditServices = null;

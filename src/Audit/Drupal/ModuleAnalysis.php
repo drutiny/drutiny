@@ -8,12 +8,27 @@ use Drutiny\Helper\TextCleaner;
 use Drutiny\Policy;
 use Drutiny\Policy\Dependency;
 use Symfony\Component\Process\Exception\ProcessFailedException;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Generic module is enabled check.
  *
  */
 #[Dependency('Drupal.isBootstrapped')]
+#[AuditDoc(
+    description: 'Lists the site\'s modules and their status from `drush pm:list` as the `modules` token.',
+    group: 'Drupal',
+    tokens: ['modules'],
+    examples: [<<<'YAML'
+        title: Devel is not enabled
+        name: Acme:DevelDisabled
+        class: Drutiny\Audit\Drupal\ModuleAnalysis
+        parameters:
+          failIf: modules.devel is defined and modules.devel.status|lower == 'enabled'
+        success: The devel module is not enabled.
+        failure: The devel module is enabled. Uninstall it on production sites.
+        YAML],
+)]
 class ModuleAnalysis extends AbstractAnalysis
 {
     public function prepare(Policy $policy): ?string

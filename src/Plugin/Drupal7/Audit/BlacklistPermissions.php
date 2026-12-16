@@ -5,6 +5,7 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * BlackList Permissions
@@ -14,6 +15,11 @@ use Drutiny\Annotation\Param;
  *  type = "array"
  * )
  */
+#[AuditDoc(
+    description: 'BlackList Permissions.',
+    group: 'Drupal 7',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class BlacklistPermissions extends Audit
 {
 

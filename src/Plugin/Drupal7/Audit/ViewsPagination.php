@@ -5,6 +5,7 @@ namespace Drutiny\Plugin\Drupal7\Audit;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Views Pagination
@@ -14,6 +15,11 @@ use Drutiny\Annotation\Param;
  *  type = "integer"
  * )
  */
+#[AuditDoc(
+    description: 'Views Pagination.',
+    group: 'Drupal 7',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class ViewsPagination extends Audit
 {
 

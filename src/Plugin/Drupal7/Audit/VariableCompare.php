@@ -7,6 +7,7 @@ use Drutiny\Sandbox\Sandbox;
 use Drutiny\Driver\DrushFormatException;
 use Drutiny\Annotation\Param;
 use Drutiny\Annotation\Token;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check a configuration is set correctly.
@@ -44,6 +45,10 @@ use Drutiny\Annotation\Token;
  *  type = "mixed"
  * )
  */
+#[AuditDoc(
+    description: 'Check a configuration is set correctly.',
+    group: 'Drupal 7',
+)]
 class VariableCompare extends Audit
 {
 

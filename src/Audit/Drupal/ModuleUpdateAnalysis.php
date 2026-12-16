@@ -8,12 +8,18 @@ use Drutiny\Attribute\DataProvider;
 use Drutiny\Attribute\UseService;
 use Drutiny\Http\Client;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Generic module is enabled check.
  *
  */
 #[UseService(id: 'http.client', method: 'setHttpClientFactory')]
+#[AuditDoc(
+    description: 'Extends `ModuleAnalysis` with the latest available releases for core and each module.',
+    group: 'Drupal',
+    tokens: ['core', 'modules'],
+)]
 class ModuleUpdateAnalysis extends ModuleAnalysis
 {
     protected Client $httpClientFactory;

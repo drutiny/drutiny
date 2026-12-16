@@ -7,6 +7,7 @@ use Drutiny\Cloudflare\Client;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * @Token(
@@ -25,6 +26,12 @@ use Symfony\Component\Yaml\Yaml;
  *  description = "A keyed list of actions the page rule that don't match the values set in the settings parameter.",
  * )
  */
+#[AuditDoc(
+    description: 'Checks a page rule has the expected actions.',
+    group: 'Cloudflare',
+    details: 'Requires the `cloudflare:api` plugin. Run `drutiny plugin:setup cloudflare:api` to set your API credentials.',
+    tokens: ['actions', 'extra_actions', 'host', 'invalid_actions', 'invalid_actions_array', 'rule', 'settings', 'settings_array', 'zone'],
+)]
 class PageRuleMatch extends ApiEnabledAudit {
 
   public function configure():void

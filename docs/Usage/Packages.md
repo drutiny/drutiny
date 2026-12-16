@@ -73,7 +73,7 @@ Errors from bulk runs are logged to `%log.directory%/bulk-errors.log.json`.
 
 Audit classes for Cloudflare zones, DNS, firewall rules, page rules,
 analytics and account members. See the
-[audit class reference](../Develop/Audit/Reference.md#cloudflare).
+[Cloudflare audit class reference](../Develop/Audit/Reference/cloudflare.md).
 
 Set up your API credentials first:
 

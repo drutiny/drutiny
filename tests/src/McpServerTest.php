@@ -87,6 +87,7 @@ class McpServerTest extends KernelTestCase
 
         $audit = json_decode($responses[4]['result']['contents'][0]['text'], true);
         $this->assertContains('expression', array_column($audit['parameters'], 'name'));
+        $this->assertSame('Analysis and utilities', $audit['group']);
 
         $schema = json_decode($responses[5]['result']['contents'][0]['text'], true);
         $this->assertContains('name', $schema['required']);
@@ -273,6 +274,33 @@ class McpServerTest extends KernelTestCase
         $this->assertArrayNotHasKey('policies', $profiles['test']);
         $links = array_column(array_filter($response['result']['content'], fn ($c) => $c['type'] == 'resource_link'), 'uri');
         $this->assertContains($profiles['test']['uri'], $links);
+    }
+
+    public function testAuditReference(): void
+    {
+        $responses = $this->exchange(
+            '2025-06-18',
+            $this->toolCall('auditList', ['keyword' => 'pm:list']),
+            $this->toolCall('auditInfo', ['audit_class' => 'Drutiny\\Audit\\Drupal\\ModuleAnalysis']),
+            ['method' => 'resources/read', 'params' => ['uri' => 'audit://Drutiny/Audit/Drupal/ModuleAnalysis']],
+            $this->toolCall('auditInfo', ['audit_class' => 'Drutiny\\Audit\\Bogus']),
+            $this->toolCall('auditInfo', ['audit_class' => 'Drutiny\\Audit\\AlwaysPass']),
+        );
+
+        $list = self::data($responses[1]);
+        $this->assertSame(['Drutiny\\Audit\\Drupal\\ModuleAnalysis'], array_column($list['audits'], 'class'));
+        $this->assertSame('audit://Drutiny/Audit/Drupal/ModuleAnalysis', $list['audits'][0]['uri']);
+
+        $info = self::data($responses[2]);
+        $this->assertSame('Drupal', $info['group']);
+        $this->assertSame([['name' => 'modules']], $info['tokens']);
+        $this->assertSame('Drupal.isBootstrapped', $info['dependencies'][0]['expression']);
+        $this->assertSame($info, json_decode($responses[3]['result']['contents'][0]['text'], true));
+
+        $this->assertTrue($responses[4]['result']['isError']);
+
+        // Deprecated with setDeprecated() in configure().
+        $this->assertTrue(self::data($responses[5])['deprecated']);
     }
 
     public function testExpressionReference(): void

@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\AuditResponse\AuditResponse;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *  Large databases can negatively impact your production site, and slow down things like database dumps.
@@ -20,6 +21,11 @@ use Drutiny\AuditResponse\AuditResponse;
  *  type = "integer"
  * )
  */
+#[AuditDoc(
+    description: 'Checks the size of the Drupal database.',
+    group: 'Drupal',
+    tokens: ['db', 'size'],
+)]
 class DatabaseSize extends Audit
 {
 

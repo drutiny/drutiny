@@ -6,6 +6,7 @@ use Drutiny\Attribute\UseService;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * @Token(
@@ -15,6 +16,12 @@ use Symfony\Component\Yaml\Yaml;
  * )
  */
 #[UseService(id: 'cloudflare.api', method: 'setCloudflareApi')]
+#[AuditDoc(
+    description: 'Lists the zone\'s settings. Each setting is also set as a token named by its ID.',
+    group: 'Cloudflare',
+    details: 'Requires the `cloudflare:api` plugin. Run `drutiny plugin:setup cloudflare:api` to set your API credentials.',
+    tokens: ['host', 'settings', 'zone'],
+)]
 class ZoneAnalysis extends AbstractAnalysis
 {
     use ApiEnabledAuditTrait;

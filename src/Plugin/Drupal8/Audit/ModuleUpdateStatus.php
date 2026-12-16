@@ -6,6 +6,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Token;
 use Drutiny\Driver\DrushFormatException;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Look for modules with available updates.
@@ -15,6 +16,11 @@ use Drutiny\Driver\DrushFormatException;
  *  description = "Description of module updates available."
  * )
  */
+#[AuditDoc(
+    description: 'Runs `drush pm:security` to look for modules with security updates. Fails if there are any.',
+    group: 'Drupal 8 and later',
+    tokens: ['updates'],
+)]
 class ModuleUpdateStatus extends Audit
 {
 

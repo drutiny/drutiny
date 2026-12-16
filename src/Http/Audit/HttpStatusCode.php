@@ -4,7 +4,12 @@ namespace Drutiny\Http\Audit;
 
 use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
+#[AuditDoc(
+    description: 'Checks the response status code.',
+    group: 'HTTP and HTML',
+)]
 class HttpStatusCode extends Http
 {
     public function configure():void

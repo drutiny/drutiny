@@ -6,6 +6,7 @@ use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
 use Drutiny\Annotation\Token;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Entity reference autocomplete
@@ -28,6 +29,11 @@ use Drutiny\Annotation\Token;
  *  default = 0
  * )
  */
+#[AuditDoc(
+    description: 'Entity reference autocomplete.',
+    group: 'Drupal 7',
+    knownIssue: 'calls Drush commands that the `drush` service doesn\'t support, so it currently errors.',
+)]
 class EntityReferenceAutocomplete extends Audit
 {
 

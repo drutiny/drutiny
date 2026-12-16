@@ -3,7 +3,12 @@
 namespace Drutiny\Http\Audit;
 
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
+#[AuditDoc(
+    description: 'Checks HTTP requests redirect to HTTPS.',
+    group: 'HTTP and HTML',
+)]
 class HttpsRedirect extends Http
 {
 

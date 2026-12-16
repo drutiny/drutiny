@@ -7,6 +7,7 @@ use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
 use Drutiny\Annotation\Token;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Run PHP lint over PHP files in a directory.
@@ -24,6 +25,10 @@ use Symfony\Component\Process\Process;
  *  default = {}
  * )
  */
+#[AuditDoc(
+    description: 'Runs `php -l` over the PHP files in the site.',
+    group: 'Drupal',
+)]
 class PhpLint extends Audit
 {
 

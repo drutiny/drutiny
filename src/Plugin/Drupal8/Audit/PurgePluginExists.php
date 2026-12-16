@@ -6,10 +6,15 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Helper\TextCleaner;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check a purge plugin exists.
  */
+#[AuditDoc(
+    description: 'Check a purge plugin exists.',
+    group: 'Drupal 8 and later',
+)]
 class PurgePluginExists extends Audit
 {
 

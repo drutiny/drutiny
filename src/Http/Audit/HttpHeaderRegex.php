@@ -4,10 +4,15 @@ namespace Drutiny\Http\Audit;
 
 use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *
  */
+#[AuditDoc(
+    description: 'Checks a response header matches a regular expression.',
+    group: 'HTTP and HTML',
+)]
 class HttpHeaderRegex extends Http
 {
 

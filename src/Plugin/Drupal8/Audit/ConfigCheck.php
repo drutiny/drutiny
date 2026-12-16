@@ -6,10 +6,16 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractComparison;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check a configuration is set correctly.
  */
+#[AuditDoc(
+    description: 'Check a configuration is set correctly.',
+    group: 'Drupal 8 and later',
+    tokens: ['reading'],
+)]
 class ConfigCheck extends AbstractComparison
 {
 

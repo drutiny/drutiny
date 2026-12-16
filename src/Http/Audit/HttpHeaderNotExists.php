@@ -5,6 +5,7 @@ namespace Drutiny\Http\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
 use Drutiny\Annotation\Token;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  *
@@ -19,6 +20,10 @@ use Drutiny\Annotation\Token;
  *  type = "string"
  * )
  */
+#[AuditDoc(
+    description: 'Checks a response header doesn\'t exist.',
+    group: 'HTTP and HTML',
+)]
 class HttpHeaderNotExists extends HttpHeaderExists
 {
 

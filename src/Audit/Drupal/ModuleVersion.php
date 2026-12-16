@@ -5,10 +5,15 @@ namespace Drutiny\Audit\Drupal;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Check the version of Drupal project in a site.
  */
+#[AuditDoc(
+    description: 'Checks the version of a Drupal project.',
+    group: 'Drupal',
+)]
 class ModuleVersion extends Audit
 {
 

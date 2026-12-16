@@ -6,10 +6,16 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Audit\AbstractAnalysis;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Audit disk usage for a given directory.
  */
+#[AuditDoc(
+    description: 'Reports disk usage of a directory.',
+    group: 'Filesystem, Unix and Git',
+    tokens: ['filesystem'],
+)]
 class DirectoryAnalysis extends AbstractAnalysis
 {
     public function configure():void

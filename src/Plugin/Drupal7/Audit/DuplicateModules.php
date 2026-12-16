@@ -7,11 +7,17 @@ use Drutiny\Policy\Dependency;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
 use Symfony\Component\Process\Process;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Duplicate modules.
  */
 #[Dependency('Drupal.isVersion7', Dependency::ON_FAIL_OMIT)]
+#[AuditDoc(
+    description: 'Duplicate modules.',
+    group: 'Drupal 7',
+    tokens: ['modules'],
+)]
 class DuplicateModules extends Audit
 {
 

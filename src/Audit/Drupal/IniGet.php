@@ -6,6 +6,7 @@ use Drutiny\Attribute\Parameter;
 use Drutiny\Audit\AbstractComparison;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Annotation\Param;
+use Drutiny\Attribute\AuditDoc;
 
 /**
  * Evaluate a PHP ini setting.
@@ -25,6 +26,11 @@ use Drutiny\Annotation\Param;
  *  type = "string"
  * )
  */
+#[AuditDoc(
+    description: 'Compares a PHP ini setting with a value.',
+    group: 'Drupal',
+    tokens: ['local_value'],
+)]
 class IniGet extends AbstractComparison
 {
 
