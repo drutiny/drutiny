@@ -142,15 +142,10 @@ services:
       class: Drutiny\Config\ConfigFile
       arguments: ['%state.filepath%']
 
-    # This is just to fool the autoloader. It is always overridden by compiler passes.
+    # Lets the base Drutiny\Plugin definition autowire. PluginArgumentsPass
+    # replaces these arguments with namespaced config for each plugin.
     Drutiny\Config\ConfigInterface:
       alias: 'config'
-
-    # DomainList provider using YAML files.
-    # This is manually mentioned to associate the name "yaml" with the
-    # DomainListInterface provider.
-    Drutiny\DomainList\DomainListYamlFile:
-        tags: [domain_list]
 
     # Public: fetched by Drutiny\Kernel::dispatchEvent().
     event_dispatcher:
@@ -471,8 +466,6 @@ services:
     # Drutiny\ resource so the resource does not replace it.
     Drutiny\Console\Application:
       public: true
-      calls:
-        - [setDispatcher, ['@event_dispatcher']]
 
     Drutiny\Entity\DataBag:
       shared: false

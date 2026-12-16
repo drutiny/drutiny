@@ -28,10 +28,6 @@ use Psr\Log\LoggerInterface;
 )]
 class Authorization implements MiddlewareInterface
 {
-    /**
-     * @param $container ContainerInterface
-     * @param $config @config service.
-     */
     public function __construct(protected PluginCollection $pluginCollection, protected LoggerInterface $logger)
     {
     }

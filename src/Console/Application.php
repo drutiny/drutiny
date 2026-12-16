@@ -11,9 +11,7 @@ use Symfony\Component\Console\Command\ListCommand;
 use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -24,8 +22,6 @@ use Symfony\Component\EventDispatcher\GenericEvent;
  */
 class Application extends BaseApplication
 {
-    private $registrationErrors = [];
-
     /** @param \Closure(): LoggerInterface $phpLogger */
     public function __construct(
         string $name,
@@ -55,10 +51,6 @@ class Application extends BaseApplication
      */
     public function doRun(InputInterface $input, OutputInterface $output): int
     {
-        if ($this->registrationErrors) {
-            $this->renderRegistrationErrors($input, $output);
-        }
-
         $event = new GenericEvent('application.run', [
         'input' => $input,
         'output' => $output,
@@ -93,11 +85,6 @@ class Application extends BaseApplication
 
         try {
             if (!$command instanceof ListCommand) {
-                if ($this->registrationErrors) {
-                    $this->renderRegistrationErrors($input, $output);
-                    $this->registrationErrors = [];
-                }
-            
                 $returnCode = parent::doRunCommand($command, $input, $output);
                 $endTimer = microtime(true);
 
@@ -120,28 +107,11 @@ class Application extends BaseApplication
             throw $e;
         }
 
-        if ($this->registrationErrors) {
-            $this->renderRegistrationErrors($input, $output);
-            $this->registrationErrors = [];
-        }
         $this->logger->debug("Application Command {command} completed in {runtime} seconds.", [
           'command' => $command->getName(),
           'runtime' => ($endTimer-$startTimer),
         ]);
 
         return $returnCode;
-    }
-
-    private function renderRegistrationErrors(InputInterface $input, OutputInterface $output)
-    {
-        if ($output instanceof ConsoleOutputInterface) {
-            $output = $output->getErrorOutput();
-        }
-
-        (new SymfonyStyle($input, $output))->warning('Some commands could not be registered:');
-
-        foreach ($this->registrationErrors as $error) {
-            $this->doRenderThrowable($error, $output);
-        }
     }
 }

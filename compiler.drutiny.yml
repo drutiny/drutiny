@@ -137,11 +137,6 @@ compiler_pass:
   # each namespace of functions to TwigEvaluator as a context object.
   twig.eval: Drutiny\DependencyInjection\TwigEvaluatorPass
 
-  # Optimisation pass: services that depend on a plugin that isn't installed
-  # are made lazy, so they're only built when used. This means unused plugins
-  # don't need to be configured.
-  plugin: Drutiny\DependencyInjection\InstalledPluginPass
-
   # Give each policy/profile source its cache store (policy.store or
   # profile.store) and its #[AsSource] metadata as the $cache and $source
   # constructor arguments.
