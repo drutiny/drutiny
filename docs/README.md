@@ -48,7 +48,7 @@ Drutiny comes with a `policy:list` command that lists all the policies available
 
     ./vendor/bin/drutiny policy:list
 
-Policies provided by other packages such as [drutiny/plugin-distro-common](https://github.com/drutiny/plugin-distro-common) will also appear here, if they are installed.
+Policies provided by installed extensions will also appear here.
 
 ### Installing Drutiny Plugins
 

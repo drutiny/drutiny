@@ -9,8 +9,12 @@ The following steps are intentionally **NOT done yet** and are tracked here.
 
 ## Scope reference
 
-**Folded into `packages/*` (8):** aws, bulk, cloudflare, codeclimate, domo,
-junit, pantheon, plugin-distro-common.
+**Folded into `packages/*` (7):** aws, bulk, cloudflare, codeclimate, domo,
+junit, pantheon. Packages declare optional dependencies in their `package.yml`
+gate and the root `composer.json` `suggest` list; they have no `composer.json`
+of their own.
+
+**Removed after folding:** plugin-distro-common (not needed).
 
 **Removed after folding (3):** acquia (closed-sourced/discontinued — should not
 have been folded), page-speed-insights (empty 2.x stub, no code),

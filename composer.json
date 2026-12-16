@@ -55,8 +55,7 @@
       "drutiny/codeclimate": "*",
       "drutiny/domo": "*",
       "drutiny/junit": "*",
-      "drutiny/pantheon": "*",
-      "drutiny/plugin-distro-common": "*"
+      "drutiny/pantheon": "*"
     },
     "autoload": {
         "psr-4": {
@@ -67,8 +66,7 @@
             "Drutiny\\Cloudflare\\": "packages/cloudflare/src/",
             "Drutiny\\CodeClimate\\": "packages/codeclimate/src/",
             "Drutiny\\JUnit\\": "packages/junit/src/",
-            "Drutiny\\Pantheon\\": "packages/pantheon/src/",
-            "Drutiny\\Plugin\\DistroCommon\\": "packages/plugin-distro-common/src/"
+            "Drutiny\\Pantheon\\": "packages/pantheon/src/"
         },
         "files": ["src/functions.php"]
     },
