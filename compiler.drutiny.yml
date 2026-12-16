@@ -73,9 +73,11 @@ compiler_pass:
     class: Drutiny\DependencyInjection\RegistryLocatorPass
     args: ['format', 'format.registry', Drutiny\Report\FormatFactory]
 
-  # List the services tagged "service" in service.registry (no locator).
+  # Target services tagged "service" (e.g. drush) -> service.registry, keyed by
+  # #[AsService]. ServiceFactory builds them with the target's transport and
+  # receives a locator of only their declared constructor dependencies.
   service:
-    class: Drutiny\DependencyInjection\TagCollectionPass
+    class: Drutiny\DependencyInjection\TargetServiceLocatorPass
     args: ['service', 'service.registry']
 
   # Report stores tagged "store" -> store.registry, keyed by #[AsStore] and
