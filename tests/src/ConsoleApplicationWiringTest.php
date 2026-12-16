@@ -8,6 +8,8 @@ use Monolog\Logger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\ConsoleEvents;
+use Symfony\Component\Console\Event\ConsoleCommandEvent;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -43,11 +45,15 @@ class ConsoleApplicationWiringTest extends KernelTestCase
         $dispatcher->addListener('command.exit', function (GenericEvent $event) use (&$events): void {
             $events['exit'] = $event;
         });
+        $dispatcher->addListener(ConsoleEvents::COMMAND, function (ConsoleCommandEvent $event) use (&$events): void {
+            $events['command'] = $event;
+        });
 
         $this->assertSame(Command::SUCCESS, $this->application->run(new ArrayInput(['command' => 'status']), $this->output));
         $this->assertSame($this->application->getName(), $events['run']->getArgument('name'));
         $this->assertSame('status', $events['exit']->getArgument('command')->getName());
         $this->assertSame(Command::SUCCESS, $events['exit']->getArgument('exitCode'));
+        $this->assertSame($this->output, $events['command']->getOutput());
     }
 
     public function testCommandExceptionsAreLoggedAndRethrown(): void

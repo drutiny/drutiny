@@ -135,12 +135,20 @@ class AuditServiceAccessTest extends KernelTestCase
 
     public function testCloudflareTraitUsersDeclareTheApiService(): void
     {
+        $factory = $this->container->get(AuditFactory::class);
         $files = (new Finder())->in(dirname(__DIR__, 2) . '/packages/cloudflare/src/Audit')->name('*.php')->contains('use ApiEnabledAuditTrait;');
         $this->assertNotEmpty(iterator_to_array($files));
         foreach ($files as $file) {
             $class = 'Drutiny\\Cloudflare\\Audit\\' . $file->getBasename('.php');
-            $services = array_map(fn ($attribute) => $attribute->newInstance(), (new ReflectionClass($class))->getAttributes(UseService::class));
+            $reflection = new ReflectionClass($class);
+            $services = array_map(fn ($attribute) => $attribute->newInstance(), $reflection->getAttributes(UseService::class));
             $this->assertContainsEquals(new UseService('cloudflare.api', 'setCloudflareApi'), $services, $class);
+
+            if (!$reflection->isAbstract()) {
+                $audit = $factory->mock($class);
+                $this->assertInstanceOf(CloudflareClient::class, (new ReflectionProperty($audit, 'cloudflareApi'))->getValue($audit), $class);
+                $this->assertSame('true', $audit->getDefinition()->getParameter('expression')->default, $class);
+            }
         }
     }
 

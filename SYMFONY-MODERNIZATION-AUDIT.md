@@ -133,10 +133,10 @@ Audits declare services with `#[UseService]`. Traits cannot carry that attribute
 
 `CacheFactory`, `DomainSource`, `StoreFactory`, `FormatFactory`, `TargetFactory`, `PolicyFactory`, `ProfileFactory`, `PluginFactory`, `Http\Client` (middleware), and `UseService::inject()` for container services. Optional breaking follow-up: tighten the type hints to `Symfony\Contracts\Service\ServiceProviderInterface` (or `#[AutowireLocator]`), and remove the compatibility registry parameters that consumers no longer read.
 
-### Issues found during migration
+### Issues found during migration — resolved
 
-- All concrete cloudflare audits redefine the `expression` parameter that `AbstractAnalysis` already declares, so they throw when constructed; this is also why `audit:list` fails. Their default (`''`) differs from the base class (`'true'`), so choose the intended default before removing the duplicates.
-- `BulkEventSubscriber` subscribes to `command.run`, which the application never dispatches, so its log-level handling never runs. The console application dispatches `application.run` and `command.exit`.
+- All concrete cloudflare audits redefined the `expression` and `not_applicable` parameters that `AbstractAnalysis` already declares, so they threw when constructed and broke `audit:list`. The duplicates are removed. `expression` now uses the base default (`'true'`) instead of `''`; because these audits could never be constructed, no existing policy depended on the old default.
+- `BulkEventSubscriber` subscribed to `command.run`, which has not been dispatched since the application switched to Symfony's dispatcher. It now subscribes to `ConsoleEvents::COMMAND`.
 - The dormant bulk package had Symfony 8 signature errors in `BulkEventSubscriber::getSubscribedEvents()` and `WorkCommand::handleSignal()`; these are fixed.
 
 ### C. Intentional: no migration needed

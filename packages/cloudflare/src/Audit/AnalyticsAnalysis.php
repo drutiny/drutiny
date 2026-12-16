@@ -18,17 +18,6 @@ class AnalyticsAnalysis extends AbstractAnalysis
 {
     use ApiEnabledAuditTrait;
 
-    public function configure():void
-    {
-        $this->addParameter(
-            'expression',
-            static::PARAMETER_OPTIONAL,
-            'An expression to evaluate to determine the outcome of the audit',
-            ''
-        );
-
-    }
-
 
     /**
      * {@inheritdoc}

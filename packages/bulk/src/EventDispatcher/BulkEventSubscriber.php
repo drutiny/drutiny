@@ -3,10 +3,11 @@
 namespace Drutiny\Bulk\EventDispatcher;
 
 use Monolog\Handler\AbstractHandler;
+use Symfony\Component\Console\ConsoleEvents;
+use Symfony\Component\Console\Event\ConsoleCommandEvent;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\EventDispatcher\GenericEvent;
 
 class BulkEventSubscriber implements EventSubscriberInterface {
 
@@ -18,15 +19,15 @@ class BulkEventSubscriber implements EventSubscriberInterface {
 
     public static function getSubscribedEvents(): array {
         return [
-            'command.run' => 'commandRun',
+            ConsoleEvents::COMMAND => 'commandRun',
         ];
     }
 
     /**
-     * Response to the command.run event.
+     * Set the bulk log level from the command's verbosity.
      */
-    public function commandRun(GenericEvent $event) {
-        switch ($event->getArgument('output')->getVerbosity()) {
+    public function commandRun(ConsoleCommandEvent $event) {
+        switch ($event->getOutput()->getVerbosity()) {
             case OutputInterface::VERBOSITY_VERBOSE:
               $this->logfile->setLevel('NOTICE');
               break;

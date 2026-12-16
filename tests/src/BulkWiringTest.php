@@ -15,7 +15,11 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\EventDispatcher\GenericEvent;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\ConsoleEvents;
+use Symfony\Component\Console\Event\ConsoleCommandEvent;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class BulkWiringTest extends TestCase
 {
@@ -53,8 +57,10 @@ class BulkWiringTest extends TestCase
 
         $this->assertSame('bulk:work', $container->get(WorkCommand::class)->getName());
 
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addSubscriber($container->get(BulkEventSubscriber::class));
         $output = new BufferedOutput(OutputInterface::VERBOSITY_DEBUG);
-        $container->get(BulkEventSubscriber::class)->commandRun(new GenericEvent('command.run', ['output' => $output]));
+        $dispatcher->dispatch(new ConsoleCommandEvent(new Command('test'), new ArrayInput([]), $output), ConsoleEvents::COMMAND);
         $this->assertSame(Level::Debug, $container->get('bulk.logger.logfile')->getLevel());
     }
 }

@@ -29,18 +29,6 @@ class FirewallAccessRulesAnalysis extends AbstractAnalysis
             'The apex domain registered with Cloudflare.',
             NULL
         );
-        $this->addParameter(
-            'expression',
-            static::PARAMETER_OPTIONAL,
-            'An ExpressionLanguage expression to evaluate the outcome of a page rule.',
-            ''
-        );
-        $this->addParameter(
-            'not_applicable',
-            static::PARAMETER_OPTIONAL,
-            'The expression language to evaludate if the analysis is not applicable. See https://symfony.com/doc/current/components/expression_language/syntax.html',
-            'false'
-        );
 
     }
 
