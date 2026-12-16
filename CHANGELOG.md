@@ -82,6 +82,24 @@ for the full migration inventory.
 
 #### Services and factories
 
+- **Core services are private** (`_defaults: public: false` in `drutiny.yml`).
+  Only `Drutiny\Console\Application` and `event_dispatcher` can be fetched
+  from the container by ID; inject everything else. Extension config files
+  keep their own `_defaults`.
+- **The container can no longer be autowired.** The aliases for
+  `Psr\Container\ContainerInterface`,
+  `Symfony\Component\DependencyInjection\ContainerInterface`, `Container`,
+  `ContainerBuilder` and `TaggedContainerInterface` are removed. Services
+  type-hinting one of these must inject the specific services they need, or
+  receive a service locator.
+- Twig's `ContainerRuntimeLoader` only loads services tagged `twig.runtime`
+  (keyed by the tag's `key` attribute or the service ID).
+  `Environment::getRuntime()` can reach `MarkdownRuntime`, `Settings`,
+  `Console\Helper\User`, `TwigEvaluator` and `Psr\Log\LoggerInterface`;
+  classes implementing `Twig\Extension\RuntimeExtensionInterface` are tagged
+  automatically. Tag any other service that templates or helpers fetch with
+  `getRuntime()`.
+
 - The global `drutiny()` helper, which returned the kernel's service
   container, is removed. Inject the services you need instead.
 - `AuditResponse::import()` is removed. It was unreachable and failed if
@@ -110,6 +128,7 @@ for the full migration inventory.
 
 ### Added
 
+- The `twig.runtime` service tag.
 - `Drutiny\Audit\Exception\ServiceNotInjectedException`, thrown when an audit
   needs a `#[UseService]` service that was not injected.
 - The `audit.runtime` service tag and `audit.runtime_services` locator.

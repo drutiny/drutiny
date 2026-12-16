@@ -43,12 +43,17 @@ services:
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
-        public: true
+        # Services are private: inject them rather than fetching them from the
+        # container. Only entry points fetched by ID are public.
+        public: false
         bind:
           $name: '%name%'
           $version: '%version%'
     _instanceof:
-        
+
+      Twig\Extension\RuntimeExtensionInterface:
+        tags: [twig.runtime]
+
       # Any symfony commands found can be loaded in as drutiny commands.
       # Drutiny uses the "command" tag to load commands into the Console
       # Application.
@@ -85,20 +90,6 @@ services:
 
 
     # Services
-    Psr\Container\ContainerInterface:
-      alias: service_container
-    Symfony\Component\DependencyInjection\ContainerInterface:
-      alias: service_container
-
-    Symfony\Component\DependencyInjection\ContainerBuilder:
-      alias: service_container
-    
-    Symfony\Component\DependencyInjection\Container:
-      alias: service_container
-    
-    Symfony\Component\DependencyInjection\TaggedContainerInterface:
-      alias: service_container
-    
     cache.filesystem:
       tags: ['cache']
       class: Symfony\Component\Cache\Adapter\FilesystemAdapter
@@ -161,17 +152,16 @@ services:
     Drutiny\DomainList\DomainListYamlFile:
         tags: [domain_list]
 
+    # Public: fetched by Drutiny\Kernel::dispatchEvent().
     event_dispatcher:
         class: Symfony\Component\EventDispatcher\EventDispatcher
+        public: true
 
     Symfony\Component\EventDispatcher\EventDispatcherInterface:
       alias: event_dispatcher
 
-    Drutiny\Console\Application:
-      calls:
-        - [setDispatcher, ['@event_dispatcher']]
-
     Drutiny\Audit\TwigEvaluator:
+      tags: [twig.runtime]
     Drutiny\Audit\SyntaxProcessor:
     Drutiny\Event\EventSubscriber:
 
@@ -186,6 +176,7 @@ services:
     # Default logger echoes logs out to the console.
     logger:
       class: Monolog\Logger
+      tags: [{ name: twig.runtime, key: Psr\Log\LoggerInterface }]
       arguments:
         - '%log.name%'
       calls:
@@ -288,7 +279,11 @@ services:
     Twig\Environment:
       alias: twig
     
+    # Loads Twig runtimes tagged "twig.runtime", keyed by the tag's "key"
+    # attribute or else the service ID. Static Twig helpers also use
+    # Environment::getRuntime() to reach these services.
     Twig\RuntimeLoader\ContainerRuntimeLoader:
+      arguments: [!tagged_locator { tag: 'twig.runtime', index_by: 'key' }]
 
     twig.functions.policy_result:
       class: Twig\TwigFunction
@@ -467,6 +462,17 @@ services:
 
     Drutiny\Settings:
       arguments: ['@Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface']
+      tags: [twig.runtime]
+
+    Drutiny\Console\Helper\User:
+      tags: [twig.runtime]
+
+    # Public: fetched by Drutiny\Kernel::getApplication(). Defined after the
+    # Drutiny\ resource so the resource does not replace it.
+    Drutiny\Console\Application:
+      public: true
+      calls:
+        - [setDispatcher, ['@event_dispatcher']]
 
     Drutiny\Entity\DataBag:
       shared: false
@@ -576,5 +582,6 @@ services:
     League\CommonMark\Extension\DefaultAttributes\DefaultAttributesExtension:
     
     Twig\Extra\Markdown\MarkdownRuntime:
+      tags: [twig.runtime]
     Twig\Extra\String\StringExtension:
     Symfony\Component\Console\Output\ConsoleOutput:

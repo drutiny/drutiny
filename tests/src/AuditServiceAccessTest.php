@@ -323,6 +323,9 @@ class AuditServiceAccessTest extends KernelTestCase
         $this->assertSame($container->get(Settings::class), $fixture->settings);
 
         $locator = $container->getDefinition('use_service.fixture.setSettings.' . Settings::class . '.decorator')->getArgument(1);
+        if ($locator instanceof \Symfony\Component\DependencyInjection\Reference) {
+            $locator = $container->getDefinition((string) $locator);
+        }
         $this->assertSame(ServiceLocator::class, $locator->getClass());
         $this->assertSame([Settings::class], array_keys($locator->getArgument(0)));
     }
