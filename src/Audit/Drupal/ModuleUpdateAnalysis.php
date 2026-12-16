@@ -5,13 +5,23 @@ namespace Drutiny\Audit\Drupal;
 use Composer\Semver\Comparator;
 use Composer\Semver\Semver;
 use Drutiny\Attribute\DataProvider;
+use Drutiny\Attribute\UseService;
+use Drutiny\Http\Client;
 
 /**
  * Generic module is enabled check.
  *
  */
+#[UseService(id: 'http.client', method: 'setHttpClientFactory')]
 class ModuleUpdateAnalysis extends ModuleAnalysis
 {
+    protected Client $httpClientFactory;
+
+    public function setHttpClientFactory(Client $httpClientFactory): void
+    {
+        $this->httpClientFactory = $httpClientFactory;
+    }
+
     const UPDATES_URL = 'https://updates.drupal.org/release-history/%module%/%core_version%';
 
     #[DataProvider]
@@ -153,7 +163,7 @@ class ModuleUpdateAnalysis extends ModuleAnalysis
         }
 
         $history = $this->runCacheable($url, function () use ($url) {
-            $client = $this->container->get('http.client')->create();
+            $client = $this->httpClientFactory->create();
             $response = $client->request('GET', $url);
 
             if ($response->getStatusCode() != 200) {

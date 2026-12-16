@@ -100,10 +100,45 @@ This is not a recommendation to add FrameworkBundle just to obtain a kernel. The
 
 Do not treat this as a mechanical replacement: audits are extension-discovered and instantiated with per-run target context, so their lifecycle may differ from ordinary shared services. Preserve those semantics and test extension loading, aliases, and non-shared instances before removing the current path.
 
+**Compatible subset — completed:** Core audits no longer fetch their own dependencies from `$this->container`. `Http` audits and `ModuleUpdateAnalysis` declare the HTTP client factory with `#[UseService]`; `HttpTrait` falls back to the container only for external classes that use the trait without that attribute. The deprecated `AbstractComparison::compare()` now evaluates through the audit's `SyntaxProcessor`; it previously requested an `expression_language` service that is not defined, so it always failed. `Audit::withPolicy()` now builds the nested audit through `AuditFactory` with the current target; it previously requested the audit class from the container, where audits are not registered, so it always failed. `#[UseService]` decorators on container services receive a one-service locator rather than the whole container. Removing `Audit::$container` itself is a breaking change; see the migration inventory below.
+
+## Container access migration inventory (breaking change)
+
+The remaining whole-container access cannot be removed without changing public extension APIs or policy behaviour. Ship it as one breaking release, with deprecations first where practical. Line references are to the current branch.
+
+### A. Must migrate: code receives the whole container
+
+| # | Location | Current use | Migration |
+|---|---|---|---|
+| A1 | [Audit::__construct](src/Audit.php#L60) | `final` constructor exposes `protected ContainerInterface $container` to every audit, including extension audits. | Remove the parameter once A2–A6 and A12 have migrated. Fixed dependencies move to `#[UseService]` (or a successor attribute). Deprecate direct `$this->container` use one minor release ahead. |
+| A2 | [Audit::withPolicy](src/Audit.php#L385) | Fetches `policy.factory` and `AuditFactory` from the container. | Inject both via `#[UseService]` on `Audit`, or move nested-policy execution into a service passed to the audit. |
+| A3 | [HttpTrait](src/Http/Audit/HttpTrait.php#L72) | Container fallback for classes using the trait without `#[UseService]`. | Remove the fallback; external users of the trait must add `#[UseService(id: 'http.client', method: 'setHttpClientFactory')]`. |
+| A4 | [AbstractAnalysis::gather](src/Audit/AbstractAnalysis.php#L115) | `#[DataProvider]` method parameters are resolved by type from the container. | Resolve from a locator of allowed types (e.g. services tagged `audit.data_provider_argument`, or an explicit alias list). Document the allowed set; unknown types become a validation error. |
+| A5 | [RuntimeAnalysis::getRuntime](src/Audit/RuntimeAnalysis.php#L20) | Loads arbitrary service IDs from the policy `services` parameter. This is user input selecting services at runtime. | Replace with an allow-listed locator (e.g. services tagged `audit.runtime`) and reject unlisted IDs. Existing policies naming other services will break; audit the policy library first. |
+| A6 | [AuditFactory](src/AuditFactory.php#L26) constructor resolution ([L164](src/AuditFactory.php#L164)) and `#[UseService]` injection ([L180](src/AuditFactory.php#L180)) | Reflects audit constructors and resolves every type from the container; injects any `#[UseService]` ID. | For `Audit` subclasses the constructor is fixed, so inject those dependencies into the factory directly. For other `AuditInterface` implementations, resolve from a dedicated locator. Build a `#[UseService]` locator at compile time by scanning extension audit directories in a compiler pass, since audits are not container services. |
+| A7 | [ServiceFactory](src/Target/Service/ServiceFactory.php#L16) ([L39](src/Target/Service/ServiceFactory.php#L39)) | Reflects target service constructors and resolves non-transport types from the container. | Register target services as non-shared definitions and supply `TransportInterface` via a factory method, or resolve constructor types from a locator of the services' declared dependencies built in the `service` registry pass. |
+| A8 | [AbstractBaseCommand](src/Console/Command/AbstractBaseCommand.php#L24) ([instansiate](src/Console/Command/AbstractBaseCommand.php#L62)) | Property-based autoloading of services into commands. Used by [packages/bulk WorkCommand](packages/bulk/src/Commands/WorkCommand.php). | Migrate subclasses to constructor injection and `#[AsCommand]`, then delete the class. |
+| A9 | [UpdateManager::create](src/Console/UpdateManager.php#L68) | Legacy container-based factory retained for compatibility. | Delete; `createFromServices()` is already the configured factory. |
+| A10 | [Settings::__construct](src/Settings.php#L12) | Takes the container to read its parameter bag. | Accept `ParameterBagInterface`, provided by a `parameter_bag` service whose factory is the only remaining container reference. |
+| A11 | [drutiny()](src/functions.php#L3) used by [AuditResponse::import](src/AuditResponse/AuditResponse.php#L170) | Global helper returns the kernel container to resolve `policy.factory`. | Have callers pass a `PolicyFactory` (or the loaded `Policy`) into `import()`, then remove the helper. |
+| A12 | [packages/cloudflare ApiEnabledAuditTrait](packages/cloudflare/src/Audit/ApiEnabledAuditTrait.php#L12) | Extension audits fetch `cloudflare.api` from `$this->container`. | Declare `#[UseService(id: 'cloudflare.api', ...)]` on the using audit classes (the trait cannot carry the attribute). |
+| A13 | [packages/bulk BulkEventSubscriber](packages/bulk/src/EventDispatcher/BulkEventSubscriber.php#L12) | Fetches `bulk.logger.logfile` from the container. | Constructor-inject the handler with `#[Autowire(service: 'bulk.logger.logfile')]`. |
+| A14 | [packages/bulk QueueServiceFactory](packages/bulk/src/QueueService/QueueServiceFactory.php#L14) | Registry lookup through the whole container. | Use a registry locator, as done for core factories (`RegistryLocatorPass`). |
+| A15 | [packages/cloudflare Client](packages/cloudflare/src/Client.php#L51) | Accepts a container argument it does not use. | Remove the parameter. |
+| A16 | Container aliases in [drutiny.yml](drutiny.yml#L88-L100) and `_defaults: public: true` ([drutiny.yml](drutiny.yml#L46)) | Make the container autowirable by five interfaces and every service publicly fetchable. | Remove the aliases after A1–A15. Then make services private by default and mark only entry points (e.g. `Application`, services fetched by tests) public. |
+
+### B. Already narrowed: the type hint stays `Psr\Container\ContainerInterface`, but a scoped locator is injected
+
+`CacheFactory`, `DomainSource`, `StoreFactory`, `FormatFactory`, `TargetFactory`, `PolicyFactory`, `ProfileFactory`, `PluginFactory`, `Http\Client` (middleware), and `UseService::inject()` for container services. Optional breaking follow-up: tighten the type hints to `Symfony\Contracts\Service\ServiceProviderInterface` (or `#[AutowireLocator]`), and remove the compatibility registry parameters that consumers no longer read.
+
+### C. Intentional: no migration needed
+
+[Kernel](src/Kernel.php#L32) owns and builds the container, and [TwigEvaluatorPass](src/DependencyInjection/TwigEvaluatorPass.php#L51) reads parameters at compile time.
+
 ## Priority and risk
 
 1. **Upgrade prerequisite:** raise and verify the PHP floor, resolve Composer blockers, and move all intended Symfony components to 8.2.
-2. **High leverage, moderate migration risk:** narrow container access and adopt tagged locators/iterators; keep dynamic factories only for contextual creation.
+2. **High leverage, moderate migration risk:** narrow container access and adopt tagged locators/iterators; keep dynamic factories only for contextual creation. Compatible narrowing is complete; the remaining items require the breaking release described in the migration inventory.
 3. **Moderate leverage, low-to-moderate risk:** migrate command constructors, assess lazy loading and 8.x command features, and retain custom lifecycle instrumentation.
 4. **Moderate risk:** replace or refine Kernel cache/discovery logic only with tests for environment changes, extension config changes, and production cache behavior.
 5. **Lower code reduction, architecture benefit:** typed events.

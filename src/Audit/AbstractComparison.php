@@ -37,6 +37,6 @@ abstract class AbstractComparison extends Audit
           '~' => 'matches'
         ]);
         $this->logger->debug(static::class . ':EXPRESSION: ' . $expression);
-        return $this->container->get('expression_language')->evaluate($expression, $params);
+        return $this->syntaxProcessor->evaluate($expression, 'expression_language', $params);
     }
 }

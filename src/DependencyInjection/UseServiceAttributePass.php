@@ -4,6 +4,7 @@ namespace Drutiny\DependencyInjection;
 
 use Drutiny\Attribute\UseService;
 use ReflectionClass;
+use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -49,7 +50,10 @@ class UseServiceAttributePass implements CompilerPassInterface
                 $decorator = clone $definition;
                 $decorator->setDecoratedService($service_id);
                 $decorator->setFactory([new Reference($use_service_id), 'inject']);
-                $decorator->setArguments([new Reference('.inner'), new Reference('service_container')]);
+                $decorator->setArguments([
+                    new Reference('.inner'),
+                    new ServiceLocatorArgument([$use_service->id => new Reference($use_service->id)]),
+                ]);
                 $container->setDefinition("$use_service_id.decorator", $decorator);
             } while (count($attributes));
         }

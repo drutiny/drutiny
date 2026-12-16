@@ -388,7 +388,10 @@ abstract class Audit implements AuditInterface
         $policy = $this->container
             ->get('policy.factory')
             ->loadPolicyByName($policy_name);
-        return $this->container->get($policy->class)->execute($policy);
+        return $this->container
+            ->get(AuditFactory::class)
+            ->get($policy, $this->target)
+            ->execute($policy);
     }
 
     /**

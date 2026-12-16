@@ -10,6 +10,13 @@ use Psr\Http\Message\RequestInterface;
 
 trait HttpTrait
 {
+    protected ?Client $httpClientFactory = null;
+
+    public function setHttpClientFactory(Client $httpClientFactory): void
+    {
+        $this->httpClientFactory = $httpClientFactory;
+    }
+
     public function configure():void
     {
         $this->addParameter(
@@ -61,7 +68,8 @@ trait HttpTrait
 
         $handler = HandlerStack::create();
 
-        $client = $this->container->get('http.client')->create([
+        // Classes using this trait without #[UseService] fall back to the container.
+        $client = ($this->httpClientFactory ?? $this->container->get('http.client'))->create([
           'cache' => $this->getParameter('use_cache', true),
           'handler' => $handler,
         ]);

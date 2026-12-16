@@ -2,8 +2,10 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Attribute\UseService;
 use Drutiny\Audit;
 
+#[UseService(id: 'http.client', method: 'setHttpClientFactory')]
 abstract class Http extends Audit
 {
     use HttpTrait {
