@@ -2,7 +2,7 @@ name: Documentation
 on:
   push:
     branches:
-      - 4.x
+      - 4.0.x
   workflow_dispatch:
 permissions:
   contents: read

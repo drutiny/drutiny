@@ -53,7 +53,7 @@ class Client {
       'headers' => [
         'X-Auth-Email' => $plugin->email,
         'X-Auth-Key' => $plugin->key,
-        'User-Agent' => 'drutiny-cloudflare/4.x',
+        'User-Agent' => 'drutiny-cloudflare/4.0.x',
         'Accept' => 'application/json',
         'Accept-Encoding' => 'gzip'
       ],

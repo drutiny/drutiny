@@ -3,7 +3,7 @@
 Drutiny 4 moves to PHP 8.4 and Symfony 8, folds several plugins into
 `drutiny/drutiny`, and removes general access to the service container.
 This page summarises what extension developers need to change. The
-[CHANGELOG](https://github.com/drutiny/drutiny/blob/4.x/CHANGELOG.md) has
+[CHANGELOG](https://github.com/drutiny/drutiny/blob/4.0.x/CHANGELOG.md) has
 the full list.
 
 ## Platform and packages
