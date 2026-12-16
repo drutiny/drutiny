@@ -15,9 +15,9 @@
     "suggest": {
       "ext-pcntl": "*",
       "async-aws/core": "Enables the AWS plugin (packages/aws): lightweight AWS client factory.",
-      "aws/aws-sdk-php": "Enables the AWS SQS queue transport for the Bulk plugin (packages/bulk).",
+      "aws/aws-sdk-php": "(^3.400) Enables the AWS SQS queue transport for the Bulk plugin (packages/bulk).",
       "llaumgui/junit-xml": "Enables the JUnit format plugin (packages/junit).",
-      "php-amqplib/php-amqplib": "Enables AMQP/RabbitMQ queue transport for the Bulk plugin (packages/bulk)."
+      "php-amqplib/php-amqplib": "(^3.8) Enables AMQP/RabbitMQ queue transport for the Bulk plugin (packages/bulk)."
     },
     "require": {
         "cebe/php-openapi": "^1.7",

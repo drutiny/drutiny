@@ -62,10 +62,6 @@ abstract class AbstractQueueService implements QueueServiceInterface {
             }
             catch (\Exception $e) {
                 throw $e;
-                $event_name = 'queue.message.error';
-                $this->logger->error($e->getMessage());
-                $this->getEventDispatcher()->dispatch($message, $event_name);
-                $this->failure($e, $message);
             }
 
             $finish = new \DateTime();

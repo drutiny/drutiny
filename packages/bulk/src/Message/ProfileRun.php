@@ -98,7 +98,7 @@ class ProfileRun extends AbstractMessage implements ProcessInterface {
         $process->setTimeout(null);
         $this->setProcess($process);
         $process->run(function ($type, $buffer) use ($output) {
-            (match ($buffer) {
+            (match ($type) {
                 Process::ERR => $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output,
                 default => $output
             })->write($buffer);

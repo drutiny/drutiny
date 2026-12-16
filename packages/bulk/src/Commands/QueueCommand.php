@@ -33,8 +33,6 @@ class QueueCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('bulk:profile:run')
-            ->setDescription('Queues profile:run jobs to be run.')
             ->setHelp('This command allows you to queue targets to be run against a profile.')
             ->addArgument('profile', InputArgument::REQUIRED, 'The profile to audit with')
             ->addArgument('target', InputArgument::OPTIONAL, 'The target to audit')

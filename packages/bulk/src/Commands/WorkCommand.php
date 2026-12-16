@@ -73,8 +73,6 @@ class WorkCommand extends Command implements SignalableCommandInterface
     {
         $this
             // the command help shown when running the command with the "--help" option
-            ->setName('bulk:work')
-            ->setDescription('Work the profile run queue.')
             ->setHelp('This command allows you to work targets to be run against a profile.')
             ->addArgument(
                 'queue_name',

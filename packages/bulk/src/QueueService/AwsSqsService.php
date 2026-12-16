@@ -11,6 +11,7 @@ use Drutiny\Settings;
 use Exception;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -50,7 +51,7 @@ class AwsSqsService extends AbstractQueueService {
             $this->pollDelay = $settings->get('queue.sqs.pollDelay');
         }
         if ($settings->has('queue.sqs.earlyAck')) {
-            $this->earlyAck = (bool) $settings->get('queue.sqs.earyAck');
+            $this->earlyAck = (bool) $settings->get('queue.sqs.earlyAck');
         }
     }
 

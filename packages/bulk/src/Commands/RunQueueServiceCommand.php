@@ -28,8 +28,6 @@ class RunQueueServiceCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('bulk:run-docker-rabbitmq')
-            ->setDescription('Runs a rabbitMQ server install a docker container.')
             ->setHelp('This command allows you to run the RabbitMQ queuing service inside a docker container.')
         ;
     }

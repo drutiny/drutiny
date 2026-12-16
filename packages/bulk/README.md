@@ -3,6 +3,14 @@
 This extension adds bulk drutiny report running functions to Drutiny using
 a queue/worker architecture based on the AMPQ messaging protocol.
 
+## Installation
+
+The bulk commands are available once at least one queue transport's dependency
+is installed alongside Drutiny:
+
+- AMQP (e.g. RabbitMQ): `composer require php-amqplib/php-amqplib:^3.8`
+- AWS SQS: `composer require aws/aws-sdk-php:^3.400`
+
 ## Spin up RabbitMQ with Docker.
 
 A quick way to get an [AMPQ](https://www.amqp.org/) service is to spin up
