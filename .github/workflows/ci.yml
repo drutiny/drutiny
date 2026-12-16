@@ -1,32 +1,90 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - '*.x'
+      - '*.*.x'
+    tags:
+      - '*'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
 
 jobs:
-  build-test:
-    runs-on: ubuntu-20.04
+  test:
+    name: Test (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        php-versions: ['8.3', '8.4']
+        php: ['8.4', '8.5']
     steps:
-    - uses: actions/checkout@v3
-    - name: Setup PHP
-      id: setup-php
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: ${{ matrix.php-versions }}
-        extensions: curl, json, pcntl
-        ini-values: phar.readonly=0
-    - uses: php-actions/composer@v6
-      with:
-        php_version: ${{ matrix.php-versions }}
-    - uses: php-actions/phpunit@v3
-      with:
-        php_version: ${{ matrix.php-versions }}
-    - name: Build phar
-      run: ./bin/drutiny-packager $GITHUB_REF_NAME
-    - name: Release
-      uses: softprops/action-gh-release@v1
-      if: startsWith(github.ref, 'refs/tags/')
-      with:
-        files: drutiny*.phar
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json, pcntl
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --no-check-publish
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@v4
+
+      - name: Run tests
+        run: vendor/bin/phpunit
+
+  build:
+    name: Build phar
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, json, pcntl
+          ini-values: phar.readonly=0
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@v4
+
+      - name: Build phar
+        run: ./bin/drutiny-packager "$GITHUB_REF_NAME"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: drutiny-phar
+          path: drutiny*.phar
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: drutiny-phar
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: drutiny*.phar
