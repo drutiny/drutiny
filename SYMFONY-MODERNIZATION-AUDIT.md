@@ -28,7 +28,7 @@ Version data is from the Symfony [release page](https://symfony.com/releases), [
 - For Symfony 8.2, update the Symfony components together rather than attempting only Console and DependencyInjection. Console 8.2 excludes DI versions below 8.2 and EventDispatcher versions below 8.1. DI 8.2 excludes Config versions below 8.2. Config 8.2 requires Filesystem 7.4 or 8.x, so the existing `^6.0` Filesystem constraint also blocks that combination.
 - DI 8.2.1 requires `symfony/service-contracts` `^3.8.1` and `symfony/var-exporter` `^8.1`; Console 8.2.1 accepts `symfony/string` `^7.4.6` or `^8.0.6`, and depends on the deprecation and service contracts plus PHP polyfills. Let Composer resolve these transitive dependencies rather than adding direct requirements without a direct code use. The lock currently has contracts 3.8.1, string 7.4.26, and var-exporter 7.4.22 ([composer.lock](composer.lock#L4074), [composer.lock](composer.lock#L4162), [composer.lock](composer.lock#L4420)).
 - **Completed:** The root PHP floor and Symfony component constraints have been updated. The separately maintained package manifests remain unchanged, as their compatibility policies are independent of this root upgrade.
-- Check separately maintained package manifests as well: [packages/bulk/composer.json](packages/bulk/composer.json#L19) allows Console only through 6.x, and [packages/plugin-distro-common/composer.json](packages/plugin-distro-common/composer.json#L17) allows Yaml only through 3.x. Their compatibility policies may differ from the root package and should not be silently broadened.
+- **Completed:** Bundled packages no longer have their own `composer.json`; their optional dependencies are declared in `package.yml` gates and the root `suggest` list. `plugin-distro-common` is removed, and bulk is verified with `php-amqplib` 3.8 and `aws-sdk-php` 3.415.
 - There are other third-party dependencies and development-version constraints in the root manifest. Use Composer's conflict diagnostics to identify actual blockers rather than assuming these are compatible or incompatible.
 
 ### Upgrade workflow and validation
@@ -142,6 +142,12 @@ Audits declare services with `#[UseService]`. Traits cannot carry that attribute
 ### C. Intentional: no migration needed
 
 [Kernel](src/Kernel.php#L32) owns and builds the container, and [TwigEvaluatorPass](src/DependencyInjection/TwigEvaluatorPass.php#L51) reads parameters at compile time.
+
+## Follow-ups found during cleanup
+
+- Six drush calls ported from the 2.x Sandbox API use methods the drush service does not support (`evaluate`, `moduleEnabled`, `sqlQuery`, `vget`, `roleList`, `pmUpdatestatus`). The affected audits already failed with "Drush command not supported" before the port. `sqlQuery` and `vget` are aliases of the supported `sqlq` and `variableGet`; `evaluate` corresponds to `runtime()`; the others need new command mappings. Fixing them needs Drupal 7/8 targets to verify.
+- `profile:run` fails with a `StreamOutput` error when `--report-dir` does not exist.
+- `composer audit` reports two advisories in `symfony/cache`'s Redis adapter.
 
 ## Priority and risk
 

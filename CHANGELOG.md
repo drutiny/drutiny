@@ -27,6 +27,11 @@ for the full migration inventory.
   `fiasco/tabular-openapi` are no longer dependencies. Extensions that used
   them must require them directly.
 - The `csv` report format is removed.
+- The bundled `plugin-distro-common` package is removed.
+- Bundled packages no longer have their own `composer.json`; their optional
+  dependencies are declared in each `package.yml` gate and the root
+  `suggest` list. The bulk transports need `php-amqplib/php-amqplib` `^3.8`
+  or `aws/aws-sdk-php` `^3.400`.
 
 #### Audits
 
@@ -61,6 +66,28 @@ for the full migration inventory.
 - Cloudflare audits use the `AbstractAnalysis` default for `expression`
   (`'true'`) instead of `''`.
 
+- **Deprecated audit APIs are removed:**
+  - `AuditResponse::getPolicy()`, `getTokens()` and the `isSuccessful()`,
+    `isFailure()`, `isNotice()`, `hasWarning()`, `hasError()`,
+    `isNotApplicable()` and `isIrrelevant()` helpers. Use the `policy` and
+    `tokens` properties and the `state` enum, for example
+    `$response->state->isSuccessful()`, or `result.state.isSuccessful` in
+    Twig. **Custom report templates must be updated.**
+  - `AuditInterface::PARAMETER_REQUIRED`, `PARAMETER_OPTIONAL` and
+    `PARAMETER_IS_ARRAY`; use `Drutiny\Attribute\Parameter::REQUIRED`,
+    `OPTIONAL` and `IS_ARRAY`.
+  - `hasArgument()` on audits; use `getDefinition()->hasParameter()`.
+  - `Audit::validate()`, which is no longer called; use `#[Dependency]`
+    attributes.
+  - The `$remediate` argument of `Audit::execute()`.
+  - `Audit::getTarget()` and `getLogger()`; use `$this->target` and
+    `$this->logger`.
+  - The 2.x Sandbox API: `$sandbox->drush()`, `logger()`, `exec()` and
+    `getTarget()`. Use `$this->target->getService('drush')->...->run()`,
+    `$this->logger`, `$this->target->execute()` and `$this->target`.
+  - `getReportingPeriodStart()` and `getReportingPeriodEnd()`; use the
+    `reportingPeriodStart` and `reportingPeriodEnd` properties.
+
 #### Console
 
 - `Drutiny\Console\Command\AbstractBaseCommand` is removed: constructing a
@@ -79,6 +106,12 @@ for the full migration inventory.
   `plugin:delete`) take a `PluginFactory` instead of the container. Plugin
   collection commands are `PluginCollectionActionCommand` instances.
 - `UpdateManager::create()` is removed; use `UpdateManager::createFromServices()`.
+- `DrutinyBaseCommand`'s deprecated `getProgressBar()`, `getLogger()`,
+  `getPolicyFactory()`, `getProfileFactory()`, `getTargetFactory()` and
+  `dispatchEvent()` are removed; inject services through the constructor.
+- Bulk commands use their documented names only: `bulk:queue` (previously
+  also registered as `bulk:profile:run`) and `bulk:run-queue-service`
+  (previously `bulk:run-docker-rabbitmq`).
 
 #### Services and factories
 
@@ -120,6 +153,17 @@ for the full migration inventory.
   locator), `BulkEventSubscriber::commandRun()` takes a
   `ConsoleCommandEvent`, and `WorkCommand` uses constructor injection.
 - Cloudflare: `Client::__construct()` no longer takes a container.
+- **Deprecated target and entity APIs are removed:**
+  - `Target::run()` and `TargetInterface::run()`; use
+    `execute(Process::fromShellCommandline($command), $processor)`.
+  - `Drutiny\Target\InvalidTargetException`; use
+    `Drutiny\Target\Exception\InvalidTargetException`.
+  - `DomainSource::getSources()` and
+    `DomainListInterface::getOptionsDefinitions()`.
+  - `Assessment::getErrorCode()` and `AssessmentInterface::getErrorCode()`;
+    use `getSeverityCode()`.
+  - `Profile::getDependencyDefinitions()`; use the `dependencies` property.
+  - `Dependency::getDescription()`; use the `description` property.
 - `cache.global` is now an alias of `cache.filesystem` rather than a separate
   pool, so it is no longer listed by `CacheFactory` and can't be fetched from
   it by name. `policy.factory` and `profile.factory` are aliases of
@@ -157,3 +201,7 @@ for the full migration inventory.
 - The bulk log level was never applied because `BulkEventSubscriber` listened
   for an event that is no longer dispatched.
 - Progress output no longer appears on machine-readable stdout.
+- `policy:library:audit` called a non-existent `hasArgument()` method.
+- Bulk: process stderr is forwarded to the error output, the
+  `queue.sqs.earlyAck` setting is read (it was misspelled), and SQS messages
+  that cannot be decoded no longer fail on a missing `NullLogger` import.
