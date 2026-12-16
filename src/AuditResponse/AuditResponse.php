@@ -158,17 +158,4 @@ class AuditResponse implements ExportableInterface
         'state' => $this->state,
         ];
     }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function import($export)
-    {
-
-      // $this->state = $export['state'];
-      // $this->tokens = $export['tokens'];
-        $this->policy = drutiny()->get('policy.factory')->loadPolicyByName($export['policy']);
-        unset($export['policy']);
-        $this->importUnserialized($export);
-    }
 }

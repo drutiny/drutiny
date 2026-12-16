@@ -82,6 +82,12 @@ for the full migration inventory.
 
 #### Services and factories
 
+- The global `drutiny()` helper, which returned the kernel's service
+  container, is removed. Inject the services you need instead.
+- `AuditResponse::import()` is removed. It was unreachable and failed if
+  called; serialized `AuditResponse` objects already contain the whole
+  `Policy` and unserialize without the container.
+
 - `Drutiny\Http\Client`'s constructor requires a `LoggerInterface` as its fourth
   argument, and its container argument only needs to provide the HTTP
   middleware services.

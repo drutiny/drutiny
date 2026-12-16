@@ -1,11 +1,5 @@
 <?php
 
-function drutiny()
-{
-    global $kernel;
-    return $kernel->getContainer();
-}
-
 $timezone = 'UTC';
 
 // Set the timezone to the local OS if supported.

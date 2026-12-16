@@ -40,4 +40,27 @@ class AuditResponseTest extends KernelTestCase
         $this->assertIsString($serial, "AuditResponse can be serialized");
         $this->assertInstanceOf(AuditResponse::class, unserialize($serial), "AuditResponse can be unserialized.");
     }
+
+    public function testUnserializingRestoresTheWholePolicyWithoutTheContainer(): void
+    {
+        // A profile can override policy parameters and severity, so looking the
+        // policy up by name after unserializing would lose these values.
+        $policy = $this->container->get(PolicyFactory::class)->loadPolicyByName('Test:Pass')
+            ->with(parameters: ['override' => 'value'], severity: 'critical');
+        $serial = serialize(new AuditResponse($policy, State::SUCCESS, ['token' => 'kept']));
+
+        global $kernel;
+        $currentKernel = $kernel;
+        $kernel = null;
+        try {
+            $response = unserialize($serial);
+        } finally {
+            $kernel = $currentKernel;
+        }
+
+        $this->assertEquals($policy->export(), $response->policy->export());
+        $this->assertSame('value', $response->policy->parameters->get('override'));
+        $this->assertSame('kept', $response->tokens['token']);
+        $this->assertTrue($response->state->isSuccessful());
+    }
 }
