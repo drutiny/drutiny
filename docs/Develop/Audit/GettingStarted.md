@@ -150,6 +150,37 @@ services:
     Demo\CustomDrutinyProject\MyCustomService: ~
 ```
 
+Audit classes must live in an `Audit` directory of your extension (as in the example above). The services an
+audit can use are collected from those classes when the service container is compiled. In production installs,
+rebuild the container after adding an audit that needs a new service.
+
+### Services outside of `gather`
+
+Audits do not have access to the service container. To use a service in other methods, declare it with the
+`#[UseService]` attribute and store it in the named setter:
+
+```php
+<?php
+
+namespace Demo\CustomDrutinyProject\Audit;
+
+use Demo\CustomDrutinyProject\MyCustomService;
+use Drutiny\Attribute\UseService;
+use Drutiny\Audit\AbstractAnalysis;
+
+#[UseService(id: MyCustomService::class, method: 'setMyCustomService')]
+class ProjectDataGatherer extends AbstractAnalysis {
+
+    protected MyCustomService $service;
+
+    public function setMyCustomService(MyCustomService $service): void {
+        $this->service = $service;
+    }
+}
+```
+
+Traits cannot carry the attribute, so declare it on each class that uses a trait needing a service.
+
 ## Next Steps
 * [Learn more about Parameters](Parameters.md)
 * [Learn more about Dependencies](Dependencies.md)

@@ -29,6 +29,7 @@ use Drutiny\Sandbox\ReportingPeriodTrait;
 use Drutiny\Target\TargetPropertyException;
 use Error;
 use Exception;
+use LogicException;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
 use Reflection;
@@ -37,7 +38,6 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\Yaml\Yaml;
@@ -63,7 +63,6 @@ abstract class Audit implements AuditInterface
     protected int $verbosity;
 
     final public function __construct(
-        protected ContainerInterface $container,
         protected TargetInterface $target,
         protected LoggerInterface $logger,
         protected SyntaxProcessor $syntaxProcessor,
@@ -84,6 +83,26 @@ abstract class Audit implements AuditInterface
         $reflect = new ReflectionClass($this);
         $attrs = $reflect->getAttributes(Deprecated::class);
         $this->deprecated = !empty($attrs);
+    }
+
+    /**
+     * Explain how to migrate audits that still read the removed $container property.
+     */
+    public function __get(string $name): mixed
+    {
+        if ($name === 'container') {
+            throw new LogicException(sprintf(<<<'MESSAGE'
+                %s reads $this->container, which was removed from %s in drutiny/drutiny 4.0. To migrate:
+                  1. For services used in #[DataProvider] or gather() methods, declare them as typed method arguments.
+                  2. For other services, declare #[UseService(id: 'service.id', method: 'setterName')] on the audit class and store the service in the setter. Traits cannot carry the attribute, so declare it on each class using the trait.
+                  3. Keep the audit class in an extension Audit directory so its services are collected when the container is compiled.
+                MESSAGE,
+                static::class,
+                self::class,
+            ));
+        }
+        trigger_error(sprintf('Undefined property: %s::$%s', static::class, $name), E_USER_WARNING);
+        return null;
     }
 
     /**

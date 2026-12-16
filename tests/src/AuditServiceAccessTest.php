@@ -112,6 +112,14 @@ class UnavailableDataProviderAuditFixture extends AbstractAnalysis
     }
 }
 
+class LegacyContainerAuditFixture extends Audit
+{
+    public function audit(Sandbox $sandbox)
+    {
+        return $this->container->get('http.client');
+    }
+}
+
 class WithPolicyAuditFixture extends Audit
 {
     public function audit(Sandbox $sandbox)
@@ -144,6 +152,21 @@ class AuditServiceAccessTest extends KernelTestCase
             $this->assertContains($id, $services);
         }
         $this->assertNotContains(FormatFactory::class, $services);
+        $this->assertNotContains(\Symfony\Component\DependencyInjection\ContainerInterface::class, $services);
+        $this->assertNotContains(\Psr\Container\ContainerInterface::class, $services);
+    }
+
+    public function testAuditsReadingTheRemovedContainerGetMigrationSteps(): void
+    {
+        $audit = $this->container->get(AuditFactory::class)->mock(LegacyContainerAuditFixture::class);
+
+        try {
+            $audit->audit(new Sandbox($audit));
+            $this->fail('Reading $this->container must fail.');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString(LegacyContainerAuditFixture::class . ' reads $this->container, which was removed from ' . Audit::class . ' in drutiny/drutiny 4.0.', $e->getMessage());
+            $this->assertStringContainsString('#[UseService(', $e->getMessage());
+        }
     }
 
     public function testAuditsRequiringUnavailableServicesExplainTheFix(): void
