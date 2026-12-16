@@ -2,89 +2,63 @@
 
 <img src="https://github.com/drutiny/drutiny/raw/3.2.x/assets/logo.png" alt="Drutiny logo" align="right"/>
 
-[![CI](https://github.com/drutiny/drutiny/actions/workflows/ci.yml/badge.svg?branch=3.6.x&event=push)](https://github.com/drutiny/drutiny/actions/workflows/ci.yml)
+[![CI](https://github.com/drutiny/drutiny/actions/workflows/ci.yml/badge.svg)](https://github.com/drutiny/drutiny/actions/workflows/ci.yml)
 [![Latest Stable Version](https://poser.pugx.org/drutiny/drutiny/v/stable)](https://packagist.org/packages/drutiny/drutiny)
 [![Total Downloads](https://poser.pugx.org/drutiny/drutiny/downloads)](https://packagist.org/packages/drutiny/drutiny)
-[![Latest Unstable Version](https://poser.pugx.org/drutiny/drutiny/v/unstable)](https://packagist.org/packages/drutiny/drutiny)
 [![License](https://poser.pugx.org/drutiny/drutiny/license)](https://packagist.org/packages/drutiny/drutiny)
 
-A generic Drupal site auditing and optional remediation tool.
+Drutiny is a command line tool and PHP framework for auditing websites,
+typically Drupal sites. It runs policies against a target (such as a Drush
+alias or a DDEV project) and renders the results as a terminal, Markdown,
+HTML or JSON report.
 
 ## Installation
 
-This repository is a baseline frame and not recommended to install by itself
-unless you're planning on building your own auditing tool based on top of Drutiny.
+Drutiny 4 needs PHP 8.4.1 or later. Install it into a Composer project:
 
-You can install Drutiny into your project with [composer](https://getcomposer.org).
+    composer require drutiny/drutiny:^4.0
+    ./vendor/bin/drutiny list
 
-    composer require drutiny/drutiny ^3.6.0
+To audit Drupal sites you also need the tools your targets use, such as
+`drush`, `ddev` or `lando`.
 
-Drutiny has native target support for Git and [Drush](http://docs.drush.org/en/master/).
-If you wish to use these types of targets, you must install the underlying software.
+## Quick start
 
-## Usage
+    # Run the bundled test profile against the null target.
+    ./vendor/bin/drutiny profile:run test none:none
 
-Drutiny is a command line tool that can be called from the composer vendor bin directory:
-
-    ./vendor/bin/drutiny
-
-### Finding targets to audit
-
-Drutiny has a number of connectors that allow you to discover and access "Targets"
-to audit. Use the `target:sources` command to learn which sources are available.
-
-    ./vendor/bin/drutiny target:sources`
-
-When supported by the target source, use the `target:list` command to list all
-the available targets from a given source:
-
-    # List all available targets through DDEV.
-    ./vendor/bin/drutiny target:list ddev
-
-### Finding policies available to run
-
-Drutiny comes with a `policy:list` command that lists all the policies available to audit against.
-
+    # Find targets, policies and profiles.
+    ./vendor/bin/drutiny target:list drush
     ./vendor/bin/drutiny policy:list
+    ./vendor/bin/drutiny profile:list
 
-Policies provided by installed extensions will also appear here.
+    # Audit a Drupal site.
+    ./vendor/bin/drutiny policy:audit Composer:SecurityAudit @mysite.prod
+    ./vendor/bin/drutiny profile:run <profile> @mysite.prod --format=html --report-dir=reports
 
-### Installing Drutiny Plugins
+## Documentation
 
-Additional Drutiny policies, audits, profiles and commands can be installed with composer.
+The documentation is in the [`docs`](docs/README.md) directory:
 
-    $ composer search drutiny
-
-### Running an Audit
-
-An audit of a single policy can be run against a site by using `policy:audit` and passing the policy name and site target:
-
-    ./vendor/bin/drutiny policy:audit Drupal-8:PageCacheExpiry @drupalvm.dev
-
-The command above would audit the site that resolved to the `@drupalvm.dev` drush alias against the `Drupal-8:PageCacheExpiry` policy.
-
-Some policies have parameters you can specify which can be passed in at call time. Use `policy:info` to find out more about the parameters available for a check.
-
-    ./vendor/bin/drutiny policy:audit -p value=600 Drupal-8:PageCacheExpiry @drupalvm.dev
-
-Audits are self-contained classes that are simple to read and understand. Policies are simple YAML files that determine how to use Audit classes. Therefore, Drutiny can be extended very easily to audit for your own unique requirements. Pull requests are welcome as well, please see the [contributing guide](https://drutiny.github.io/2.3.x/CONTRIBUTING/).
-
-### Running a profile of checks
-
-A site audit is running a collection of checks that make up a profile. This allows you to audit against a specific standard, policy or best practice. Drutiny comes with some base profiles which you can find using `profile:list`. You can run a profile with `profile:run` in a simlar format to `policy:audit`.
-
-    ./vendor/bin/drutiny profile:run d8 @drupalvm.dev
-
-Parameters can not be passed in at runtime for profiles but are instead predefined by the profile itself.
+- **Using Drutiny:** [installation](docs/Usage/Installation.md),
+  [targets](docs/Usage/Target.md), [policies](docs/Usage/Policy.md),
+  [profiles](docs/Usage/Profile.md), [reports](docs/Usage/Reports.md),
+  [configuration](docs/Usage/Setup.md) and
+  [bundled packages](docs/Usage/Packages.md).
+- **Building on Drutiny:** [create your own tool](docs/Develop/GettingStarted.md),
+  [write policies](docs/Develop/Policy/GettingStarted.md),
+  [profiles](docs/Develop/Profile/GettingStarted.md) and
+  [audit classes](docs/Develop/Audit/GettingStarted.md), and
+  [extend Drutiny](docs/Develop/Extending/Container.md).
+- **Upgrading from Drutiny 3:** see [Upgrading to Drutiny 4](docs/Develop/Upgrading.md)
+  and the [CHANGELOG](CHANGELOG.md).
 
 ## Getting help
 
-Because this is a Symfony Console application, you have some other familiar commands:
-
     ./vendor/bin/drutiny help profile:run
 
-In particular, if you use the `-vvv` argument, then you will see all the drush commands, and SSH commands printed to the screen.
+Add `-vvv` to any command to see the commands Drutiny runs against a target.
 
-# Credits
+## Credits
 
--   [Theodoros Ploumis](https://github.com/theodorosploumis) for [creating the logo](https://github.com/drutiny/drutiny/issues/79) for Drutiny.
+- [Theodoros Ploumis](https://github.com/theodorosploumis) for [creating the logo](https://github.com/drutiny/drutiny/issues/79) for Drutiny.

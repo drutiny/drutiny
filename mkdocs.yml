@@ -1,26 +1,42 @@
 site_name: Drutiny
 repo_url: 'https://github.com/drutiny/drutiny'
-site_description: 'This is a generic Drupal site auditing and optional remediation tool.'
+site_description: 'A site auditing tool and framework, typically for Drupal sites.'
 
 nav:
   - Home: README.md
   - Usage:
-    - Setup: Usage/Setup.md
-    - Using a target: Usage/Target.md
-    - Using a policy: Usage/Policy.md
-    - Using a profile: Usage/Profile.md
+    - Installation: Usage/Installation.md
+    - Targets: Usage/Target.md
+    - Policies: Usage/Policy.md
+    - Profiles: Usage/Profile.md
+    - Reports: Usage/Reports.md
+    - Configuration: Usage/Setup.md
+    - Bundled packages: Usage/Packages.md
+    - Troubleshooting: Usage/Troubleshooting.md
   - Develop:
-    - Policy reference: 
-        - Getting started: Develop/Policy/GettingStarted.md
-        - Dynamic parameters: Develop/Policy/DynamicParameters.md
-        - Pipelines: Develop/Policy/Pipelines.md
-        - Twig extensions: Develop/Policy/TwigExtensions.md
-    - Profile reference: Develop/Profile/GettingStarted.md
-    - Audit reference:
-      - Getting started: Develop/Audit/GettingStarted.md
+    - Building on Drutiny: Develop/GettingStarted.md
+    - Policies:
+      - Writing policies: Develop/Policy/GettingStarted.md
+      - Dynamic parameters: Develop/Policy/DynamicParameters.md
+      - Pipelines: Develop/Policy/Pipelines.md
+      - Twig and expressions: Develop/Policy/TwigExtensions.md
+    - Profiles: Develop/Profile/GettingStarted.md
+    - Audits:
+      - Writing audit classes: Develop/Audit/GettingStarted.md
       - Parameters: Develop/Audit/Parameters.md
       - Dependencies: Develop/Audit/Dependencies.md
-      - Version: Develop/Audit/Version.md
+      - Versions: Develop/Audit/Version.md
+      - Bundled audit classes: Develop/Audit/Reference.md
+    - Extending:
+      - The service container: Develop/Extending/Container.md
+      - Targets: Develop/Extending/Targets.md
+      - Formats and stores: Develop/Extending/Formats.md
+      - Commands: Develop/Extending/Commands.md
+      - Plugins: Develop/Extending/Plugins.md
+      - Sources: Develop/Extending/Sources.md
+      - Events: Develop/Extending/Events.md
+    - Upgrading to Drutiny 4: Develop/Upgrading.md
+    - Contributing: Develop/Contributing.md
 
 theme:
   name: material
@@ -43,3 +59,12 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.snippets
   - pymdownx.superfences
+  - admonition
+  - pymdownx.details
+  - tables
+  - toc:
+      permalink: true
+
+validation:
+  links:
+    anchors: warn

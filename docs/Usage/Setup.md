@@ -1,92 +1,126 @@
-# Setup
+# Configuration
 
-Drutiny can operate out-of-the-box. However some plugins may require setup and
-you may have local configuration you might like to make.
+Drutiny works without any configuration. This page covers how to change its
+settings, store credentials for plugins and change the language.
 
-## Plugins
+## Configuration files
 
-Some plugins require configuration or credentials to work effectively. To
-set these plugins up, you'll need to run the `plugin:setup <plugin>` command and
-provide the required credentials.
+Drutiny is configured with `drutiny.yml` files. These are
+[Symfony service container](https://symfony.com/doc/current/service_container.html)
+files with `parameters` and `services` keys. Drutiny loads them from these
+locations, from highest to lowest priority:
 
-Use `plugin:list` to view a list of available plugins and if they've been
-installed yet or not. To install the plugin, simply run `plugin:setup` with the
-`namespace` value as the `<plugin>` argument.
+1. The current working directory.
+2. `~/.drutiny/`.
+3. The Composer project directory (the directory that contains `vendor/`).
+4. Any Composer package in `vendor/` that contains a `drutiny.yml`, including
+   Drutiny itself.
+5. [Bundled packages](Packages.md) whose dependencies are installed.
+
+A setting in a higher priority file overrides the same setting in a lower
+priority file. For example, to change the log level for your user:
+
+```yaml
+# ~/.drutiny/drutiny.yml
+parameters:
+  log.level: INFO
+```
+
+Each location can also have a `drutiny.php` file (a Symfony PHP
+configuration file with access to `$container`) and environment-specific
+files named `drutiny.<environment>.yml`. Environment files take precedence
+over `drutiny.yml` in the same directory. The environment is `production`
+when Composer dependencies were installed without dev packages
+(`composer install --no-dev`), and `dev` otherwise. Drutiny ships a
+`drutiny.production.yml` that turns off `twig.debug`.
+
+!!! note
+    In the `dev` environment Drutiny rebuilds its service container on every
+    run. In `production` it caches the container and only rebuilds it when a
+    configuration file changes. Run `drutiny cache:clear` to force a rebuild,
+    for example after you install a Composer package that adds a
+    `drutiny.yml`.
+
+To view the configuration Drutiny has stored for plugins, run
+`drutiny config:get`.
+
+## Parameters
+
+Parameter | Default | Description
+--------- | ------- | -----------
+`drutiny_config_dir` | `%user_home_dir%/.drutiny` | Where Drutiny stores its configuration, credentials, caches and logs.
+`policy.library.fs` | `%drutiny_config_dir%/policy` | An extra directory to load local `*.policy.yml` files from.
+`profile.library.fs` | `%drutiny_config_dir%/profile` | An extra directory to load local `*.profile.yml` files from.
+`policy.sources.fs` / `profile.sources.fs` | `%drutiny_config_dir%/sources/policy` / `.../profile` | Where cached policy and profile lists from remote sources are stored.
+`sources.ttl` | `2592000` (30 days) | How long policy and profile source lists are cached, in seconds.
+`cache.directory` | `%drutiny_config_dir%/cache` | Where cached items are stored.
+`cache.ttl` | `3600` | Default lifetime of cached items, in seconds.
+`config.local` | `%drutiny_config_dir%/config.yml` | Where plugin configuration is stored.
+`config.credentials` | `%drutiny_config_dir%/.credentials.yml` | Where plugin credentials are stored.
+`state.filepath` | `%drutiny_config_dir%/state.yml` | Where plugin state is stored.
+`log.directory` | `%drutiny_config_dir%/logs` | Where log files are written.
+`log.name` | `drutiny` | The log channel name and log file prefix.
+`log.filepath` | `%log.directory%/%log.name%.log` | The log file. Logs rotate daily.
+`log.level` | `WARNING` | The minimum level written to the log file. `-v`, `-vv` and `-vvv` raise it to `NOTICE`, `INFO` and `DEBUG` for one run.
+`log.max_files` | `3` | How many rotated log files to keep.
+`twig.templates` | `['%drutiny_core_dir%/twig', '%drutiny_core_dir%/twig/report']` | Directories to load Twig templates from.
+`twig.cache` | `%drutiny_config_dir%/twig` | Where compiled Twig templates are cached.
+`twig.debug` | `true` (`false` in production) | Enable Twig debugging.
+`twig.auto_reload` | `true` | Recompile cached templates when their source changes.
+`twig.strict` | `false` | Throw errors on undefined Twig variables.
+`process.max_concurrency` | `7` | The maximum number of child processes, for example when auditing several URIs at once.
+`process.timeout` | `600` (not set) | Timeout in seconds for commands run against targets.
+`language_default` | `en` | The default language for policies and profiles.
+`profile.allow_list` | Not set | A list of profile names. When set, only these profiles are available.
+`progress_bar.template` | See `drutiny.yml` | The template for progress bars.
+
+## Plugins and credentials
+
+Some features need configuration or credentials, such as API keys. These
+are provided by plugins.
 
 ```
-drutiny plugin:setup <plugin:namespace>
+# List plugins and whether they are set up.
+drutiny plugin:list
+
+# Set a plugin up. Drutiny prompts for each value.
+drutiny plugin:setup <plugin>
+
+# View a plugin's configuration. Add --show to reveal credentials.
+drutiny plugin:view <plugin>
+
+# Remove a plugin's configuration.
+drutiny plugin:delete <plugin>
 ```
 
-If a plugin is already setup, you can view the configuration details by using
-`plugin:view <plugin:namespace>`.
+Plugin configuration is stored in `~/.drutiny/config.yml` and credentials in
+`~/.drutiny/.credentials.yml`.
 
+Core plugins include:
 
-## Configuration
+Plugin | Purpose
+------ | -------
+`http:user_agent` | Set the `User-Agent` header for HTTP requests Drutiny makes.
+`http:authorization` | Add HTTP basic authentication for specific domains. This plugin holds a collection of entries, managed with `http:authorization:add`, `http:authorization:list` and `http:authorization:delete`.
+`github` | A GitHub personal access token for `self-update`.
 
-Drutiny manages configuration using a file called `drutiny.yml`. Any plugins or
-projects using Drutiny may provide their own `drutiny.yml` file. You can
-override Drutiny's default configuration by creating a `drutiny.yml` file and
-overwriting any value.
+[Bundled packages](Packages.md) add more, such as `cloudflare:api`.
 
-Drutiny also loads `drutiny.<environment>.yml` from the same directories,
-which takes precedence over `drutiny.yml`. Drutiny ships a
-`drutiny.production.yml` that turns off `twig.debug` for released builds.
-### Parameters
+## Languages
 
-Configuration      | Default Value                             | Description
------------------- | ----------------------------------------- | -----------
-drutiny_config_dir | '%user_home_dir%/.drutiny'                | Where to store drutiny config and credentials.
-policy.library.fs  | '%drutiny_config_dir%/policy'             | Where to look for localfs policies
-cache.directory    | '%drutiny_config_dir%/cache'              | Where to store cached items
-cache.ttl          | 3600                                      | TTL For cached items
-config.local       | '%drutiny_config_dir%/config.yml'         | Where config is stored
-config.credentials | '%drutiny_config_dir%/.credentials.yml'   | Where credentials are stored
-log.directory      | '%user_home_dir%/.drutiny/logs'           | Where the logs from drutiny are written too.
-log.name           | drutiny                                   | The namespace for the logs
-log.filepath       | '%log.directory%/%log.name%.log'          | The filepath of for the log file
-log.level          | WARNING                                   | The log level to log and above.
-log.max_files      | 20                                        | The maximum number of files before they are rotated.
-twig.templates     | ['%drutiny_core_dir%/twig', '%drutiny_core_dir%/twig/report'] | Locations hwere to find twig templates.
-twig.cache         | '%drutiny_config_dir%/twig'               | Location where to find twig cache.
-twig.debug         | true (false in production)                | Turn on twig debugging.
-twig.auto_reload   | true                                      | Recompile cached templates when their source changes.
-twig.strict        | true                                      | Whether twig is strict or relazed.
-process.max_concurrency | 7                                    | Maximum number of child processes to run in parallel
-language_default   | en                                        | The default language to operate in.
-progress_bar.template | %%message%%\n%%current%%/%%max%% [%%bar%%] %%percent:3s%%%% %%elapsed:6s%% | The template to use for the progress bar.
-
-## Language support
-Drutiny is written in english but supports the ability for policies and profiles
-to be provided in any language. This can be done with the `--language` option on
-any language aware command in Drutiny.
+Drutiny is written in English, but policies and profiles can be provided in
+any language. Commands that load policies or profiles have a `--language`
+option:
 
 ```
-# List Spanish policies.
 drutiny policy:list --language=es
-
-# List German profiles
-drutiny profile:list --language=de
-
-# Execute a policy audit with a Japanese policy.
-drutiny policy:audit <policy_name> <target> --language=ja
-
-# Execute a profile audit in Spanish.
-drutiny profile:run <profile_name> <target> --language=es
+drutiny profile:run <profile> <target> --language=ja
 ```
 
-**Note**: The policy and profile sources you use must provide the policies and
-profiles you wish to use in the language you wish to use. You cannot use a
-language that no sources provide support for.
-
-If you wish to work exclusively with a non-english language you can set your
-default language to the language code of your choice which will allow you to
-omit the use of the `--language` paramenter.
-
-Edit `drutiny.yml` and set the `language_default` parameter to your preferred
-language code.
+Your policy and profile sources must provide content in the language you
+choose. To change the default, set `language_default`:
 
 ```yaml
 parameters:
-  # Default language to Japanese.
   language_default: ja
 ```

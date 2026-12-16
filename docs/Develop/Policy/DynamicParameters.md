@@ -1,99 +1,93 @@
-# Dynamic Parameters
+# Dynamic parameters
 
-Dynamic parameters are introduced in version 3.6.
+Policy parameters are static by default. Dynamic parameters let you work a
+value out at run time, from the target or from other tokens. Prefix the
+parameter name with a symbol to choose how its value is processed. Drutiny
+removes the prefix before passing the parameter to the audit, so `^query`
+becomes `query`.
 
-Dynamic parameters allow you to preprocess parameters before they
-are passed into an audit to be used to gather and evaluate data.
+Prefix | Processing
+------ | ----------
+`^` | Token replacement.
+`$` | Twig evaluation.
+`!` | No processing (static).
 
-Although processing only occurs on strings, hashes (associative arrays)
-will be traversed for deeper keys that which to utilise dynamic parameters.
+Dynamic parameters work in `parameters`, in `build_parameters`, in
+`variables` and in [pipeline](Pipelines.md) stages. Audit classes can also
+set a default processing type for a parameter, so the prefix isn't needed.
+`drutiny audit:info` shows it in the **Preprocessing** column. See
+[audit parameters](../Audit/Parameters.md#dynamic-parameters).
 
-Dynamic parameters are declared by prefixing a parameter with a processing
-symbol. There are three symbols: `^`, `$` and `!`. When a dynamic parameter
-is processed, its prefixed symbol is removed.
+## Token replacement with `^`
 
-Lets learn what they do.
-
-## Token replacement with the `^` symbol.
-
-When the caret (`^`) prefixes a parameter name, that parameter value will 
-have token replacement (also called interpolation) processed over it.
-
-Tokens in strings are denoted with single curly braces tightly wrapped (no 
-spaces) around the token value.
-
-### Example
-Lets say we have a target with a domain value of `foo.site.com`. To use this value in a parameter with token replacement you would do this:
-
-```yaml
-parameters:
-    ^query: errors=1 AND domain={target.domain}
-```
-
-After processing, the parameters would look like this:
+Replaces `{name}` placeholders with the value of a token or target property.
+Placeholders have no spaces inside the braces. Nested values use dots, such
+as `{drush.root}`.
 
 ```yaml
 parameters:
-    query: errors=1 AND domain=foo.site.com
+  ^query: errors=1 AND domain={domain}
 ```
 
-Token replacement is useful when you don't want to over complicate
-a parameter with twig evaluative syntax. For example, parameters that
-use another language syntax maybe increase its complexity to use twig.
-
-Token replacement also works on embedded parameters:
+For a target whose domain is `www.example.com`, the audit receives:
 
 ```yaml
 parameters:
-    options: 
-        ^filter: domain={target.domain}
+  query: errors=1 AND domain=www.example.com
 ```
 
-## Evaluated parameters with the `$` symbol.
+Token replacement is often easier to read than Twig, especially when the
+value is in another language, such as a query or a shell command.
 
-When the dollar symbol (`$`) prefixes a parameter name, that value will
-be evaluated and its result set as the parameter value.
-
-### Example:
-
-Using the same example as token replacement but using twig evaluation instead.
+It works on values inside keyed lists too:
 
 ```yaml
 parameters:
-    $query: "errors=1 AND domain=" ~ target.domain
+  options:
+    ^filter: domain={domain}
 ```
 
-Here you might notice the `query` string is more visually disrupted by this 
-syntax. In this use case, token replacement is probably a better method.
+## Twig evaluation with `$`
 
-However, evaluated parameters are better suited for heavier work such
-as filtering results into new parameters.
+Evaluates the value as a Twig expression and uses the result:
 
 ```yaml
 parameters:
-    $zone: 'target["zone.list"] is defined ? target["zone.list"] | first : target.domain'
+  $query: "'errors=1 AND domain=' ~ domain"
 ```
 
-Here the `zone` parameter will be either the first value in an array from a target's 
-dynamic property list called `zone.list` or if that is not present, the target's
-domain property will be used.
+Evaluation suits work that token replacement can't do, such as choosing a
+value or filtering data:
 
-## Static parameters with the `!` symbol.
-When the asterisk (`!`) symbol prefixes a parameter value, it will force the parameter to be static rather than evaluated. This is primarily used for 
-`build_parameters` which are inheritly evaluated parameters with the need to denote
-them as such. Instead, build_parameters but be explicitly denoted as static or token replaced if they do not want to be evaluated.
+```yaml
+parameters:
+  $zone: "target['zone.list'] is defined ? target['zone.list']|first : domain"
+```
 
-### Example
+A `$` value can also be a list of expressions. Each item is evaluated.
+
+## Static values with `!`
+
+`build_parameters` values are evaluated as Twig by default. Prefix a name
+with `!` to use the value as it is instead. A static value can be any YAML
+value, and prefixed keys inside it are still processed:
 
 ```yaml
 build_parameters:
-    '!options': 
-        filter:
-            $version: target.version
-        limit: 20
-        sort: count 
+  '!options':
+    filter:
+      $version: attribute(drush, 'drupal-version')
+    limit: 20
+    sort: count
 ```
 
-Normally, a build parameter must be a string to be evaluated. However here, the
-value can be statically provided. The static value can also be traversed and its 
-values processed as the `$version` key would be here.
+## Available variables
+
+Processing can use:
+
+- the target's properties, such as `uri`, `domain` or `drush.root` (run
+  `drutiny target:info <target>` to list them),
+- `target`, the target object,
+- tokens already set, including `build_parameters` and earlier `variables`,
+  and
+- the audit's parameters.

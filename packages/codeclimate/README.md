@@ -1,18 +1,12 @@
-# Drutiny formatter for Code Climate Engine Specification
+# Drutiny Code Climate format
 
-The [Code Climate Engine Specification](https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md)
-is a format for displaying issues in code quality reporting tools such as the
-[Code Quality](https://docs.gitlab.com/ee/user/project/merge_requests/code_quality.html) widget on GitLab.
-
-## Installation
-
-```
-composer install
-```
-
-## Usage
+Adds the `codeclimate` report format, which writes the
+[Code Climate engine specification](https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md)
+JSON format. GitLab's [Code Quality](https://docs.gitlab.com/ee/ci/testing/code_quality.html)
+widget reads this format. This package is always on.
 
 ```
-./vendor/bin/drutiny profile:run test none:test -l test.com --format=codeclimate
+drutiny profile:run <profile> <target> --format=codeclimate --store=fs
 ```
-Recommend using PHP 7.4.
+
+See [Bundled packages](../../docs/Usage/Packages.md#code-climate).

@@ -1,186 +1,130 @@
 # Parameters
-Parameters allow you to delcare inputs that a policy can provide to
-your audit class. These inputs are typically to instruct data gathering.
-For example:
 
-- A query string for gathering data from queriable locations (e.g. APIs, Databases, etc)
-- Limits and other flags to conduct the audit behaviour.
+Parameters are the inputs a policy gives an audit class, such as a query, a
+URL, a threshold or a list of modules. An audit declares the parameters it
+accepts, and Drutiny validates the values a policy provides before the audit
+runs.
 
-Parameters are declared using PHP Attributes on the Class declaration.
+## Declare parameters
+
+Declare parameters with the `Drutiny\Attribute\Parameter` attribute on the
+class. Repeat it for each parameter:
 
 ```php
 <?php
 
-namespace Demo\CustomDrutinyProject\Audit;
+namespace Acme\SiteAudit\Audit;
 
+use Drutiny\Attribute\DataProvider;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\Type;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Audit\DynamicParameterType;
 
 #[Parameter(
-    name: 'multiplier', 
-    default: 1,
-    type: Type::INTEGER,
-    enums: [1,2,3,4,5,6,7,8,9,10],
+    name: 'multiplier',
     description: 'A multiplier between 1 and 10.',
     mode: Parameter::REQUIRED,
+    default: 1,
+    type: Type::INTEGER,
+    enums: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     preprocess: DynamicParameterType::EVALUATE,
 )]
-class ProjectDataGatherer extends AbstractAnalysis {
-
-    protected function gather() {
+class ProjectDataGatherer extends AbstractAnalysis
+{
+    #[DataProvider]
+    protected function calculate(): void
+    {
         $this->set('value', 4 * $this->getParameter('multiplier'));
     }
 }
 ```
 
-In the example above a parameter called `multiplier` is declared that has a default value of `1`.
-The value set by the policy must be an `integer` between `1` and `10` and it must be provided.
-The parameter is then multipled by 4 and the result set as a token called `value` which a policy
-can use in its evaluation of outcome or messaging.
+Argument | Required | Description
+-------- | -------- | -----------
+`name` | Yes | The parameter name. `parameters` is reserved.
+`description` | Yes | Shown by `audit:info` and `policy:info`.
+`mode` | No | `Parameter::OPTIONAL` (default) or `Parameter::REQUIRED`.
+`default` | No | The value used when the policy doesn't set one.
+`type` | No | A `Drutiny\Attribute\Type` case. See [Types](#types).
+`enums` | No | A list of allowed values.
+`preprocess` | No | The default [dynamic processing](#dynamic-parameters) for the value.
 
-Only `name` and `description` are required properties.
+Parameters declared on a parent class are inherited. A child class can
+redeclare a parameter with the same name to change it.
 
-Note: `default` values are only useful for optional parameters but are displayed here to show a fullness
-of possibilities.
-
-In the `gather` method, parameters can be retrieved using the `getParameter` method.
-
-## Setting Parameter Type
-There are several parameters types you can use to enforce strict type data passing from policies to audit classes.
-
-Type             | Example               | Description
----------------- | --------------------- | ----------------------------------------
-`Type::BOOLEAN`  | `true`                | A true or false value
-`Type::INTEGER`  | `3`                   | A positive or negative number
-`Type::FLOAT`    | `3.4`                 | A decimal number
-`Type::STRING`   | `'foo'`               | A string of characters
-`Type::ARRAY`    | `['a', 'b']`          | A numerically sequential list of items.
-`Type::HASH`     | `['a' => 1, 'b' => 2]`| A keyed list of items.
-
-Note: In PHP terminology, a hash can be an associative array or an object.
-
-Types are set using the `type` argument in the Parameter declaration.
+Read a parameter with `$this->getParameter($name)`. Pass a second argument
+to use as a fallback when the parameter has no value:
 
 ```php
-<?php
-
-use Drutiny\Attribute\Type;
-use Drutiny\Attribute\Parameter;
-
-#[Parameter(
-    name: 'format',
-    description: 'Which format to return a result in.',
-    type: Type::STRING
-)]
+$format = $this->getParameter('format', 'json');
 ```
 
-Note: the Type enum comes from `Drutiny\Attribute\Type`.
+## Validation
 
-## Enums
-Enums are a way to restrain parameter inputs to a specified list of items
+Before the audit runs, Drutiny checks the policy's parameters:
 
-```php
-<?php
-#[Parameter(
-    name: 'format',
-    description: 'Which format to return a result in.',
-    enums: ['yaml', 'json', 'csv', 'raw']
-)]
-```
+- **Unknown parameters are an error.** If a policy sets a parameter the
+  audit doesn't declare, the policy outcome is an error. Use
+  `drutiny audit:info '<class>'` to see which parameters an audit accepts.
+- **Required parameters** must have a value. A `default` counts as a value.
+- **Types** are checked when `type` is set.
+- **Enums** are only checked when `type` is also set.
 
-When using enums, the `type` field is not required since the data input must be one of the already known enum values.
-If the policy provides a value outside the enum list, a parameter validation error will be thrown.
+## Types
 
-## Default values
-Parameters can provide default values when a value is not provided.
+Type | YAML example | Description
+---- | ------------ | -----------
+`Type::BOOLEAN` | `true` | True or false.
+`Type::INTEGER` | `3` | A whole number.
+`Type::FLOAT` | `3.4` | A decimal number.
+`Type::STRING` | `'foo'` | A string.
+`Type::ARRAY` | `[a, b]` | A list with sequential numeric keys.
+`Type::HASH` | `{a: 1, b: 2}` | A keyed list. An empty list is also accepted.
 
-```php
-<?php
-#[Parameter(
-    name: 'format',
-    description: 'Which format to return a result in.',
-    enums: ['yaml', 'json', 'csv', 'raw'],
-    default: 'json'
-)]
-```
+## Dynamic parameters
 
-This allows policies to not have to explicitly specify every available parameter in an audit class.
-It also works well when building audit classes ontop of existing audit classes.
+Policies can ask Drutiny to process a parameter value before the audit gets
+it, by prefixing the parameter name with a symbol. For example `^url`
+replaces `{tokens}` in the value, and `$url` evaluates the value as Twig.
+See [Dynamic parameters](../Policy/DynamicParameters.md).
 
-### Runtime default values
-If you prefer to determine a default value at runtime, you can pass it as the second argument to the `getParameter` method.
+Use `preprocess` to set the processing an audit applies by default, so
+policies don't need the prefix:
 
 ```php
-<?php
-
-namespace Demo\CustomDrutinyProject\Audit;
-
-use Drutiny\Attribute\Parameter;
-use Drutiny\Attribute\Type;
-use Drutiny\Audit\AbstractAnalysis;
-
-#[Parameter(
-    name: 'format',
-    description: 'Which format to return a result in.',
-    enums: ['yaml', 'json', 'csv', 'raw'],
-)]
-class ProjectDataGatherer extends AbstractAnalysis {
-
-    protected function gather() {
-        //...
-        // Use the format defined by the policy or 'json' if none is provided.
-        $format = $this->getParameter('format', 'json');
-        //...
-    }
-}
-```
-
-## Making parameters required
-By default a parameter is optional. However, you can set it as required by setting the parameter `mode`.
-
-```php
-<?php
-#[Parameter(
-    name: 'format',
-    description: 'Which format to return a result in.',
-    mode: Parameter::REQUIRED
-)]
-```
-
-Using the `Parameter::REQUIRED` constant as the `mode` value will ensure the policy provides this parameter beforce the audit
-data gathering can take place by the audit class.
-
-## Dynamic Parameters
-Dynamic parameters allow policies to use various syntax forms to evaluate and replace 
-parameter data on-the-fly. [Read more about Dynamic Parameters in policies](../Policy/DynamicParameters.md).
-
-In Audit class declarations, you can specify a `preprocess` property in the `Parameter` attribute
-which provides a default processing method.
-
-```php
-<?php
-
 use Drutiny\Audit\DynamicParameterType;
 
 #[Parameter(
     name: 'url',
-    description: 'The URL to make an HTTP request too.',
+    description: 'The URL to request.',
     default: '{target.uri}',
     preprocess: DynamicParameterType::REPLACE
 )]
 ```
 
-The `preprocess` property requires an Enum called `Drutiny\Audit\DynamicParameterType`. It comes with 4 different types:
+Value | Prefix | Processing
+----- | ------ | ----------
+`DynamicParameterType::REPLACE` | `^` | Replace `{token}` placeholders.
+`DynamicParameterType::EVALUATE` | `$` | Evaluate the value as a Twig expression.
+`DynamicParameterType::STATIC` | `!` | Don't process the value itself, but process prefixed keys inside it.
+`DynamicParameterType::NONE` | | No processing. The default.
 
-Value                                          | Purpose
----------------------------------------------- | -------------------------------------------------------
-`Drutiny\Audit\DynamicParameterType::REPLACE`  | Replaces tokens found tightly wrapped in curly braces. 
-`Drutiny\Audit\DynamicParameterType::EVALUATE` | Evaluates the string through twig syntax.
-`Drutiny\Audit\DynamicParameterType::STATIC`   | Explicitly bypasses the value from dynamic processing.
-`Drutiny\Audit\DynamicParameterType::NONE`     | Has no set processing (default).
+A prefix in the policy overrides the `preprocess` default.
 
-The preprocess property specifies the default preprocessing behaviour. However policies can still
-override the processing behaviour by specifying a process type with a syntax symbol at the begining
-of the parameter name. [Read more about Dynamic Parameters in policies](../Policy/DynamicParameters.md).
+## Declaring parameters in configure()
+
+Older audits declare parameters in `configure()` with `addParameter()`.
+This still works, but attributes are preferred:
+
+```php
+public function configure(): void
+{
+    $this->addParameter(
+        'module',
+        Parameter::REQUIRED,
+        'The module to check.',
+        type: Type::STRING
+    );
+}
+```

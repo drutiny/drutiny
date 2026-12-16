@@ -33,7 +33,8 @@ semantic versioning:
 
 ## Adding compatibility constraints
 You can provide compatibility constraints to show that your audit class 
-supports a variety of versions.
+supports a variety of versions. Without one, the constraint is `^<version>`,
+so `#[Version('1.4')]` supports policies built with `^1.4`.
 
 ### Examples
 
@@ -49,4 +50,16 @@ that were written in versions 1.2 or later.
 Version 2.3 supports policies using 2.0 or later or policies using version 
 1.3 or later in the 1.x branch of releases.
 
-For more information about adding version data to policies, [see audit_build_info](../Policy/GettingStarted.md#audit_build_info).
+## How versions are checked
+
+When a policy runs, Drutiny compares the versions in the policy's
+[`audit_build_info`](../Policy/GettingStarted.md#audit_build_info) with the
+installed audit classes:
+
+- If the policy was built with a newer version than the one installed, the
+  policy errors and asks you to upgrade.
+- If the installed class's compatibility constraint doesn't include the
+  policy's version, the policy errors because it is too old.
+- If the policy has no version information for a class, it isn't checked.
+
+`drutiny audit:list` shows the version of each audit class.

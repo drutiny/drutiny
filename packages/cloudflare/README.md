@@ -1,12 +1,13 @@
-# cloudflare
-Cloudflare plugin for Drutiny
+# Drutiny Cloudflare
 
-## Installation
+Audit classes for Cloudflare zones, DNS records, firewall rules, page rules,
+analytics and account members. This package is always on.
 
-Add drutiny/cloudflare to an existing drutiny installation:
+Set up your Cloudflare API credentials:
+
 ```
-composer require drutiny/cloudflare
-
-# Setup API keys
-drutiny plugin:setup cloudflare
+drutiny plugin:setup cloudflare:api
 ```
+
+See [Bundled packages](../../docs/Usage/Packages.md#cloudflare) and the
+[audit class reference](../../docs/Develop/Audit/Reference.md#cloudflare).

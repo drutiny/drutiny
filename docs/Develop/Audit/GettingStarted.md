@@ -1,186 +1,341 @@
-## Creating your own audit classes
+# Writing audit classes
 
-Audit classes gather data for policies to use and evaluate.
-Providing your own audit classes allows you to build custom policies that can assess the data
-your audit classes gather.
+An audit class gathers data from a target and works out an outcome. Policies
+use audit classes: the policy's `class` field names the audit, and its
+`parameters` configure it.
 
-## Creating your first audit class
-### Setup
-Before you start, you should have these pre-requisites in place:
+Before you write an audit, check the
+[bundled audit classes](Reference.md). Many checks only need a policy that
+configures an existing audit such as `AbstractAnalysis`, `HttpAnalysis` or
+`ModuleAnalysis`.
 
-* A knowledge of PHP object-oriented programing from version PHP 8.1 or later.
-* A PHP project built with composer and using PSR-4 autoloading.
-* The [drutiny/drutiny](https://packagist.org/packages/drutiny/drutiny) composer package added to your project.
+This page assumes you have a project set up as described in
+[Building on Drutiny](../GettingStarted.md).
 
-For the purposes of this tutorial, we'll use a simple composer.json build like this:
+## Choose a base class
 
-```json
+Base class | Use it when
+---------- | -----------
+`Drutiny\Audit\AbstractAnalysis` | **Recommended.** The audit only gathers data. The policy decides the outcome with `failIf`, `expression` and the other [analysis parameters](../Policy/GettingStarted.md#parameters-for-abstractanalysis). This makes the audit reusable by many policies.
+`Drutiny\Audit` | The audit must decide the outcome itself. You implement `audit()` and return an outcome.
+
+## Where audit classes live
+
+Drutiny finds audit classes by scanning the PHP files in any `Audit`
+directory inside an [extension directory](../GettingStarted.md#how-drutiny-finds-extensions),
+for example `src/Audit/MyAudit.php` in your project. Audit classes aren't
+registered as services.
+
+For a file to be recognised as an audit class:
+
+- it must be in a directory path containing `Audit`,
+- the file name must match the class name (PSR-4),
+- the class declaration must start at the beginning of a line with
+  `class`, so `final class` and `readonly class` declarations are skipped,
+  as are abstract classes, interfaces and traits, and
+- the class must implement `Drutiny\Audit\AuditInterface`.
+
+Run `drutiny audit:list` to check that your class was found, and
+`drutiny audit:info '<class>'` to see its parameters.
+
+To try an audit without writing a policy, use `audit:run`. It creates a
+temporary policy for you, and takes parameters with `-p`:
+
+```
+drutiny audit:run 'Acme\SiteAudit\Audit\FileCountAnalysis' @mysite.prod -p path=sites/default/files
+```
+
+## Gather data with AbstractAnalysis
+
+Add one or more methods with the `#[DataProvider]` attribute. Drutiny calls
+them before the policy evaluates the outcome. Use `$this->set()` to store
+data as **tokens**. Tokens are available to the policy's expressions and
+messages.
+
+```php
+<?php
+
+namespace Acme\SiteAudit\Audit;
+
+use Drutiny\Attribute\DataProvider;
+use Drutiny\Attribute\Parameter;
+use Drutiny\Attribute\Type;
+use Drutiny\Audit\AbstractAnalysis;
+use Symfony\Component\Process\Process;
+
+#[Parameter(
+    name: 'path',
+    description: 'A path relative to the Drupal root.',
+    type: Type::STRING,
+    default: 'sites/default/files'
+)]
+class FileCountAnalysis extends AbstractAnalysis
 {
-  "name": "demo/custom-drutiny-project",
-  "type": "project",
-  "prefer-stable": true,
-  "description": "Scaffold composer file for learning to build drutiny audit classes.",
-  "require": {
-    "drutiny/drutiny": "^3.6.0",
-  },
-  "autoload": {
-      "psr-4": {
-          "Demo\\CustomDrutinyProject\\": "src/",
-      }
-  },
-}
-```
-Note this means the `Demo\CustomDrutinyProject` namespace will autoload from php files located in  the `src` directory.
-
-### Writing your first audit class
-
-Lets create an audit class called `ProjectDataGatherer` located in `src/Audit/ProjectDataGatherer.php` with these contents:
-
-```php
-<?php
-
-namespace Demo\CustomDrutinyProject\Audit;
-
-use Drutiny\Audit\AbstractAnalysis;
-
-class ProjectDataGatherer extends AbstractAnalysis {
-
-    protected function gather() {
-        $this->set('foo', 'bar');
+    #[DataProvider]
+    protected function countFiles(): void
+    {
+        $path = escapeshellarg($this->getParameter('path'));
+        $command = Process::fromShellCommandline("cd \$DRUSH_ROOT && find $path -type f | wc -l");
+        $this->set('count', (int) $this->target->execute($command, fn (string $output) => trim($output)));
     }
 }
 ```
 
-The above audit class will gather the data ('bar') and **set** it to a token called 'foo'.
-
-Now we can use this class with drutiny's `audit:run` command:
-
-```
-drutiny audit:run 'Demo\CustomDrutinyProject\Audit\ProjectDataGatherer' none:none
-```
-
-### Linking your class up to a policy
-The above command runs the audit class against a null target ('none:none'). Typically you have to audit policies against targets
-but using this command, a policy is fabricated for you. Not much will happen in this run. To see a bit more, have to build a policy
-ourselves.
-
-Lets create a policy located in `policy/customDemo.policy.yml`.
+A policy can then use the `count` token:
 
 ```yaml
-title: Custom policy for evaluating project data
-name: custom:fooIsBar
-class: Demo\CustomDrutinyProject\Audit\ProjectDataGatherer
-description: Ensure that the foo token contains the value 'bar'.
+title: Not too many public files
+name: Acme:FileCount
+class: Acme\SiteAudit\Audit\FileCountAnalysis
+description: Large numbers of public files slow down backups.
 parameters:
-    failIf: foo != 'bar'
-success: The token 'foo' contains the value 'bar'
-failure: The token 'foo' does not contain the value 'bar'. Found "{{ foo }}" instead.
+  failIf: count > 10000
+success: There are {{ count }} public files.
+failure: There are {{ count }} public files, which is more than 10000.
 ```
 
-Using `drutiny policy:list` you should not be able to see your policy in the list of available policies.
+Things to know about data providers:
 
-The `class` field in YAML file determins which audit class to use. 
-The tokens set using the `set` method inside the `gather` method of the class are exposed as variables
-to the `parameters.failIf` field which is evaluated to true or false. If its true, then the failure 
-message is triggered, otherwise a success is triggered.
+- Use the `weight` argument to order them. Lower weights run first, so a
+  subclass can add a provider that runs before or after its parent's:
+  `#[DataProvider(weight: 10)]`.
+- Provider methods can declare typed arguments. Drutiny injects the matching
+  service. See [Use services](#use-services).
+- If a class has no `#[DataProvider]` methods, Drutiny calls a method named
+  `gather()` instead. New code should use `#[DataProvider]`.
+- If a provider throws an exception, the policy outcome is an error. Policies
+  can set the `fail_on_error` parameter to make it a failure instead.
 
-Note: the `failIf` parameter is provided by the `AbstractAnalysis` audit class `ProjectDataGatherer` 
-is extended from.
+## Decide the outcome with Audit
 
-* [Learn more about Parameters](Parameters.md)
-
-Now with a policy in place, we can test the class through the policy:
-
-```
-drutiny policy:audit custom:fooIsBar none:none
-```
-
-Now you should see a successful outcome with the message: **The token 'foo' contains the value 'bar'**.
-
-### Testing the fail condition
-Now that the policy is passing, lets test what happens when the data outputs are different. 
-Lets update our `ProjectDataGatherer` class to set `foo` to a different value:
-
-```php
-<?php
-    protected function gather() {
-        $this->set('foo', 'baz');
-    }
-```
-
-Now when we run the `policy:audit` command again, it should fail and we should see the message:
-
-```
-The token 'foo' does not contain the value 'bar'. Found "baz" instead.
-```
-
-Here you can see Twig templating in action where the token `foo` was rendered in the `failure`
-message using the Twig syntax: `{{ foo }}`.
-
-## Dependency Injection
-
-The `gather` method is a special method in the class called to gather data. Sometimes data gathering requires
-use of other service objects that can be injected into the method by declaring them as parameters in the method
-definition.
+Extend `Drutiny\Audit` and implement `audit()`. Return one of the outcome
+constants from `Drutiny\Audit\AuditInterface`:
 
 ```php
 <?php
 
-namespace Demo\CustomDrutinyProject\Audit;
+namespace Acme\SiteAudit\Audit;
 
-use Drutiny\Audit\AbstractAnalysis;
-use Demo\CustomDrutinyProject\MyCustomService;
+use Drutiny\Attribute\Parameter;
+use Drutiny\Audit;
+use Drutiny\Sandbox\Sandbox;
+use Symfony\Component\Process\Process;
 
-class ProjectDataGatherer extends AbstractAnalysis {
+#[Parameter(name: 'minimum', description: 'The minimum PHP version allowed.', default: '8.1')]
+class PhpVersionAudit extends Audit
+{
+    public function audit(Sandbox $sandbox)
+    {
+        $version = $this->target->execute(
+            Process::fromShellCommandline('php -r "echo PHP_VERSION;"'),
+            fn (string $output) => trim($output)
+        );
+        $this->set('version', $version);
 
-    protected function gather(MyCustomService $service) {
-        $this->set('value', $service->getValue());
+        return version_compare($version, $this->getParameter('minimum'), '>=')
+            ? self::SUCCESS
+            : self::FAILURE;
     }
 }
 ```
 
-Here the service instance of `Demo\CustomDrutinyProject\MyCustomService` will be provided to the `gather`
-method so the object can be used to gather data.
+Constant | Meaning
+-------- | -------
+`SUCCESS` / `PASS` | The policy passed.
+`FAILURE` / `FAIL` | The policy failed.
+`WARNING` | The policy passed with a warning.
+`WARNING_FAIL` | The policy failed with a warning.
+`NOTICE` | Informational. Neither a pass nor a fail.
+`NOT_APPLICABLE` | The policy doesn't apply to this target.
+`IRRELEVANT` | The policy doesn't apply and should be left out of the report.
+`ERROR` | The audit couldn't complete.
 
-**Note**: The service class does need to be registered in the Service Container. This can be done by declaring
-it in your `drutiny.yml` file:
+You can also throw exceptions to set the outcome. Drutiny catches them and
+stores the message in the `exception` token:
 
-```yaml
-services:
-    Demo\CustomDrutinyProject\MyCustomService: ~
-```
+Exception | Outcome
+--------- | -------
+`Drutiny\Audit\AuditValidationException` | Not applicable
+`Drutiny\Target\TargetPropertyException` | Not applicable
+Any other exception or error | Error
 
-Audit classes must live in an `Audit` directory of your extension (as in the example above). The services an
-audit can use are collected from those classes when the service container is compiled. In production installs,
-rebuild the container after adding an audit that needs a new service.
+The `Sandbox` argument is kept for backwards compatibility. Use the audit's
+own properties instead.
 
-### Services outside of `gather`
+## What an audit can use
 
-Audits do not have access to the service container. To use a service in other methods, declare it with the
-`#[UseService]` attribute and store it in the named setter:
+The audit constructor is `final`, so you can't add constructor arguments.
+Audits have these properties:
+
+Property | Purpose
+-------- | -------
+`$this->target` | The `Drutiny\Target\TargetInterface` being audited.
+`$this->logger` | A PSR-3 logger.
+`$this->cache` | A Symfony cache pool. `$this->runCacheable($contexts, $callback)` caches a callback's result, keyed by the audit class and `$contexts`.
+`$this->reportingPeriodStart`, `$this->reportingPeriodEnd` | The reporting period, as `DateTimeInterface` objects.
+`$this->dateTime` | When the audit started.
+
+And these methods:
+
+Method | Purpose
+------ | -------
+`set($name, $value)` / `get($name)` | Set or get a token.
+`getParameter($name, $default = null)` | Get a parameter value. See [Parameters](Parameters.md).
+`evaluate($expression, 'twig', $contexts = [])` | Evaluate a Twig expression with the audit's tokens and target properties.
+`interpolate($string)` | Replace `{token}` placeholders in a string.
+`withPolicy($name)` | Audit the target against another policy and return its `AuditResponse`.
+`setDeprecated($message)` | Mark the audit as deprecated, usually from `configure()`. A warning is logged when it runs. You can also use the `#[Drutiny\Attribute\Deprecated]` attribute.
+
+## Work with the target
+
+### Run commands
+
+`$this->target->execute()` runs a `Symfony\Component\Process\Process` on the
+target, through the target's transport (locally, over SSH or in a
+container). The second argument processes the output:
 
 ```php
-<?php
+$modules = $this->target->execute(
+    Process::fromShellCommandline('ls $DRUSH_ROOT/modules/contrib'),
+    fn (string $output) => array_filter(explode(PHP_EOL, $output))
+);
+```
 
-namespace Demo\CustomDrutinyProject\Audit;
+- If the processor's first argument is typed as `Process`, it receives the
+  process after it ran, so it can check the exit code. Otherwise it receives
+  the output as a string, and a non-zero exit code throws
+  `Symfony\Component\Process\Exception\ProcessFailedException`.
+- Target properties are available to the command as environment variables.
+  Dots become underscores and names are upper case, so `drush.root` is
+  `$DRUSH_ROOT`.
+- Results are cached by command line for up to an hour. Run
+  `drutiny cache:clear` to reset them.
 
-use Demo\CustomDrutinyProject\MyCustomService;
+### Read target properties
+
+Targets work like arrays of properties:
+
+```php
+$root = $this->target['drush.root'];
+$uri = $this->target->getUri();
+if ($this->target->hasProperty('drush.php-os')) {
+    // ...
+}
+```
+
+Use `drutiny target:info <target>` to see a target's properties.
+
+### Use Drush
+
+Drush-based targets (`drush`, `ddev`, `lando`, `docksal` and `pantheon`)
+provide a `drush` service. It supports a fixed set of commands, called by
+their camel-case name. Options are passed as an array:
+
+```php
+$drush = $this->target->getService('drush');
+
+$modules = $drush->pmList(['format' => 'json', 'type' => 'module'])
+    ->run(fn (string $output) => json_decode($output, true));
+
+$config = $drush->configGet('system.performance', ['format' => 'json'])
+    ->run(fn (string $output) => json_decode($output, true));
+```
+
+Supported commands: `configGet`, `pmList`, `pmSecurity`, `stateGet`,
+`status`, `userInformation`, `sqlq`, `updatedbStatus`, `variableGet`,
+`purgeDiagnostics` and `coreRequirements`.
+
+To run PHP inside the bootstrapped Drupal site, pass a closure to
+`runtime()`. Drutiny sends the closure's source code to the site, runs it
+with `drush php-script` and returns its JSON-decoded return value. Extra
+arguments to `runtime()` are passed to the closure's parameters by value.
+
+```php
+$exists = $drush->runtime(function ($module) {
+    return \Drupal::moduleHandler()->moduleExists($module);
+}, 'syslog');
+```
+
+Because Drutiny copies the source lines, the closure:
+
+- must use the `function` syntax, not an arrow function,
+- can't use variables from the surrounding scope (`use`), and
+- shouldn't contain `//`, because any line containing `//` is dropped.
+  Use `/* */` comments.
+
+## Use services
+
+Audits don't have access to the service container. Ask for the services you
+need instead.
+
+**In data provider methods**, declare a typed argument:
+
+```php
+#[DataProvider]
+protected function gatherChannel(ReleaseChannel $channel): void
+{
+    $this->set('channel', $channel->current());
+}
+```
+
+**Anywhere else**, add a `#[UseService]` attribute to the class. Drutiny
+calls the setter you name with the service before the audit runs:
+
+```php
+use Acme\SiteAudit\ReleaseChannel;
 use Drutiny\Attribute\UseService;
-use Drutiny\Audit\AbstractAnalysis;
 
-#[UseService(id: MyCustomService::class, method: 'setMyCustomService')]
-class ProjectDataGatherer extends AbstractAnalysis {
+#[UseService(id: ReleaseChannel::class, method: 'setReleaseChannel')]
+class PhpVersionAudit extends Audit
+{
+    protected ReleaseChannel $releaseChannel;
 
-    protected MyCustomService $service;
-
-    public function setMyCustomService(MyCustomService $service): void {
-        $this->service = $service;
+    public function setReleaseChannel(ReleaseChannel $releaseChannel): void
+    {
+        $this->releaseChannel = $releaseChannel;
     }
 }
 ```
 
-Traits cannot carry the attribute, so declare it on each class that uses a trait needing a service.
+The service must be registered in a `drutiny.yml` file. When Drutiny builds
+its service container, it collects the service types and IDs that audit
+classes ask for, and makes only those available to audits. So:
 
-## Next Steps
-* [Learn more about Parameters](Parameters.md)
-* [Learn more about Dependencies](Dependencies.md)
+- the audit class must be somewhere Drutiny can
+  [find it](#where-audit-classes-live), and
+- after you add a new service dependency, the container must be rebuilt.
+  This happens on every run in the `dev` environment. In `production`, run
+  `drutiny cache:clear`.
+
+If a service isn't available, Drutiny throws an `AuditValidationException`
+that explains how to fix it. A missing data provider service makes the
+policy not applicable. A missing `#[UseService]` service stops the audit
+from being created.
+
+`#[UseService]` can't be declared on a trait. Declare it on each class that
+uses the trait.
+
+## Let policies audit in batches
+
+When a profile runs several policies that use the same audit class, an
+audit can gather data once for all of them. Override `prepare()` to return
+an identifier; policies with the same identifier are batched together:
+
+```php
+public function prepare(Policy $policy): ?string
+{
+    return static::class;
+}
+```
+
+## Rename an audit class
+
+If you rename or move an audit class, add `#[Drutiny\Attribute\RenamedFrom('Old\Class\Name')]`
+to the new class. Policies that still use the old class name keep working.
+
+## Next steps
+
+- [Parameters](Parameters.md): declare inputs that policies provide.
+- [Dependencies](Dependencies.md): limit an audit to suitable targets.
+- [Versions](Version.md): version your audit for compatibility checks.
+- [Bundled audit classes](Reference.md)

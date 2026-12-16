@@ -1,105 +1,141 @@
-# Profile Usage
+# Profiles
 
-Profiles allow you to run a group of policies against a given target and format
-the results into a report.
+A profile is a set of policies that are run together against a target and
+rendered into one report. Profiles are loaded from profile sources; Drutiny
+ships with the `localfs` source, which reads `*.profile.yml` files. To write
+your own, see [Writing profiles](../Develop/Profile/GettingStarted.md).
 
-## Discover
-
-The profiles available in Drutiny can be found using the `profile:list` command.
+## Find profiles
 
 ```
 drutiny profile:list
+drutiny profile:sources
 ```
 
-This should provide you with a table of available profiles including the profile
-title, name, and source.
-
-## Profile information
-
-Additonal information about a specific profile can be viewed using the
-`profile:info <profile:name>` command. Specifically, this command informs you of the
-policies in use by this profile.
+## Inspect a profile
 
 ```
-drutiny profile:info <profile:name>
+# The profile's description and the policies it runs.
+drutiny profile:info <profile>
+
+# The full profile definition as YAML (or --format=json).
+drutiny profile:show <profile>
 ```
 
-For more information on individual policies, use the `policy:info` command.
-See [policy usage](Policy.md) for more information.
+Use `policy:info` to learn more about each policy in the profile.
 
-## Auditing a target againt a profile
-
-Using the `profile:run` command you can assess a target against the list of
-policies in the profile.
+## Run a profile
 
 ```
-drutiny profile:run <profile:name> <target>
+drutiny profile:run <profile> <target>
 ```
 
-The target argument should be an identifier from the `target:list <source>`
-command. See [Target Usage](Target.md) for more information.
-
-## Formatting profile reports
-
-Drutiny supports a number of formats. The default formats include terminal
-(default), json, markdown and html. When using `profile:run` you can specify
-one or more formats to render the report out to. Use the `--format` or `-f`
-options to set a format.
+For example, to run the bundled `test` profile against the null target:
 
 ```
-drutiny profile:run --format=html -f json <profile:name> <target>
+drutiny profile:run test none:none
 ```
 
-To place a report in a predefined folder, speific the folder name with the `-o`
- or `--report-dir` option.
+By default the report is printed to the terminal. To write HTML and JSON
+reports to a directory:
 
 ```
-drutiny profile:run -f json -o reports/ <profile:name> <target>
+drutiny profile:run <profile> <target> --format=html --format=json --report-dir=reports
 ```
 
-## Setting reporting periods
+See [Reports](Reports.md) for all formats, file names and storage options.
 
-Some policies report on data examined across a time period. For these policies
-and underlying audit classes, they require a reporting period range. By default,
-Drutiny sets the reporting period as the last 24 hours. For larger reporting
-periods you can use the `--reporting-period-start` and `--reporting-period-end`
-options. Alternatively, you can provide the entire period using
-`--reporting-period`.
+### Audit more than one URI
 
-```
-# Report on the last 7 days
-drutiny profile:run <profile:name> <target> -f html --reporting-period-start='-7 days'
+Pass `--uri` (`-l`) more than once, or use a domain source, to audit
+several URIs on the same target. Drutiny audits them in parallel (up to the
+`process.max_concurrency` setting) and writes one report per URI. Add
+`--report-summary` to also render a summary report across all of them.
 
-# Reporting on an absolute time period.
-drutiny profile:run <profile:name> <target> -f html --reporting-period-start='2021-01-01 00:00:00' --reporting-period-end='2021-02-01 00:00:00'
+See [Target URIs and multisites](Target.md#target-uris-and-multisites).
 
-# Using the reporting period syntax.
-drutiny profile:run <profile:name> <target> -f html --reporting-period='01/01/2021 00:00:00 to 01/02/2021 00:00:00'
-```
+### Add or remove policies
 
-## Including and excluding policies from a profile
-
-If a profile contains a policy to which to omit from the report, or is missing
-a policy you'd like to include in the report, you can use the the include and
-exclude policy options.
+Use `--include-policy` (`-p`) and `--exclude-policy` (`-e`) to change the
+profile for one run. Both can be repeated:
 
 ```
-drutiny profile:run --include-policy=<policy:name> --exclude-policy=<policy:name> <profile:name> <target> -f json
+drutiny profile:run <profile> <target> -p Composer:SecurityAudit -e Test:Error
 ```
 
-## Setting default reports directory
+You can't override policy parameters on the command line for a profile. Set
+them in the profile instead.
 
-You can use the `--report-dir` (`-o`) option to specify where any report formats
-should be written to.
+### Check dependencies before running
 
-```
-drutiny profile:run <profile:name> <target> -f html -o <path-to-reports-dir>
-```
-
-Alternatively you can also set an environment variable called `DRUTINY_REPORT_DIR`
-and Drutiny will default to this location
+Profiles can declare dependency policies that a target must pass before the
+profile runs. `--preflight` evaluates the dependencies and policy
+`depends` rules and tells you which policies would run, without running the
+audits:
 
 ```
-export DRUTINY_REPORT_DIR=$HOME/Reports
-drutiny profile:run <profile:name> <target> -f html # Places HTML report in $DRUTINY_REPORT_DIR
+drutiny profile:run <profile> <target> --preflight
 ```
+
+If a target fails a profile dependency, Drutiny doesn't run the profile and
+prints a dependency report instead.
+
+### Other options
+
+Option | Purpose
+------ | -------
+`--title` (`-t`) | Override the report title.
+`--language` | Run the profile in another language. See [Languages](Policy.md#languages).
+`--exit-on-severity` (`-x`) | Return a non-zero exit code. See [Exit codes](#exit-codes).
+
+## Set a reporting period
+
+Some audits report on data over a time range, such as logs or analytics.
+By default the reporting period is the 24 hours up to the current hour.
+
+```
+# Last 7 days, relative to now.
+drutiny profile:run <profile> <target> --reporting-period-start='-7 days'
+
+# An absolute range.
+drutiny profile:run <profile> <target> \
+  --reporting-period-start='2026-01-01 00:00:00' \
+  --reporting-period-end='2026-02-01 00:00:00'
+
+# The same range as one option. Dates are DD/MM/YYYY.
+drutiny profile:run <profile> <target> --reporting-period='01/01/2026 00:00:00 to 01/02/2026 00:00:00'
+```
+
+Start and end accept anything PHP's
+[`DateTime`](https://www.php.net/manual/en/datetime.formats.php) understands.
+Times are in your system timezone unless you set `--reporting-timezone`
+(`-z`). `drutiny reporting:timezones` lists valid timezone names.
+
+These options work with `policy:audit` and `audit:run` too.
+
+## Exit codes
+
+By default `profile:run` exits with `0`, even when policies fail. Use
+`--exit-on-severity` (`-x`) with a severity weight to fail CI builds:
+
+Weight | Meaning
+------ | -------
+1 | low
+2 | normal
+4 | high
+8 | critical
+32 | dependency failures
+
+The exit code is the highest severity weight of any policy that didn't pass
+(across all URIs). A target that fails the profile dependencies returns `32`
+plus that weight. If the exit code is lower than the weight you gave,
+Drutiny exits with `0`.
+
+```
+# Fail the build if a high or critical policy fails.
+drutiny profile:run <profile> <target> -x 4
+```
+
+!!! note
+    A report's severity starts at `normal` (2), so `-x 1` and `-x 2` return
+    a non-zero exit code even when every policy passes. Use `-x 4` or higher.

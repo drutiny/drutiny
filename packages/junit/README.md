@@ -1,15 +1,12 @@
-# Drutiny JUnit integration
+# Drutiny JUnit format
 
-Export reports in junit format.
+Adds the `junit` report format, which writes JUnit XML for CI test reports.
 
-## Installation
-
-```
-composer install
-```
-
-## Usage
+This package switches on when `llaumgui/junit-xml` is installed:
 
 ```
-./vendor/bin/drutiny profile:run test @none --format=junit
+composer require llaumgui/junit-xml
+drutiny profile:run <profile> <target> --format=junit --store=fs
 ```
+
+See [Bundled packages](../../docs/Usage/Packages.md#junit).

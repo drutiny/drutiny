@@ -1,76 +1,66 @@
 # Pipelines
 
-Pipelines allows you to gather data across multiple audit classes in a single policy.
-While the policy structure and format remains the same, pipelines can contain a complex 
-amount of configuration in the `parameters` section.
+A pipeline gathers data from several audit classes in one policy. Use the
+`Drutiny\Audit\AuditAnalysisPipeline` class and list the stages in the
+`pipeline` parameter. Each stage runs an analysis class, and its tokens are
+stored under the stage's name.
 
-Pipelines are achieved by using the `Drutiny\Audit\AuditAnalysisPipeline` class.
+## Example
 
-## Pipeline example
+This policy requests the site's home page, then looks up the domain's DNS
+`TXT` records, and fails if the verification code isn't in the DNS records.
+
 ```yaml
-title: Domain verficiation errors
+title: Domain verification record exists
+name: Acme:DomainVerification
 class: Drutiny\Audit\AuditAnalysisPipeline
-description: When your domain is unverified, our system will error.
+description: Our CDN requires a DNS TXT record to verify the domain.
 build_parameters:
-    verification_code: target.verification_code
+  verification_code: "'acme-verify=12345'"
+  host: domain
 parameters:
-    pipeline:
-        - name: logs
-          class: Drutiny\SumoLogic\Audit\QueryAnalysis
-          parameters:
-            ^query: _sourceCategory=syslog "[ERROR] domain {target.domain} is unverified."
-          continueIf: logs.records|length > 0
-        - name: dns
-          class: Drutiny\Audit\DNS\DnsAnalysis
-          parameters:
-            type: TXT
-            $zone: target.domain
-            variables:
-                verified: dns !== false and verification_code in dns.txt
-    failIf: logs.records|length > 0
-success: No errors found.
+  pipeline:
+    http:
+      class: Drutiny\Http\Audit\HttpAnalysis
+      parameters:
+        ^url: https://{domain}/
+      continueIf: http.status_code == 200
+    dns:
+      class: Drutiny\Audit\DNS\DnsAnalysis
+      parameters:
+        type: TXT
+        ^zone: '{domain}'
+        variables:
+          verified: dns is not empty and verification_code in dns|json_encode
+  failIf: dns.verified is defined and not dns.verified
+success: The domain verification record exists.
 failure: |
-    Found {{ logs.records|length }} errors in the log file.
+  The domain isn't verified. Add this DNS record:
 
-    {% if not dns.verified %}
-    Your DNS is not verified. It requires the following DNS record:
-
-    ```
-    {{ target.domain }} 3600 IN TXT {{ verification_code }}
-    ```
-    
-    {% endif %}
+  ```
+  {{ host }} 3600 IN TXT "{{ verification_code }}"
+  ```
 ```
 
-Lets walk through the example above:
+How it works:
 
-1. The policy defines `build_parameters` with a single parameters called 
-   `verification_code`. This is just to make it easier to reference later.
-2. There is a parameter called `pipeline` which contains an array of sequential
-   audits to gather data from.
-3. Each stage in the pipeline contains three mandatory keys: name, class and 
-   parameters.
-   * The `name` key specifies the name of the pipeline and is also a prefix for 
-     referencing variables/tokens built in the audit.
-   * The `class` key specifies which class to use in the stage.
-   * The `parameters` key defines the parameters to pass into the class.
-   * There is an optional key called `continueIf` which allows you to stop the
-     pipeline at a given point if the evaluated expression returns `false`.
-4. By using the caret (`^`) infront of a parameter name, the value will have
-   have token replacement processing conducted over it. This will translate the 
-   value `{target.domain}` into the actual domain of the target.
-   See [Dynamic parameters](DynamicParameters.md).
-5. By using the dollars sign (`$`) infront of a parameter name, the value will
-   by evaluated by twig. This allows the `$zone` parameter value to be the actual 
-   domain of the target. See [Dynamic parameters](DynamicParameters.md).
-6. The `failIf` parameter refers to data gathered by the `logs` stage of the 
-   pipeline. The `records` variable from that part of the pipeline is 
-   accessible via `logs.records`.
-7. The `failure` message uses the pipeline names `logs` and `dns` to access
-   tokens gathered by those respective audits in the pipeline.
+1. `build_parameters` sets `verification_code` and `host` tokens that the
+   rest of the policy can use. Messages can only use tokens, so `host` copies
+   the target's `domain` property into a token.
+2. `pipeline` lists the stages in order. The key of each stage is its name.
+   You can also write the stages as a list, with a `name` on each.
+3. Each stage has:
+    - `class`: an audit class that extends `AbstractAnalysis`.
+    - `parameters` (optional): the stage's parameters. These can use
+      [dynamic parameters](DynamicParameters.md), and `variables` to process
+      the stage's results.
+    - `continueIf` (optional): a Twig expression. If it is false, the
+      pipeline stops after this stage.
+4. Each stage's tokens are stored under its name, so the `http` stage's
+   `status_code` token is `http.status_code`. Later stages, the policy's own
+   `variables` and `failIf`, and the messages can all use them.
+5. Stages can use tokens from earlier stages and the target's properties,
+   such as `domain`.
 
-Pipelines do not have `build_parameters`. You can use the policy's `build_parameters` to evaluate
-parameters before the pipeline starts. You can also use the `variables` parameter within each pipeline
-to process outputs inbetween pipeline stages ready for the next stage. Finally parameters can use
-process markers on their keys to allow for dynamic processing of parameters. 
-See [Dynamic parameters](DynamicParameters.md).
+Stages only gather data. The pipeline policy's own parameters, such as
+`failIf` and `expression`, decide the outcome.

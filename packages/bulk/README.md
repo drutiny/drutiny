@@ -1,7 +1,8 @@
 # bulk
 
-This extension adds bulk drutiny report running functions to Drutiny using
-a queue/worker architecture based on the AMPQ messaging protocol.
+This extension runs many Drutiny `profile:run` jobs through a message queue,
+processed by any number of workers. It supports AMQP (for example RabbitMQ)
+and AWS SQS queues.
 
 ## Installation
 
@@ -11,9 +12,9 @@ is installed alongside Drutiny:
 - AMQP (e.g. RabbitMQ): `composer require php-amqplib/php-amqplib:^3.8`
 - AWS SQS: `composer require aws/aws-sdk-php:^3.400`
 
-## Spin up RabbitMQ with Docker.
+## Spin up RabbitMQ with Docker
 
-A quick way to get an [AMPQ](https://www.amqp.org/) service is to spin up
+A quick way to get an [AMQP](https://www.amqp.org/) service is to spin up
 [RabbitMQ](https://www.rabbitmq.com/) in a
 [docker container](https://hub.docker.com/_/rabbitmq). This extensions ships a
 simple command that will run this for you:
@@ -28,7 +29,12 @@ ephemeral so the queue will be lost if you exit the service.
 To send jobs to the queue, use the `bulk:queue` command. You can either send
 individual jobs to the queue one at a time or send a batch of jobs using a file.
 
-### Sending an individual jobs
+Both `bulk:queue` and `bulk:work` take `--queue-service` (`-s`): `amqp`
+(the default) or `sqs`. Set up the AMQP connection with
+`drutiny plugin:setup queue:amqp`. SQS is configured with `queue.sqs.*`
+parameters; see [Bundled packages](../../docs/Usage/Packages.md#bulk).
+
+### Sending an individual job
 
      drutiny bulk:queue my_custom_profile @sitealias.dev -f html -f json
 
@@ -46,5 +52,5 @@ where each line is a target like `drush:@sitealias.dev`.
 
     drutiny bulk:work
 
-This process is thread safe and multiple of these commands can be run in parallel.
-Consider using something like [Supervisord](http://supervisord.org/)
+You can run as many workers in parallel as you like. Consider using
+something like [Supervisord](http://supervisord.org/) to keep them running.

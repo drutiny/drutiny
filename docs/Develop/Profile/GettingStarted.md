@@ -1,152 +1,184 @@
-# Profiles
+# Writing profiles
 
-Profiles are a collection of policies that aim to audit a target against a
-specific context or purpose. Some examples of profile use cases are:
+A profile is a YAML file that groups policies into one report, for example
+a production-readiness check, a security review or your organisation's
+standards.
 
--   Production-ready Drupal 8 site
--   Organizational policy compliance
--   Security or performance audit
+```yaml
+title: Acme baseline
+description: |
+  The checks every Acme Drupal site must pass before launch.
+include:
+  - test
+excluded_policies:
+  - Test:Error
+dependencies:
+  Acme:IsDrupal: {}
+policies:
+  Acme:ReleaseChannel:
+    severity: critical
+  Composer:SecurityAudit: {}
+  Acme:FileCount:
+    weight: 10
+    parameters:
+      failIf: count > 50000
+```
 
-Profiles allow you to run a defined set of polices into a report.
+## Where to put profiles
 
-    ./vendor/bin/drutiny profile:run <profile_name> <target>
+Drutiny's `localfs` profile source loads files that end in `.profile.yml`
+from:
 
-Reports can also be rendered into HTML or JSON and saved to file.
+- any [extension directory](../GettingStarted.md#how-drutiny-finds-extensions)
+  (a directory with a `drutiny.yml` file), or one directory below it, such as
+  `Profiles/`, and
+- `~/.drutiny/profile/` (the `profile.library.fs` parameter).
 
-    ./vendor/bin/drutiny profile:run <profile_name> <target> --format=html -o <filename>
-
-## Creating a Profile
-
-Profiles are YAML files with a file extension of `.profile.yml`. These can be
-placed anywhere in the directory you run Drutiny from. It is recommended to
-store them in a directory called `Profile`.
+The file name sets the profile's machine name: `acme.profile.yml` is the
+`acme` profile. Run `drutiny profile:list` to check your profile is found.
 
 ## Fields
 
-### title (required)
+Field | Required | Description
+----- | -------- | -----------
+`title` | Yes | The report title.
+`description` | Yes | What the profile is for. Markdown.
+[`policies`](#policies) | No | The policies to run.
+[`dependencies`](#dependencies) | No | Policies the target must pass before the profile runs.
+[`include`](#include) | No | Other profiles to include.
+[`excluded_policies`](#excluded_policies) | No | Policies to leave out.
+[`format`](#format) | No | Options for each report format.
+`language` | No | The language code. Defaults to `language_default`.
 
-The title field gives semantic meaning to the collection of policies.
+### policies
 
-```yaml
-title: My custom audit
-```
-
-### description
-
-A description of the profiles purpose and why it might be used.
-
-```yaml
-description: |
-  This profile is to be used to determine if your site is following
-  the best practices for security.
-```
-
-### policies (required)
-
-A list of policies that make up the profile.
+A keyed list of policy names. Each policy can override some of its fields
+for this profile. Use `{}` for no overrides.
 
 ```yaml
 policies:
-  Drupal-7:NoDuplicateModules: {}
-  Drupal-7:OverlayModuleDisabled: {}
-  Drupal-7:BlackListPermissions: {}
-  Drupal-7:PhpModuleDisabled: {}
-```
-
-Policy definitions can contain profile specific overrides for parameters passed
-to the policy as well as the severity of the policy in context to the profile.
-
-```yaml
-policies:
+  Test:Pass: {}
   Database:Size:
+    severity: critical
+    weight: -10
     parameters:
       max_size: 900
-    severity: critical
 ```
 
-**Note:** This is a change from the 2.0.x profile format. Older profiles that
-provided default parameters will error.
+Key | Description
+--- | -----------
+`severity` | Override the policy's [severity](../Policy/GettingStarted.md#severity).
+`weight` | Sort order in the report. Lower weights come first. Policies with the same weight are sorted by name.
+`parameters` | Override the policy's parameters.
+`build_parameters` | Override the policy's build parameters.
+
+!!! warning
+    `parameters` and `build_parameters` **replace** the policy's own values
+    instead of merging with them. Repeat any of the policy's parameters you
+    still need, such as `failIf`. Run `drutiny policy:show <policy>` to see
+    them.
 
 ### dependencies
 
-A list of policies that are run to evaluate the target is appropriate for the
-given profile. All policies listed as a dependency must pass for the target to be
-considered valid for the profile.
-
-Dependency failures are reported to the Drutiny CLI.
-Dependencies are not reported in a successful profile audit.
-
-The dependency declaration follows the same schema as the `policies` declaration.
+Policies that must pass for the target to be suitable for the profile. They
+use the same format as `policies`. If any dependency doesn't pass, Drutiny
+doesn't run the profile and prints a dependency report instead.
 
 ```yaml
 dependencies:
-  Database:Size:
-    parameters:
-      max_size: 900
-    severity: critical
+  Acme:IsDrupal: {}
 ```
+
+Use `profile:run --preflight` to check dependencies without running the
+profile. Dependencies aren't included in the report.
 
 ### include
 
-The include directive allows profiles to be build on top of collections or other
-profiles. Each include name should be the machine name of another available profile.
+Include the policies and dependencies of other profiles, by machine name.
 
 ```yaml
 include:
-  - cloud
-  - d8
+  - security
+  - performance
 ```
+
+!!! note
+    If a policy is listed both in your profile and in an included profile,
+    the included profile's settings (such as `severity`) win. To change an
+    included policy's settings, list the policies in your own profile
+    instead of including the other profile.
 
 ### excluded_policies
 
-This directive allows a profile to exclude policies that were implicitly included
-in an included profile defined in the `include` directive.
+Policy names to leave out, including policies from included profiles.
 
 ```yaml
 excluded_policies:
-  - Drupal-7:BlackListPermissions
-  - Drupal-7:CSSAggregation
+  - Test:Error
 ```
 
 ### format
 
-The `format` declaration allows a profile to specify options specific to the
-export format of the report (console, HTML or JSON). Based on the format,
-the options vary.
+Options for the report formats, keyed by format name. The `html`,
+`markdown` and `terminal` formats accept:
 
-Right now there are no specific options for `console` or `json` formats. Only HTML.
+Key | Description
+--- | -----------
+`content` | A Twig template for the body of the report, made of `{% block %}` sections.
+`template` | The Twig template for the page around the content.
 
-    format:
-      html:
-        template: my-page
-        content:
-          - heading: My custom section
-            body: |
-              This is a multiline field that can contain mustache and markdown syntax.
-              There are also a variety of variables available to dynamically render
-              results.....
+```yaml
+format:
+  html:
+    content: |
+      {% block summary %}
+        {{ 'Summary'|heading }}
+        {% for response in assessment.results %}
+          {{ policy_result(response, assessment) }}
+        {% endfor %}
+      {% endblock %}
+  markdown:
+    content: |
+      {% block summary %}
+      ## Summary for {{ assessment.uri }}
+      {% for response in assessment.results %}
+      - {{ response.policy.title }}: {{ response.state.name }}
+      {% endfor %}
+      {% endblock %}
+```
 
-### format.html.template
+`terminal` uses the `markdown` templates but is a separate format, so set
+it separately if you want the same content in the terminal.
 
-The template to use to theme an HTML report. Defaults to `page`.
-To add your own template you need to register a template
-directory in `drutiny.yml` and add a template [twig](https://twig.symfony.com/)
-file to that directory.
+#### format.*.content
 
-> drutiny.yml:
+Each `{% block %}` in the content is rendered as a section of the report,
+in order. Anything outside a block is ignored.
+
+If you don't set `content`, Drutiny uses its default report:
+`report/profile.html.twig` for HTML and `report/profile.md.twig` for
+Markdown. Its blocks are `purpose`, `period`, `recommendations`, `findings`
+and `appendix`. Copy one of those templates from Drutiny's `twig/report/`
+directory as a starting point.
+
+#### format.*.template
+
+The page template. The defaults are `report/page.html.twig` and
+`report/page.md.twig`. Include the template's file extension.
+
+To use your own template, register a directory of templates with a
+`twig.loader` service in your `drutiny.yml`:
 
 ```yaml
 services:
-  myDrutinyTemplates:
+  acme.templates:
     class: Twig\Loader\FilesystemLoader
-      arguments:
-        - path/to/twig/template/dir
-      tags: [twig.loader]
+    arguments: ['%project_dir%/templates']
+    tags: [twig.loader]
 ```
 
-> path/to/twig/template/dir/my-page.html.twig
-
-```html
+```twig
+{# templates/acme-page.html.twig #}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -154,110 +186,67 @@ services:
 </head>
 <body>
   <h1>{{ profile.title }}</h1>
-  <div>
-    {{ profile.description | markdown_to_html }}
-  </div>
+  {{ profile.description|markdown_to_html }}
   {% include 'report/page/sections.html.twig' %}
-
-  <footer>
-    <p>&copy; Drutiny {{ 'now' | date('Y') }} | {{ "now"|date("F jS, Y") }}</p>
-  </footer>
   {% include 'report/page/footer.html.twig' %}
 </body>
 </html>
 ```
 
-> myprofile.profile.yml:
-
 ```yaml
 format:
   html:
-    template: my-page.html.twig
+    template: acme-page.html.twig
 ```
 
-The configuration example above will register the `path/to/twig/template/dir`
-directory. When rendering an HTML report,
-Drutiny will look inside `path/to/twig/template/dir`, among other registered
-template directories, for a template called `my-page.html.twig`. Note that
-multiple template directories can be registered so your template should be
-uniquely named.
+`report/page/sections.html.twig` renders the content sections, and
+`report/page/footer.html.twig` adds the scripts for charts and the table of
+contents. Give your templates distinctive names, because all template
+directories share one namespace.
 
-### format.html.content
+## Template variables
 
-Specify the content displayed in an
-HTML report and the order that it displays in. Drutiny uses Twig templating for
-content rendering and by default will load the contents of [profile.html.twig](https://github.com/drutiny/drutiny/blob/3.4.x/twig/report/profile.html.twig).
+These variables are available in `content` and `template`:
 
-The Twig template is made up of `block` sections that Drutiny relies on to build
-out the page. If content is not inside a Twig block, then it will not be displayed.
+Variable | Description
+-------- | -----------
+`assessment` | The results. See below.
+`profile` | The `Drutiny\Profile`, with `title`, `description` and the other fields.
+`target` | The target that was audited.
+`uri` | The URI that was audited.
+`results` | The results, keyed by policy name.
+`reportingPeriodStart`, `reportingPeriodEnd` | The reporting period.
+`severity` | The highest severity of any policy that didn't pass.
+`successful` | Whether every policy passed.
+`language` | The report language.
+`settings` | Drutiny's configuration parameters.
+`sections` | The rendered content sections. Used by page templates.
 
-```yaml
-format:
-  html:
-    content: |
-      {% block purpose %}
-        {{ 'Purpose' | heading }}
+`assessment` has these properties and methods:
 
-        Piping a string through the `heading` twig filter will ensure the HTML
-        generated contains classes for better styling of report headings vs
-        policy headings.
-      {% endblock %}
+Name | Description
+---- | -----------
+`assessment.results` | A list of `Drutiny\AuditResponse\AuditResponse` objects.
+`assessment.uri` | The URI that was audited.
+`assessment.reportingPeriodStart`, `assessment.reportingPeriodEnd` | The reporting period.
+`assessment.getPolicyResult(name)` | The result for one policy.
+`assessment.hasPolicyResult(name)` | Whether the report has a result for a policy.
 
-      This sentence will not be displayed because it is outside of a block.
+Each result has:
 
-      {% block period %}
-        {{ 'Reporting period' | heading }}
+Name | Description
+---- | -----------
+`policy` | The `Drutiny\Policy` that was audited, with its `title`, `success`, `failure`, `remediation` and other fields.
+`state` | The outcome. Test it with `state.isSuccessful`, `state.isFailure`, `state.hasWarning`, `state.isNotice`, `state.hasError`, `state.isNotApplicable` and `state.isIrrelevant`. `state.name` is the outcome's name, such as `FAILURE`.
+`tokens` | The tokens the audit gathered.
 
-        Period | Date time
-        ------ | ---------
-        Start | {{ assessment.reportingPeriodStart.format('Y-m-d H:i:s e') }}
-        End | {{ assessment.reportingPeriodEnd.format('Y-m-d H:i:s e') }}
-      {% endblock %}
-```
-
-## Content Variables
-
-These are the variables available to the `format.html.content` template.
-
-### assessment
-
-The assessment variable contains the results of each audited policy in the `results`
-property. Each result has properties to test if it was successful, a notice, error
-or warning.
+To render a policy's own messages in your content, use `policy_result()`,
+or render a message with the result's tokens:
 
 ```twig
-    {# Iterate of each failed result and render its recommendation #}
-    {% for result in assessment.results|filter(r => r.isFailure) %}
-      {% with result.tokens %}
-        {{ include(template_from_string(result.policy.remediation)) | markdown_to_html }}
-      {% endwith %}
-    {% endfor %}
+{% for result in assessment.results|filter(r => r.state.isFailure) %}
+  {% with result.tokens %}
+    {{ include(template_from_string(result.policy.remediation))|markdown_to_html }}
+  {% endwith %}
+{% endfor %}
 ```
-
-### assessment.results
-
-Each `result` from `assessment.results` is an instance of [AuditResponse](https://github.com/drutiny/drutiny/blob/3.4.x/src/AuditResponse/AuditResponse.php) and has access to the `policy` properties
-via the `policy` property. This allows you to render `success`, `failure`,
-`warning` and `remediation` messages for a given result using the `template_from_string`
-function in twig.
-
-```twig
-{% with result.tokens %}
-  {{ include(template_from_string(result.policy.success)) | markdown_to_html }}
-{% endwith %}
-```
-
-The `with` twig tag allow the `result.tokens` array to be accessible as variables
-inside the policy template content. This is especially important if your policy
-content wishes to use token variables.
-
-### assessment.uri
-
-This is the URI a target was audited with and can be used as a reference for the
-target.
-
-### profile
-
-The `profile` variable is an instance of [Profile](https://github.com/drutiny/drutiny/blob/3.4.x/src/Profile.php)
-and has access to the profile properties. Namely for content templating purposes,
-the profile is most valuable for its `title` and `description` attributes.

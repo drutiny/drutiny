@@ -1,51 +1,126 @@
-# Policy Usage
+# Policies
 
-Policy objects define how an audit in Drutiny should assess a given target.
-Drutiny has a library of policies to choose from provided by a collection
-of pluggable sources.
+A policy defines what to check and how to report it. It names an audit
+class, sets that audit's parameters and provides the messages to show for
+each outcome. Policies are loaded from policy sources; Drutiny ships with the
+`localfs` source, which reads YAML files. To write your own, see
+[Writing policies](../Develop/Policy/GettingStarted.md).
 
-## Discover
-
-To find what policies are available in your instance of Drutiny, us the
-`policy:list`command.
+## Find policies
 
 ```
+# All policies.
 drutiny policy:list
+
+# Filter by tag or source.
+drutiny policy:list --filter=Security --source=localfs
+
+# Show how many profiles use each policy.
+drutiny policy:list --show-profile-usage
+
+# Machine-readable output: table (default), json, yaml or csv.
+drutiny policy:list --format=json
+
+# Search policy titles and names, or match a tag exactly.
+drutiny policy:search composer
 ```
 
-This should provide you with a table of available policies including the policy
-title, name, source and profile utilisation.
+List the configured policy sources with `drutiny policy:sources`.
 
-Drutiny defaults to english but will provides policies in other languages if
-your Policy sources support multilingual policies.
+## Inspect a policy
 
 ```
-# List policies written in Japanese.
+# Description, parameters, dependencies and an example command.
+drutiny policy:info Composer:SecurityAudit
+
+# The full policy definition as YAML (or --format=json).
+drutiny policy:show Composer:SecurityAudit
+```
+
+## Audit a target against a policy
+
+```
+drutiny policy:audit <policy> <target>
+```
+
+For example:
+
+```
+drutiny policy:audit Composer:SecurityAudit @mysite.prod
+```
+
+See [Targets](Target.md) for the target argument. `policy:audit` also takes
+the [report options](Reports.md) (`--format`, `--store`, `--report-dir`) and
+the [reporting period options](Profile.md#set-a-reporting-period).
+
+### Override parameters
+
+Use `--set-parameter` (`-p`) to set policy parameters at run time. Values
+are parsed as YAML, so numbers, booleans and lists keep their type:
+
+```
+drutiny policy:audit -p max_size=600 -p 'filetypes=[php, inc]' <policy> <target>
+```
+
+!!! warning
+    Parameters set with `-p` replace the policy's parameters instead of
+    merging with them. If the policy relies on other parameters, such as
+    `failIf` or `variables`, set those too. Use `policy:show` to see the
+    policy's parameters.
+
+### Exit codes
+
+By default `policy:audit` exits with `0`. Use `--exit-on-severity` (`-x`)
+with a severity weight to return a non-zero exit code when the policy doesn't
+pass. This is useful in CI:
+
+Severity | Weight
+-------- | ------
+low | 1
+normal | 2
+high | 4
+critical | 8
+
+The exit code is the severity weight of the failed policy, if it is greater
+than or equal to the weight you gave. For example, `-x 4` makes failures of
+`high` and `critical` policies return `4` or `8`.
+
+!!! note
+    `-x` only accepts weights. Severity names such as `high` are accepted
+    but don't change the exit code.
+
+## Run all policies matching a keyword
+
+`keyword:audit` audits a target against every policy that `policy:search`
+would find for a keyword. Use lowercase keywords, because titles and names
+are compared in lowercase:
+
+```
+drutiny keyword:audit --keyword=security @mysite.prod
+```
+
+## Download, compare and push policies
+
+Command | Purpose
+------- | -------
+`policy:download <policy> [<source>]` | Save a copy of a policy as a local YAML file, so you can change it or use it as a template.
+`policy:diff <policy> [<source1> [<source2>]]` | Compare a policy between two sources.
+`policy:push <policy> [<source>]` | Push a local policy to a source that supports it.
+`policy:update [--source=<source>]` | Refresh the cached policy lists from remote sources.
+
+The `localfs` source is read directly from disk, so you don't need to run
+`policy:update` after you change a local policy file.
+
+## Languages
+
+Policies can be written in different languages. Drutiny uses the language
+from the `language_default` parameter (English by default). Use `--language`
+to choose another:
+
+```
 drutiny policy:list --language=ja
+drutiny policy:audit <policy> <target> --language=ja
 ```
 
-## Policy information
-
-The title and name of the policy should be indicative of what the policy
-audits for and assesses. To find out more information, use the `policy:info`
-command to see the description and parameters used in the audit.
-
-```
-drutiny policy:info <policy:name>
-```
-
-The output from this command should also give you an example of how to audit
-a target against this policy.
-
-## Auditing a target against a policy.
-
-Using the `policy:audit` command you can assess a single policy against a single
-target.
-
-```
-drutiny policy:audit <policy:name> <target>
-```
-
-Use the name column from the `policy:list`command as the `<policy:name>`
-argument. The target argument should be an identifier from the `target:list <source>`
-command. See [Target Usage](Target.md) for more information.
+Only policies in the selected language are listed. Your policy sources must
+provide policies in that language.

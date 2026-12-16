@@ -1,78 +1,72 @@
 # Dependencies
-Audit dependencies are optional attributes that allow your audit class to depend on conditions
-that qualify the policy using your audit class.
+
+Dependencies limit an audit class to targets it can work with. Declare them
+with the `Drutiny\Policy\Dependency` attribute on the class. Before the audit
+runs, Drutiny evaluates each dependency's expression. If an expression isn't
+true, the audit doesn't run and the dependency's `on_fail` behaviour sets the
+outcome.
 
 ```php
 <?php
 
-namespace Demo\CustomDrutinyProject\Audit;
+namespace Acme\SiteAudit\Audit;
 
+use Drutiny\Attribute\DataProvider;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Policy\Dependency;
 
 #[Dependency(
     expression: 'Drupal.isVersion10orLater',
-    on_fail: 'omit'
+    on_fail: 'omit',
+    description: 'Requires Drupal 10 or later.'
 )]
-class ProjectDataGatherer extends AbstractAnalysis {
-
-    protected function gather() {
+class ProjectDataGatherer extends AbstractAnalysis
+{
+    #[DataProvider]
+    protected function gatherFoo(): void
+    {
         $this->set('foo', 'bar');
     }
 }
 ```
 
-In the above example, the audit class requires the Target being audited is Drupal 10 or later instance.
-This is determined by the metadata preloaded onto the Target before the audit is executed.
+The attribute can be repeated. Audit dependencies are checked before the
+policy's own [`depends`](../Policy/GettingStarted.md#depends) rules.
 
-## Expression
-The expression field must evaluate to true to satisfy the dependency. If it doesn't, the the `on_fail` behaviour
-is executed. The expression is a string that will evaluate Twig syntax.
+## Expressions
 
-To find a list of available expressions flags to use, see `drutiny expression:reference` command.
+The expression is evaluated as Twig and has access to the target's
+properties and the expression functions listed by:
 
-### Requiring a type of Target
-If your audit class is only suitable for certain types of Targets, you can use the `Target.typeOf` flag
-in your expression where the value passed is the name of a target source found in the `drutiny target:sources` command.
-
-```php
-<?php
-
-// Ensure the target is a "drush" target type.
-#[Dependency(
-    expression: 'Target.typeOf("drush")',
-    on_fail: 'omit'
-)]
+```
+drutiny expression:reference
 ```
 
-Note: the `Target.typeOf` check respects class inheritence and Targets extending the type you're testing for
-will pass the check also.
+Examples:
 
-## On Fail behaviour
-On fail behaviours are the same as those [defined in policies](../Policy/GettingStarted.md/#on-fail).
+Expression | True when
+---------- | ---------
+`Drupal.isBootstrapped` | Drush can bootstrap Drupal on the target.
+`Drupal.versionSatisfies('^10.3')` | Drupal core matches a version constraint.
+`Drupal.moduleIsEnabled('purge')` | A module is enabled.
+`Target.typeOf('drush')` | The target is a Drush target, or extends one, such as `ddev`.
+`Target.typeOf('Drutiny\\Target\\FilesystemInterface')` | The target implements an interface.
+`Policy.succeeds('Acme:OtherPolicy')` | Another policy passes against the target.
 
-### Behaviour types
+`Target.typeOf()` accepts a target type from `drutiny target:sources` or a
+class or interface name, and respects inheritance.
 
-| Type          | Behaviour                |
-| ------------- | ------------------------ |
-| `omit`        | Omit policy from report  |
-| `fail`        | Fail policy in report    |
-| `error`       | Report policy as error   |
-| `report_only` | Report as not applicable |
+You can add your own functions. See
+[custom expression functions](../Policy/TwigExtensions.md#custom-expression-functions).
 
-Note: If you cannot define a correct fail behaviour, it may suggest the dependency is better of defined in the policy
-rather than the audit.
+## On fail behaviour
 
-The default behaviour is not specified is to `fail`.
+Value | Outcome
+----- | -------
+`fail` | The policy fails. This is the default.
+`omit` | The policy is left out of the report.
+`error` | The policy is reported as an error.
+`report_only` | The policy is reported as not applicable.
 
-Behaviours can be set by providing the `on_fail` argument to the Dependency attribute.
-
-```php
-<?php
-
-// Ensure the target is a "drush" target type.
-#[Dependency(
-    expression: 'Target.typeOf("drush")',
-    on_fail: 'error'
-)]
-```
+If no behaviour suits the dependency, the condition may belong in a policy's
+`depends` rules instead of the audit class.
