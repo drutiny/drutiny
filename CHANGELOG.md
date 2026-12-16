@@ -16,16 +16,17 @@ for the full migration inventory.
 #### Platform
 
 - PHP `^8.4.1` is required (was `^8.1`).
-- Symfony components are upgraded from 6.x to 8.2 (`symfony/yaml` resolves to
-  7.4 until `cebe/php-openapi` supports Yaml 8). Extension classes that extend
+- Symfony components are upgraded from 6.x to 8.2. Extension classes that extend
   Symfony classes must use Symfony 8 signatures, for example
   `Command::configure(): void`, `Command::execute(): int`,
   `CompilerPassInterface::process(): void`,
   `EventSubscriberInterface::getSubscribedEvents(): array` and
   `SignalableCommandInterface::handleSignal(int $signal, int|false $previousExitCode = 0): int|false`.
-- `fiasco/async`, `fiasco/symfony-console-style-markdown` and
-  `fiasco/tabular-openapi` are no longer dependencies. Extensions that used
-  them must require them directly.
+- `fiasco/async`, `fiasco/symfony-console-style-markdown`,
+  `fiasco/tabular-openapi` and `cebe/php-openapi` are no longer dependencies.
+  Extensions that used them must require them directly.
+- `Drutiny\Helper\OpenApi`, `openapi-spec.json` and the
+  `openapi-spec:build` composer script are removed.
 - The `csv` report format is removed.
 - The bundled `plugin-distro-common` package is removed.
 - Bundled packages no longer have their own `composer.json`; their optional

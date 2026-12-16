@@ -20,7 +20,6 @@
       "php-amqplib/php-amqplib": "(^3.8) Enables AMQP/RabbitMQ queue transport for the Bulk plugin (packages/bulk)."
     },
     "require": {
-        "cebe/php-openapi": "^1.7",
         "composer/semver": "^1.4.2",
         "erusev/parsedown": "dev-master#f7285e7",
         "guzzlehttp/guzzle": "^7.0",
@@ -38,7 +37,7 @@
         "symfony/finder": "^8.2",
         "symfony/process": "^8.2",
         "symfony/property-access": "^8.2",
-        "symfony/yaml": "^7.4 || ^8.0",
+        "symfony/yaml": "^8.2",
         "twig/markdown-extra": "^3.0",
         "twig/string-extra": "^3.0",
         "twig/twig": "^3.3.8",
@@ -78,7 +77,6 @@
     },
     "scripts": {
       "docs": "docker run --rm -it -p 8000:8000 -v ${PWD}:/docs squidfunk/mkdocs-material",
-      "docs:build": "docker run --rm -it -v ${PWD}:/docs squidfunk/mkdocs-material build",
-      "openapi-spec:build": "Drutiny\\Helper\\OpenApi::writeSpec"
+      "docs:build": "docker run --rm -it -v ${PWD}:/docs squidfunk/mkdocs-material build"
     }
 }
