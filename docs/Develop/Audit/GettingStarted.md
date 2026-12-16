@@ -42,7 +42,7 @@ tokens. See [Document an audit class](#document-an-audit-class).
 To try an audit without writing a policy, use `audit:run`. It creates a
 temporary policy for you, and takes parameters with `-p`:
 
-```
+```bash
 drutiny audit:run 'Acme\SiteAudit\Audit\FileCountAnalysis' @mysite.prod -p path=sites/default/files
 ```
 
@@ -375,7 +375,7 @@ The documentation is shown by `drutiny audit:info '<class>'`, the MCP
 To print a reference for your extension's audit classes, run this from its
 directory:
 
-```
+```bash
 drutiny audit:reference --origin=. --format=markdown
 ```
 
@@ -392,7 +392,7 @@ The pages use the MkDocs `attr_list`, `admonition` and `pymdownx.details`
 Markdown extensions. The [bundled audit classes](Reference.md) are generated
 with `composer docs:reference`:
 
-```
+```bash
 drutiny audit:reference --origin=. --update=docs/Develop/Audit/Reference.md \
   --pages=docs/Develop/Audit/Reference --nav=mkdocs.yml
 ```

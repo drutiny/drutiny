@@ -15,7 +15,7 @@ token an audit sets, run the policy with `-vvv` or render a `json` report.
 The same documentation is available for any audit class, including ones from
 other extensions:
 
-```
+```bash
 drutiny audit:list
 drutiny audit:info 'Drutiny\Audit\Drupal\ModuleAnalysis'
 ```

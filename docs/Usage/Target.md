@@ -9,7 +9,7 @@ or inside a container.
 Commands that take a `<target>` argument expect a target reference in the
 form `<type>:<id>`:
 
-```
+```bash
 drutiny policy:audit Test:Pass none:none
 drutiny profile:run <profile> ddev:mysite
 drutiny profile:run <profile> drush:@mysite.prod
@@ -45,13 +45,13 @@ such as `pantheon`.
 
 List the target types (sources) that are available:
 
-```
+```bash
 drutiny target:sources
 ```
 
 Some target types can list the targets they know about:
 
-```
+```bash
 drutiny target:list drush
 drutiny target:list ddev
 drutiny target:list lando
@@ -67,7 +67,7 @@ Use `--uri` (`-l`) to set or override it. On `profile:run` you can pass
 `--uri` more than once to audit several sites on the same target (such as a
 Drupal multisite). Each URI gets its own report:
 
-```
+```bash
 drutiny profile:run <profile> @mysite.prod -l https://one.example.com -l https://two.example.com
 ```
 
@@ -81,7 +81,7 @@ domains:
   - two.example.com
 ```
 
-```
+```bash
 drutiny profile:run <profile> @mysite.prod --domain-source-yaml-filepath=domains.yml
 drutiny domain-source:list @mysite.prod --yaml-filepath=domains.yml
 ```
@@ -94,7 +94,7 @@ regular expression to filter the list.
 When a target loads, it collects properties that audits and policies can
 use, such as `uri`, `domain`, `drush.root` or `php_version`. To see them:
 
-```
+```bash
 drutiny target:info @mysite.prod
 drutiny target:info @mysite.prod --format=yaml
 ```
@@ -108,7 +108,7 @@ or `target['drush.root']` in Twig.
 Loading a target can be slow. You can export a loaded target to a file and
 use that file as the target reference:
 
-```
+```bash
 drutiny target:info @mysite.prod --export
 # Prints the path of the export file.
 drutiny profile:run <profile> /path/to/export/file

@@ -37,7 +37,7 @@ Concept | What it is | Learn more
 Drutiny ships with a few test policies and a `test` profile. You can run
 them against the built-in null target (`none:none`), which needs no site:
 
-```
+```bash
 drutiny policy:list
 drutiny policy:audit Test:Pass none:none
 drutiny profile:run test none:none
@@ -45,7 +45,7 @@ drutiny profile:run test none:none
 
 To audit a real Drupal site, use a Drush alias as the target:
 
-```
+```bash
 # Discover the Drush aliases available to Drutiny.
 drutiny target:list drush
 
@@ -65,7 +65,7 @@ from policies you write yourself. See [Writing policies](Develop/Policy/GettingS
 Drutiny is a [Symfony Console](https://symfony.com/doc/current/components/console.html)
 application, so the usual help commands work:
 
-```
+```bash
 drutiny list
 drutiny help profile:run
 ```

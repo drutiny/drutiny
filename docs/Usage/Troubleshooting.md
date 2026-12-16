@@ -8,7 +8,7 @@ tokens each audit gathered.
 
 Logs are written to `~/.drutiny/logs/`. To view today's log:
 
-```
+```bash
 drutiny logs
 drutiny logs --tail
 ```
@@ -18,7 +18,7 @@ drutiny logs --tail
 Drutiny caches target data, policy and profile lists, compiled Twig
 templates and its service container.
 
-```
+```bash
 # Clear caches and rebuild the service container.
 drutiny cache:clear
 
@@ -37,7 +37,7 @@ Clear caches when:
 
 ## Check the runtime
 
-```
+```bash
 drutiny status
 ```
 

@@ -71,6 +71,11 @@ theme:
 markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
+      extend_pygments_lang:
+        - name: php
+          lang: php
+          options:
+            startinline: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
   - pymdownx.superfences

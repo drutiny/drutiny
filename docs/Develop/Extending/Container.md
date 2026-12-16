@@ -11,7 +11,7 @@ when it starts.
 Register services in your extension's `drutiny.yml` file, using Symfony's
 YAML service syntax:
 
-```yaml
+```yaml title="drutiny.yml"
 parameters:
   acme.api_url: https://api.example.com
 
@@ -132,7 +132,7 @@ changes service definitions while the container is built, for example to
 collect tagged services. Register yours in a `compiler.drutiny.yml` file in
 your extension directory:
 
-```yaml
+```yaml title="compiler.drutiny.yml"
 # compiler.drutiny.yml
 compiler_pass:
   # A class with no constructor arguments.

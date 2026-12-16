@@ -7,14 +7,14 @@ your own, see [Writing profiles](../Develop/Profile/GettingStarted.md).
 
 ## Find profiles
 
-```
+```bash
 drutiny profile:list
 drutiny profile:sources
 ```
 
 ## Inspect a profile
 
-```
+```bash
 # The profile's description and the policies it runs.
 drutiny profile:info <profile>
 
@@ -26,20 +26,20 @@ Use `policy:info` to learn more about each policy in the profile.
 
 ## Run a profile
 
-```
+```bash
 drutiny profile:run <profile> <target>
 ```
 
 For example, to run the bundled `test` profile against the null target:
 
-```
+```bash
 drutiny profile:run test none:none
 ```
 
 By default the report is printed to the terminal. To write HTML and JSON
 reports to a directory:
 
-```
+```bash
 drutiny profile:run <profile> <target> --format=html --format=json --report-dir=reports
 ```
 
@@ -59,7 +59,7 @@ See [Target URIs and multisites](Target.md#target-uris-and-multisites).
 Use `--include-policy` (`-p`) and `--exclude-policy` (`-e`) to change the
 profile for one run. Both can be repeated:
 
-```
+```bash
 drutiny profile:run <profile> <target> -p Composer:SecurityAudit -e Test:Error
 ```
 
@@ -73,7 +73,7 @@ profile runs. `--preflight` evaluates the dependencies and policy
 `depends` rules and tells you which policies would run, without running the
 audits:
 
-```
+```bash
 drutiny profile:run <profile> <target> --preflight
 ```
 
@@ -93,7 +93,7 @@ Option | Purpose
 Some audits report on data over a time range, such as logs or analytics.
 By default the reporting period is the 24 hours up to the current hour.
 
-```
+```bash
 # Last 7 days, relative to now.
 drutiny profile:run <profile> <target> --reporting-period-start='-7 days'
 
@@ -131,7 +131,7 @@ The exit code is the highest severity weight of any policy that didn't pass
 plus that weight. If the exit code is lower than the weight you gave,
 Drutiny exits with `0`.
 
-```
+```bash
 # Fail the build if a high or critical policy fails.
 drutiny profile:run <profile> <target> -x 4
 ```

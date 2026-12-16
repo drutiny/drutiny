@@ -5,7 +5,7 @@ analytics and account members. This package is always on.
 
 Set up your Cloudflare API credentials:
 
-```
+```bash
 drutiny plugin:setup cloudflare:api
 ```
 

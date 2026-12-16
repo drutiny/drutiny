@@ -485,7 +485,7 @@ extension directory replaces it. In the `production` environment, run
 To document an extension's own helpers and expression functions, run this
 from its directory:
 
-```
+```bash
 drutiny expression:reference --origin=. --format=markdown
 ```
 
@@ -500,7 +500,7 @@ Expression functions are grouped into namespaces, such as `Drupal` and
 `Policy`, and can be used in any expression, including `depends`. To list
 them all, including those from extensions:
 
-```
+```bash
 drutiny expression:reference
 ```
 

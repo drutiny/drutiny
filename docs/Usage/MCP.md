@@ -4,7 +4,7 @@ Drutiny can run as a [Model Context Protocol](https://modelcontextprotocol.io)
 (MCP) server. This lets AI assistants find policies, audit targets and write
 policies for you.
 
-```
+```bash
 drutiny mcp:serve
 ```
 

@@ -22,7 +22,7 @@ on) conflict with Drutiny 4. Remove them from your project when you upgrade.
 Registers an `AsyncAws\Core\AwsClientFactory` service that other extensions
 can inject.
 
-```
+```bash
 composer require async-aws/core
 ```
 
@@ -31,7 +31,7 @@ composer require async-aws/core
 Runs many `profile:run` jobs through a message queue, with any number of
 workers. Install one of the queue transports:
 
-```
+```bash
 # AMQP, for example RabbitMQ.
 composer require php-amqplib/php-amqplib:^3.8
 
@@ -48,7 +48,7 @@ Command | Purpose
 Both `bulk:queue` and `bulk:work` take `--queue-service` (`-s`), either
 `amqp` (the default) or `sqs`.
 
-```
+```bash
 drutiny bulk:run-queue-service
 drutiny bulk:queue <profile> --target-list=targets.txt -f html
 drutiny bulk:work
@@ -57,7 +57,7 @@ drutiny bulk:work
 Configure the AMQP connection with `drutiny plugin:setup queue:amqp`.
 Configure SQS with parameters in `drutiny.yml`:
 
-```yaml
+```yaml title="drutiny.yml"
 parameters:
   queue.sqs.region: us-east-1
   # Optional. Passed to the Aws\Sqs\SqsClient constructor.
@@ -77,7 +77,7 @@ analytics and account members. See the
 
 Set up your API credentials first:
 
-```
+```bash
 drutiny plugin:setup cloudflare:api
 ```
 
@@ -89,7 +89,7 @@ JSON format. GitLab's
 [Code Quality](https://docs.gitlab.com/ee/ci/testing/code_quality.html)
 widget reads this format.
 
-```
+```bash
 drutiny profile:run <profile> <target> --format=codeclimate --store=fs
 ```
 
@@ -97,7 +97,7 @@ drutiny profile:run <profile> <target> --format=codeclimate --store=fs
 
 Adds the `junit` format, which writes JUnit XML for CI test reports.
 
-```
+```bash
 composer require llaumgui/junit-xml
 drutiny profile:run <profile> <target> --format=junit --store=fs
 ```
@@ -109,7 +109,7 @@ Adds the `pantheon` target type for sites hosted on Pantheon. It needs the
 `<site>.<environment>`, which maps to the Drush alias
 `@pantheon.<site>.<environment>`:
 
-```
+```bash
 drutiny target:list pantheon
 drutiny profile:run <profile> pantheon:mysite.live
 ```

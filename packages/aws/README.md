@@ -5,7 +5,7 @@ Drutiny extensions can inject.
 
 This package switches on when `async-aws/core` is installed:
 
-```
+```bash
 composer require async-aws/core
 ```
 

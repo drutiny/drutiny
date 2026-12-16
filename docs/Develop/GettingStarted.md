@@ -42,7 +42,7 @@ namespace:
 Then add a `drutiny.yml` file to the project root. Its presence makes the
 project directory a Drutiny **extension**:
 
-```yaml
+```yaml title="drutiny.yml"
 # drutiny.yml
 services:
   _defaults:
@@ -52,7 +52,7 @@ services:
 
 A typical project layout looks like this:
 
-```
+```text
 acme-site-audit/
 ├── composer.json
 ├── drutiny.yml               # Services and parameters.
@@ -118,7 +118,7 @@ the audit and a profile that runs it.
 
 Register the service in `drutiny.yml`:
 
-```yaml
+```yaml title="drutiny.yml"
 services:
   _defaults:
     autowire: true
@@ -205,7 +205,7 @@ policies:
 
 Try it out:
 
-```
+```bash
 ./vendor/bin/drutiny audit:list | grep Acme
 ./vendor/bin/drutiny policy:audit Acme:ReleaseChannel none:none
 ./vendor/bin/drutiny profile:run acme none:none
@@ -216,7 +216,7 @@ Try it out:
 If you publish an extension that should only switch on when an optional
 Composer package is installed, guard the services in a `drutiny.php` file:
 
-```php
+```php title="drutiny.php"
 <?php
 // drutiny.php
 

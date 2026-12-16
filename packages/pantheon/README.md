@@ -7,7 +7,7 @@ Adds the `pantheon` target type for sites hosted on
 The target ID is `<site>.<environment>`, which maps to the Drush alias
 `@pantheon.<site>.<environment>`:
 
-```
+```bash
 drutiny target:list pantheon
 drutiny profile:run <profile> pantheon:mysite.live
 ```

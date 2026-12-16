@@ -52,7 +52,7 @@ services:
 
 Users then set it up:
 
-```
+```bash
 drutiny plugin:list
 drutiny plugin:setup acme:statuspage
 ```

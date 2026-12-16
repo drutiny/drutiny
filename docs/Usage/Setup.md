@@ -80,7 +80,7 @@ Parameter | Default | Description
 Some features need configuration or credentials, such as API keys. These
 are provided by plugins.
 
-```
+```bash
 # List plugins and whether they are set up.
 drutiny plugin:list
 
@@ -113,7 +113,7 @@ Drutiny is written in English, but policies and profiles can be provided in
 any language. Commands that load policies or profiles have a `--language`
 option:
 
-```
+```bash
 drutiny policy:list --language=es
 drutiny profile:run <profile> <target> --language=ja
 ```

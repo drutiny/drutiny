@@ -17,7 +17,7 @@
 Drutiny is a library package. Install it into a Composer project and run it
 from the project's `vendor/bin` directory:
 
-```
+```bash
 composer require drutiny/drutiny:^4.0
 ./vendor/bin/drutiny list
 ```
@@ -55,7 +55,7 @@ private repository, store a GitHub personal access token with
 
 ## Check your install
 
-```
+```bash
 drutiny status
 drutiny list
 ```

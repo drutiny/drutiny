@@ -5,7 +5,7 @@ Adds the `codeclimate` report format, which writes the
 JSON format. GitLab's [Code Quality](https://docs.gitlab.com/ee/ci/testing/code_quality.html)
 widget reads this format. This package is always on.
 
-```
+```bash
 drutiny profile:run <profile> <target> --format=codeclimate --store=fs
 ```
 

@@ -47,7 +47,7 @@ services:
     tags: [format]
 ```
 
-```
+```bash
 drutiny profile:run <profile> <target> --format=csv-summary --store=fs
 ```
 
@@ -84,6 +84,6 @@ class S3Store implements StoreInterface
 }
 ```
 
-```
+```bash
 drutiny profile:run <profile> <target> -f json --store=s3
 ```

@@ -65,7 +65,7 @@ services:
     tags: [target]
 ```
 
-```
+```bash
 drutiny target:list inventory
 drutiny target:info inventory:intranet
 drutiny profile:run <profile> inventory:marketing

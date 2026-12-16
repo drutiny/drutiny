@@ -5,7 +5,7 @@ Bug reports and pull requests are welcome.
 
 ## Run Drutiny from source
 
-```
+```bash
 git clone https://github.com/drutiny/drutiny.git
 cd drutiny
 composer install
@@ -17,7 +17,7 @@ current directory as its project directory.
 
 ## Tests and coding standards
 
-```
+```bash
 ./vendor/bin/phpunit
 ./vendor/bin/phpunit --filter KernelExtensionDiscoveryTest
 ./vendor/bin/phpcs
@@ -46,14 +46,14 @@ The documentation is built with [Zensical](https://zensical.org/), which reads
 its configuration from `mkdocs.yml`. To preview
 it with Docker:
 
-```
+```bash
 composer docs        # Serves the docs at http://localhost:8000
 composer docs:build  # Builds the site into ./site
 ```
 
 Or with Python:
 
-```
+```bash
 pip install zensical
 zensical serve
 ```

@@ -38,7 +38,7 @@ policy's own [`depends`](../Policy/GettingStarted.md#depends) rules.
 The expression is evaluated as Twig and has access to the target's
 properties and the expression functions listed by:
 
-```
+```bash
 drutiny expression:reference
 ```
 

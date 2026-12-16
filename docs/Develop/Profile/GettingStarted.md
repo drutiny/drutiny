@@ -169,7 +169,7 @@ The page template. The defaults are `report/page.html.twig` and
 To use your own template, register a directory of templates with a
 `twig.loader` service in your `drutiny.yml`:
 
-```yaml
+```yaml title="drutiny.yml"
 services:
   acme.templates:
     class: Twig\Loader\FilesystemLoader

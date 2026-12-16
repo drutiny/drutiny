@@ -7,7 +7,7 @@
 
 Use `--format` (`-f`) to choose a format. Repeat it to render more than one:
 
-```
+```bash
 drutiny profile:run <profile> <target> -f html -f json
 ```
 
@@ -36,7 +36,7 @@ If you don't set `--store` (`-s`), Drutiny chooses one from the **first**
 format: `fs` for `html` and `json`, otherwise `terminal`. The same store is
 used for every format in the command.
 
-```
+```bash
 # Writes both files, because the first format is html.
 drutiny profile:run <profile> <target> -f html -f json
 
@@ -53,7 +53,7 @@ File-based reports are written to `--report-dir` (`-o`). The default is the
 `DRUTINY_REPORT_DIR` environment variable, or else the current directory.
 Drutiny creates the directory if it doesn't exist.
 
-```
+```bash
 export DRUTINY_REPORT_DIR=$HOME/Reports
 drutiny profile:run <profile> <target> -f html
 ```
@@ -61,7 +61,7 @@ drutiny profile:run <profile> <target> -f html
 Files are named `<target>-<profile>-<uri>-<start>.<language>.<extension>`,
 for example:
 
-```
+```text
 nonenone-test-httpexample.com-20260101-000000.en.html
 ```
 
@@ -70,7 +70,7 @@ nonenone-test-httpexample.com-20260101-000000.en.html
 A JSON report contains everything needed to render the report again in
 another format, without auditing the target again:
 
-```
+```bash
 drutiny profile:run <profile> <target> -f json -o reports
 drutiny report:render reports/<file>.json -f html -o reports
 ```

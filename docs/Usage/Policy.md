@@ -8,7 +8,7 @@ each outcome. Policies are loaded from policy sources; Drutiny ships with the
 
 ## Find policies
 
-```
+```bash
 # All policies.
 drutiny policy:list
 
@@ -29,7 +29,7 @@ List the configured policy sources with `drutiny policy:sources`.
 
 ## Inspect a policy
 
-```
+```bash
 # Description, parameters, dependencies and an example command.
 drutiny policy:info Composer:SecurityAudit
 
@@ -39,13 +39,13 @@ drutiny policy:show Composer:SecurityAudit
 
 ## Audit a target against a policy
 
-```
+```bash
 drutiny policy:audit <policy> <target>
 ```
 
 For example:
 
-```
+```bash
 drutiny policy:audit Composer:SecurityAudit @mysite.prod
 ```
 
@@ -58,7 +58,7 @@ the [reporting period options](Profile.md#set-a-reporting-period).
 Use `--set-parameter` (`-p`) to set policy parameters at run time. Values
 are parsed as YAML, so numbers, booleans and lists keep their type:
 
-```
+```bash
 drutiny policy:audit -p max_size=600 -p 'filetypes=[php, inc]' <policy> <target>
 ```
 
@@ -95,7 +95,7 @@ than or equal to the weight you gave. For example, `-x 4` makes failures of
 would find for a keyword. Use lowercase keywords, because titles and names
 are compared in lowercase:
 
-```
+```bash
 drutiny keyword:audit --keyword=security @mysite.prod
 ```
 
@@ -117,7 +117,7 @@ Policies can be written in different languages. Drutiny uses the language
 from the `language_default` parameter (English by default). Use `--language`
 to choose another:
 
-```
+```bash
 drutiny policy:list --language=ja
 drutiny policy:audit <policy> <target> --language=ja
 ```

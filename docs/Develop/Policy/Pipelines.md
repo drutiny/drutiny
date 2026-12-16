@@ -10,7 +10,7 @@ stored under the stage's name.
 This policy requests the site's home page, then looks up the domain's DNS
 `TXT` records, and fails if the verification code isn't in the DNS records.
 
-```yaml
+````yaml
 title: Domain verification record exists
 name: Acme:DomainVerification
 class: Drutiny\Audit\AuditAnalysisPipeline
@@ -40,7 +40,7 @@ failure: |
   ```
   {{ host }} 3600 IN TXT "{{ verification_code }}"
   ```
-```
+````
 
 How it works:
 
