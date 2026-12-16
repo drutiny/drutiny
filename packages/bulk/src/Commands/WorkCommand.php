@@ -2,13 +2,11 @@
 
 namespace Drutiny\Bulk\Commands;
 
-use Drutiny\Attribute\Autoload;
 use Drutiny\Bulk\Message\MessageInterface;
 use Drutiny\Bulk\Message\MessageStatus;
 use Drutiny\Bulk\Message\ProcessInterface;
 use Drutiny\Bulk\Message\ProfileRun;
 use Drutiny\Bulk\QueueService\QueueServiceFactory;
-use Drutiny\Console\Command\AbstractBaseCommand;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -18,22 +16,24 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Exception\ExceptionInterface;
 
 #[AsCommand(
     name: 'bulk:work',
     description: 'Work the profile run queue.'
 )]
-class WorkCommand extends AbstractBaseCommand implements SignalableCommandInterface
+class WorkCommand extends Command implements SignalableCommandInterface
 {
-
-    protected QueueServiceFactory $queueServiceFactory;
-
-    #[Autoload(service: 'bulk.logger')]
-    protected LoggerInterface $logger;
-
-    #[Autoload(false)]
     private MessageInterface $currentMessage;
+
+    public function __construct(
+        protected QueueServiceFactory $queueServiceFactory,
+        #[Autowire(service: 'bulk.logger')]
+        protected LoggerInterface $logger,
+    ) {
+        parent::__construct();
+    }
 
     /**
      * {@inheritdoc}
@@ -46,14 +46,14 @@ class WorkCommand extends AbstractBaseCommand implements SignalableCommandInterf
     /**
      * {@inheritdoc}
      */
-    public function handleSignal(int $signal)
+    public function handleSignal(int $signal, int|false $previousExitCode = 0): int|false
     {
 
         if (!isset($this->currentMessage)) {
-            return;
+            return 0;
         }
         if (!($this->currentMessage instanceof ProcessInterface)) {
-            return;
+            return 0;
         }
         
         try {
@@ -100,7 +100,7 @@ class WorkCommand extends AbstractBaseCommand implements SignalableCommandInterf
     /**
      * {@inheritDoc}
      */
-    protected function doExecute(InputInterface $input, OutputInterface $output): int
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         $drutiny_bin = $GLOBALS['_composer_bin_dir'] . '/drutiny';

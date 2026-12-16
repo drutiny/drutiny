@@ -9,7 +9,6 @@ use Drutiny\Settings;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
-use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
@@ -34,7 +33,7 @@ class CacheFactoryTest extends TestCase
 
         $registry = $container->getParameter('cache.registry');
         $this->assertSame([0 => 'first.cache', 'named' => 'second.cache'], $registry);
-        $settings = new Settings(new Container(new ParameterBag(['cache.registry' => $registry])));
+        $settings = new Settings(new ParameterBag(['cache.registry' => $registry]));
         $container->set(Settings::class, $settings);
         $factory = $container->get(CacheFactory::class);
         $this->assertFalse($container->initialized('first.cache'));

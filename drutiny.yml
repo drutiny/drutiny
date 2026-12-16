@@ -460,6 +460,14 @@ services:
           - src/Console/Command/PluginCollectionActionCommand.php
           - src/functions.php
 
+    # Read-only parameters of the compiled container. This factory is the
+    # only place Settings depends on the container.
+    Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface:
+      factory: ['@service_container', 'getParameterBag']
+
+    Drutiny\Settings:
+      arguments: ['@Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface']
+
     Drutiny\Entity\DataBag:
       shared: false
 

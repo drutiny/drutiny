@@ -9,7 +9,6 @@ use Drutiny\Http\Client;
 use Drutiny\Plugin as DrutinyPlugin;
 use Drutiny\Plugin\FieldType;
 use GuzzleHttp\Client as GuzzleHttpClient;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -60,19 +59,6 @@ class UpdateManager
             'headers' => $headers,
             'decode_content' => 'gzip',
         ]);
-    }
-
-    /**
-     * @deprecated Use createFromServices() with explicit dependencies.
-     */
-    public static function create(ContainerInterface $container, DrutinyPlugin $plugin): self
-    {
-        return static::createFromServices(
-            $container->get(Application::class),
-            $plugin,
-            $container->get(LoggerInterface::class),
-            $container->get(Client::class),
-        );
     }
 
     public static function createFromServices(

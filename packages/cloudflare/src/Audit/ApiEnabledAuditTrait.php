@@ -2,14 +2,22 @@
 
 namespace Drutiny\Cloudflare\Audit;
 
+use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Cloudflare\Client;
 use GuzzleHttp\Exception\RequestException;
 
 trait ApiEnabledAuditTrait {
 
+  protected ?Client $cloudflareApi = null;
+
+  public function setCloudflareApi(Client $cloudflareApi): void
+  {
+    $this->cloudflareApi = $cloudflareApi;
+  }
+
   protected function api():Client
   {
-    return $this->container->get('cloudflare.api');
+    return $this->cloudflareApi ?? throw ServiceNotInjectedException::create($this, 'cloudflare.api', 'setCloudflareApi');
   }
 
   protected function zoneInfo($zone)

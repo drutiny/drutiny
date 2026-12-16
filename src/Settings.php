@@ -9,9 +9,9 @@ class Settings
 {
     protected ParameterBagInterface $parameterBag;
 
-    public function __construct(Container $container)
+    public function __construct(Container|ParameterBagInterface $parameters)
     {
-        $this->parameterBag = $container->getParameterBag();
+        $this->parameterBag = $parameters instanceof Container ? $parameters->getParameterBag() : $parameters;
     }
 
     /**

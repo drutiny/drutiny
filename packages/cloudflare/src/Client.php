@@ -12,7 +12,6 @@ use Drutiny\Http\Client as HttpClient;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\RequestOptions;
 use GuzzleHttp\TransferStats;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 
 #[Plugin(name: 'cloudflare:api')]
@@ -48,7 +47,7 @@ class Client {
   /**
    * API constructor.
    */
-  public function __construct(DrutinyPlugin $plugin, HTTPClient $http, ContainerInterface $container) {
+  public function __construct(DrutinyPlugin $plugin, HTTPClient $http) {
     $this->client = $http->create([
       'base_uri' => self::API_BASE,
       'headers' => [

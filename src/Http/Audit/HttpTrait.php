@@ -2,6 +2,7 @@
 
 namespace Drutiny\Http\Audit;
 
+use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Http\Client;
 use GuzzleHttp\HandlerStack;
@@ -15,6 +16,11 @@ trait HttpTrait
     public function setHttpClientFactory(Client $httpClientFactory): void
     {
         $this->httpClientFactory = $httpClientFactory;
+    }
+
+    protected function getHttpClientFactory(): Client
+    {
+        return $this->httpClientFactory ?? throw ServiceNotInjectedException::create($this, 'http.client', 'setHttpClientFactory');
     }
 
     public function configure():void
@@ -68,8 +74,7 @@ trait HttpTrait
 
         $handler = HandlerStack::create();
 
-        // Classes using this trait without #[UseService] fall back to the container.
-        $client = ($this->httpClientFactory ?? $this->container->get('http.client'))->create([
+        $client = $this->getHttpClientFactory()->create([
           'cache' => $this->getParameter('use_cache', true),
           'handler' => $handler,
         ]);

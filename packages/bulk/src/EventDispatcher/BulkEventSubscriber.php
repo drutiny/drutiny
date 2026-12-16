@@ -2,19 +2,21 @@
 
 namespace Drutiny\Bulk\EventDispatcher;
 
-use Psr\Container\ContainerInterface;
+use Monolog\Handler\AbstractHandler;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\EventDispatcher\GenericEvent;
 
 class BulkEventSubscriber implements EventSubscriberInterface {
 
-    public function __construct(protected ContainerInterface $container)
-    {
-        
+    public function __construct(
+        #[Autowire(service: 'bulk.logger.logfile')]
+        protected AbstractHandler $logfile,
+    ) {
     }
 
-    public static function getSubscribedEvents() {
+    public static function getSubscribedEvents(): array {
         return [
             'command.run' => 'commandRun',
         ];
@@ -26,16 +28,16 @@ class BulkEventSubscriber implements EventSubscriberInterface {
     public function commandRun(GenericEvent $event) {
         switch ($event->getArgument('output')->getVerbosity()) {
             case OutputInterface::VERBOSITY_VERBOSE:
-              $this->container->get('bulk.logger.logfile')->setLevel('NOTICE');
+              $this->logfile->setLevel('NOTICE');
               break;
             case OutputInterface::VERBOSITY_VERY_VERBOSE:
-              $this->container->get('bulk.logger.logfile')->setLevel('INFO');
+              $this->logfile->setLevel('INFO');
               break;
             case OutputInterface::VERBOSITY_DEBUG:
-              $this->container->get('bulk.logger.logfile')->setLevel('DEBUG');
+              $this->logfile->setLevel('DEBUG');
               break;
             default:
-              $this->container->get('bulk.logger.logfile')->setLevel('WARNING');
+              $this->logfile->setLevel('WARNING');
               break;
           }
     }

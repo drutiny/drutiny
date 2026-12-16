@@ -2,6 +2,7 @@
 
 namespace Drutiny\Cloudflare\Audit;
 
+use Drutiny\Attribute\UseService;
 use Drutiny\Audit\AbstractAnalysis;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
@@ -13,6 +14,7 @@ use Symfony\Component\Yaml\Yaml;
  *  description = "A keyed list of actions the page rule that don't match the values set in the settings parameter.",
  * )
  */
+#[UseService(id: 'cloudflare.api', method: 'setCloudflareApi')]
 class ZoneAnalysis extends AbstractAnalysis
 {
     use ApiEnabledAuditTrait;

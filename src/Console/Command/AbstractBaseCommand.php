@@ -17,6 +17,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * This command helps auto-instansiate typed properties with
  * the service container.
+ *
+ * @deprecated Use constructor injection and extend Symfony's Command instead.
  */
 abstract class AbstractBaseCommand extends Command
 {

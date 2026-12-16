@@ -4,8 +4,11 @@ services:
     autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
     public: true
 
+  # Lazy so audits can be constructed when the cloudflare:api plugin is not
+  # set up; the plugin error surfaces on first API use.
   cloudflare.api:
     class: Drutiny\Cloudflare\Client
+    lazy: true
 
   Drutiny\Cloudflare\Client:
     

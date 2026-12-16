@@ -5,15 +5,22 @@ namespace DrutinyTests;
 use Drutiny\Attribute\UseService;
 use Drutiny\Audit;
 use Drutiny\Audit\AbstractComparison;
+use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Audit\Drupal\ModuleUpdateAnalysis;
 use Drutiny\AuditFactory;
+use Drutiny\Cloudflare\Audit\ApiEnabledAudit;
+use Drutiny\Cloudflare\Audit\ApiEnabledAuditTrait;
+use Drutiny\Cloudflare\Client as CloudflareClient;
 use Drutiny\Http\Audit\Http;
+use Drutiny\Http\Audit\HttpTrait;
 use Drutiny\Http\Client;
 use Drutiny\Sandbox\Sandbox;
 use Drutiny\Settings;
 use Drutiny\Target\TargetFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
 use ReflectionProperty;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -34,6 +41,34 @@ class ComparisonAuditFixture extends AbstractComparison
 }
 
 class HttpAuditFixture extends Http
+{
+    public function audit(Sandbox $sandbox)
+    {
+        return true;
+    }
+}
+
+class HttpTraitWithoutServiceFixture extends Audit
+{
+    use HttpTrait;
+
+    public function audit(Sandbox $sandbox)
+    {
+        return $this->getHttpClientFactory();
+    }
+}
+
+class CloudflareTraitWithoutServiceFixture extends Audit
+{
+    use ApiEnabledAuditTrait;
+
+    public function audit(Sandbox $sandbox)
+    {
+        return $this->api();
+    }
+}
+
+class CloudflareAuditFixture extends ApiEnabledAudit
 {
     public function audit(Sandbox $sandbox)
     {
@@ -86,6 +121,53 @@ class AuditServiceAccessTest extends KernelTestCase
             $client = (new ReflectionProperty($audit, 'httpClientFactory'))->getValue($audit);
             $this->assertInstanceOf(Client::class, $client, $class);
         }
+    }
+
+    public function testCloudflareAuditsReceiveALazyApiClient(): void
+    {
+        $audit = $this->container->get(AuditFactory::class)->mock(CloudflareAuditFixture::class);
+        $client = (new ReflectionProperty($audit, 'cloudflareApi'))->getValue($audit);
+
+        $this->assertInstanceOf(CloudflareClient::class, $client);
+        // The plugin may not be set up, so the client must not be built until used.
+        $this->assertTrue((new ReflectionClass($client))->isUninitializedLazyObject($client));
+    }
+
+    public function testCloudflareTraitUsersDeclareTheApiService(): void
+    {
+        $files = (new Finder())->in(dirname(__DIR__, 2) . '/packages/cloudflare/src/Audit')->name('*.php')->contains('use ApiEnabledAuditTrait;');
+        $this->assertNotEmpty(iterator_to_array($files));
+        foreach ($files as $file) {
+            $class = 'Drutiny\\Cloudflare\\Audit\\' . $file->getBasename('.php');
+            $services = array_map(fn ($attribute) => $attribute->newInstance(), (new ReflectionClass($class))->getAttributes(UseService::class));
+            $this->assertContainsEquals(new UseService('cloudflare.api', 'setCloudflareApi'), $services, $class);
+        }
+    }
+
+    #[DataProvider('traitsWithoutServices')]
+    public function testTraitsRequireUseServiceOnTheClass(string $class, string $attribute): void
+    {
+        $audit = $this->container->get(AuditFactory::class)->mock($class);
+
+        $this->expectException(ServiceNotInjectedException::class);
+        $this->expectExceptionMessage("Add $attribute to $class.");
+        $audit->audit(new Sandbox($audit));
+    }
+
+    public static function traitsWithoutServices(): iterable
+    {
+        yield 'http' => [HttpTraitWithoutServiceFixture::class, "#[UseService(id: 'http.client', method: 'setHttpClientFactory')]"];
+        yield 'cloudflare' => [CloudflareTraitWithoutServiceFixture::class, "#[UseService(id: 'cloudflare.api', method: 'setCloudflareApi')]"];
+    }
+
+    public function testWithPolicyRequiresInjectedFactories(): void
+    {
+        $audit = (new ReflectionClass(WithPolicyAuditFixture::class))->newInstanceWithoutConstructor();
+        (new ReflectionProperty(Audit::class, 'logger'))->setValue($audit, new \Psr\Log\NullLogger());
+
+        $this->expectException(ServiceNotInjectedException::class);
+        $this->expectExceptionMessage("#[UseService(id: 'policy.factory', method: 'setPolicyFactory')]");
+        $audit->withPolicy('Test:Pass');
     }
 
     public function testWithPolicyAuditsTheNamedPolicyAgainstTheCurrentTarget(): void

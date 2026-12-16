@@ -6,11 +6,13 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Drutiny\Attribute\Deprecated;
+use Drutiny\Attribute\UseService;
 use Drutiny\Attribute\Parameter;
 use Drutiny\Attribute\Type;
 use Drutiny\Audit\AuditInterface;
 use Drutiny\Audit\AuditValidationException;
 use Drutiny\Audit\Exception\AuditException;
+use Drutiny\Audit\Exception\ServiceNotInjectedException;
 use Drutiny\Audit\InputDefinition;
 use Drutiny\Audit\SyntaxProcessor;
 use Drutiny\AuditResponse\AuditResponse;
@@ -44,10 +46,14 @@ use Twig\Error\RuntimeError;
 /**
  * Base class for Audit.
  */
+#[UseService(id: AuditFactory::class, method: 'setAuditFactory')]
+#[UseService(id: 'policy.factory', method: 'setPolicyFactory')]
 abstract class Audit implements AuditInterface
 {
     use ReportingPeriodTrait;
     
+    private ?AuditFactory $auditFactory = null;
+    private ?PolicyFactory $policyFactory = null;
     protected DataBag $dataBag;
     protected Policy $policy;
     private InputDefinition $definition;
@@ -385,13 +391,20 @@ abstract class Audit implements AuditInterface
     public function withPolicy(string $policy_name): AuditResponse
     {
         $this->logger->debug("->withPolicy($policy_name)");
-        $policy = $this->container
-            ->get('policy.factory')
-            ->loadPolicyByName($policy_name);
-        return $this->container
-            ->get(AuditFactory::class)
-            ->get($policy, $this->target)
-            ->execute($policy);
+        $policyFactory = $this->policyFactory ?? throw ServiceNotInjectedException::create($this, 'policy.factory', 'setPolicyFactory');
+        $auditFactory = $this->auditFactory ?? throw ServiceNotInjectedException::create($this, AuditFactory::class, 'setAuditFactory');
+        $policy = $policyFactory->loadPolicyByName($policy_name);
+        return $auditFactory->get($policy, $this->target)->execute($policy);
+    }
+
+    public function setAuditFactory(AuditFactory $auditFactory): void
+    {
+        $this->auditFactory = $auditFactory;
+    }
+
+    public function setPolicyFactory(PolicyFactory $policyFactory): void
+    {
+        $this->policyFactory = $policyFactory;
     }
 
     /**

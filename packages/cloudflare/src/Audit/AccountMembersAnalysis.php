@@ -2,6 +2,7 @@
 
 namespace Drutiny\Cloudflare\Audit;
 
+use Drutiny\Attribute\UseService;
 use Drutiny\Cloudflare\Client;
 use Drutiny\Audit;
 use Drutiny\Sandbox\Sandbox;
@@ -15,6 +16,7 @@ use Drutiny\Audit\AbstractAnalysis;
  *  description = "A keyed list of settings for a rule.",
  * )
  */
+#[UseService(id: 'cloudflare.api', method: 'setCloudflareApi')]
 class AccountMembersAnalysis extends AbstractAnalysis
 {
     use ApiEnabledAuditTrait;

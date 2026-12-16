@@ -95,9 +95,5 @@ class ModernCommandIntegrationTest extends KernelTestCase
         $manager = $this->container->get(UpdateManager::class);
 
         $this->assertInstanceOf(UpdateManager::class, $manager);
-        $this->assertInstanceOf(
-            UpdateManager::class,
-            UpdateManager::create($this->container, $this->container->get('plugingithub'))
-        );
     }
 }
