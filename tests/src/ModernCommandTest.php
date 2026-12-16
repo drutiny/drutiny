@@ -13,7 +13,6 @@ use Psr\Container\ContainerInterface;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
@@ -64,11 +63,11 @@ class ModernCommandTest extends TestCase
     #[DataProvider('cacheOptions')]
     public function testCacheClearUsesInjectedServices(bool $twigOnly): void
     {
-        $settings = new Settings(new Container(new ParameterBag([
+        $settings = new Settings(new ParameterBag([
             'cache.registry' => ['test.cache'],
             'source.cache.registry' => [],
             'twig.cache' => sys_get_temp_dir() . '/drutiny-missing-' . bin2hex(random_bytes(12)),
-        ])));
+        ]));
         $cache = $this->createMock(AdapterInterface::class);
         $cache->expects($twigOnly ? $this->never() : $this->once())->method('clear')->willReturn(true);
         $container = $this->createMock(ContainerInterface::class);

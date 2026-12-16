@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dc0433b9ab2e516150e22206d6e651cb",
+    "content-hash": "431cc96ecdeeea4e4e27dab72f3d9c0f",
     "packages": [
         {
             "name": "cebe/php-openapi",

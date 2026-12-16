@@ -42,7 +42,8 @@
         "twig/markdown-extra": "^3.0",
         "twig/string-extra": "^3.0",
         "twig/twig": "^3.3.8",
-        "league/commonmark": "^2.6"
+        "league/commonmark": "^2.6",
+        "symfony/deprecation-contracts": "^3.8"
     },
     "conflict": {
       "drutiny/http": "*",

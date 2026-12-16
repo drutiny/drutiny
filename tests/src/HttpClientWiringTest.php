@@ -14,7 +14,6 @@ use Monolog\Logger;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
-use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
@@ -50,9 +49,9 @@ class HttpClientWiringTest extends KernelTestCase
         ));
         $container->compile();
 
-        $settings = new Settings(new Container(new ParameterBag([
+        $settings = new Settings(new ParameterBag([
             'http.middleware.registry' => $container->getParameter('http.middleware.registry'),
-        ])));
+        ]));
         $handler = new TestHandler();
         $logger = new Logger('http-test', [$handler]);
         $container->set(Settings::class, $settings);
