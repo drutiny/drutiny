@@ -1,8 +1,6 @@
-# This file is the entry point to configure your own services.
-# Files in the packages/ subdirectory configure your dependencies.
-
-# Put parameters here that don't need to change on each machine where the app is deployed
-# https://symfony.com/doc/current/best_practices/configuration.html#application-related-configuration
+# Core Drutiny parameters and services. Extensions, packages/* and user config
+# (drutiny.yml in ~/.drutiny or the working directory) can override them.
+# drutiny.<environment>.yml takes precedence over this file.
 parameters:
   name: Drutiny
   drutiny_config_dir: '%user_home_dir%/.drutiny'
@@ -20,7 +18,6 @@ parameters:
   config.local: '%drutiny_config_dir%/config.yml'
   config.credentials: '%drutiny_config_dir%/.credentials.yml'
   state.filepath: '%drutiny_config_dir%/state.yml'
-  config.old_path: '%drutiny_config_dir%/.drutiny_creds.yml'
   log.directory: '%drutiny_config_dir%/logs'
   log.name: drutiny
   log.filepath: '%log.directory%/%log.name%.log'
@@ -121,9 +118,6 @@ services:
       tags: ['source.cache', 'cache']
       arguments: ['profile.store', '%sources.ttl%', '%profile.sources.fs%']
 
-    yaml:
-      class: Symfony\Component\Yaml\Yaml
-
     # Parse a local config file to use as config overrides for the local
     # instance of drutiny.
     config:
@@ -155,9 +149,6 @@ services:
       tags: [twig.runtime]
     Drutiny\Audit\SyntaxProcessor:
     Drutiny\Event\EventSubscriber:
-
-    # A factory class for producing a reporting format instance.
-    Drutiny\Report\FormatFactory:
 
     # The Drutiny Guzzle HTTP factory.
     http.client:
@@ -425,7 +416,7 @@ services:
     Drutiny\:
         resource: 'src/*'
         exclude:
-          - 'src/{ExpressionFunction,DependencyInjection,Entity,Migrations,Tests,Kernel.php}'
+          - 'src/{DependencyInjection,Entity,Kernel.php}'
           # Exclude audit classes from dependency injection. See Drutiny\AuditFactory.
           - src/Audit/*
           - src/Http/Audit/*
@@ -435,12 +426,10 @@ services:
           - src/Policy/Compatibility/*
           - src/Profile.php
           - src/Config/Config.*
-          - src/Report/Backport/*
           - src/Event/*
           - src/Upgrade/*
           - src/*/*{Exception.php}
           - src/Sandbox/{Sandbox.php}
-          - src/Report/Format/Menu/*
           # Instantiated per plugin collection by AddPluginCommandsPass.
           - src/Console/Command/PluginCollectionActionCommand.php
           - src/functions.php
@@ -462,14 +451,10 @@ services:
     Drutiny\Console\Application:
       public: true
 
+    # Replaces the unconfigurable definition the Drutiny\ resource creates for
+    # this class, so autowiring ConfigFile gets the local config file.
     Drutiny\Config\ConfigFile:
       alias: config
-
-    Drutiny\Assessment:
-      shared: false
-
-    assessment:
-      alias: Drutiny\Assessment
 
     Symfony\Contracts\Cache\CacheInterface:
       alias: 'cache.global'
@@ -497,9 +482,6 @@ services:
       class: Symfony\Component\Console\Output\OutputInterface
       factory: ['@Symfony\Component\Console\Output\ConsoleOutput', getErrorOutput]
 
-    progress_bar:
-      alias: Symfony\Component\Console\Helper\ProgressBar
-
     Symfony\Component\Console\Helper\ProgressBar:
       arguments:
         - '@progress_bar_output'
@@ -513,9 +495,6 @@ services:
 
     Symfony\Component\Console\Style\SymfonyStyle:
     Symfony\Component\Console\Terminal:
-
-    style:
-      alias: Symfony\Component\Console\Style\SymfonyStyle
 
     Symfony\Component\EventDispatcher\EventDispatcher:
       alias: event_dispatcher
@@ -533,10 +512,6 @@ services:
     Twig\Extra\Markdown\MarkdownExtension:
     Twig\Extra\Markdown\MarkdownInterface:
       class: Drutiny\Report\Format\LeagueMarkdown\LeagueMarkdown
-      # class: Twig\Extra\Markdown\ErusevMarkdown
-    Parsedown:
-      class: Drutiny\Report\Format\MarkdownHelper
-      deprecated: ~
 
     # CommonMark configuration
     League\CommonMark\ConverterInterface:
@@ -554,8 +529,6 @@ services:
               scope: ['Drutiny\Report\Format\LeagueMarkdown\LeagueMarkdown', 'tableCellScopeAttribute']
             League\CommonMark\Extension\Table\TableRow:
               class: ['Drutiny\Report\Format\LeagueMarkdown\LeagueMarkdown', 'tableRowClassAttribute']
-            # League\CommonMark\Extension\Table\TableSection:
-            #   class: ['Drutiny\Report\Format\LeagueMarkdown\LeagueMarkdown', 'tableSectionClassAttribute']
       calls:
         - ['addExtension', ['@League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension']]
         - ['addExtension', ['@League\CommonMark\Extension\DefaultAttributes\DefaultAttributesExtension']]

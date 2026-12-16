@@ -125,6 +125,10 @@ for the full migration inventory.
   it by name. `policy.factory` and `profile.factory` are aliases of
   `Drutiny\PolicyFactory` and `Drutiny\ProfileFactory`, so audits and
   commands share one factory instance.
+- Unused service IDs are removed: `yaml`, `assessment`, `Drutiny\Assessment`,
+  `Drutiny\Entity\DataBag`, `Parsedown` (deprecated), `progress_bar` and
+  `style`. Reference the class instead.
+  The unused `config.old_path` parameter is removed.
 
 ### Deprecated
 

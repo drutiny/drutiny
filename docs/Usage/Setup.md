@@ -41,7 +41,6 @@ cache.directory    | '%drutiny_config_dir%/cache'              | Where to store 
 cache.ttl          | 3600                                      | TTL For cached items
 config.local       | '%drutiny_config_dir%/config.yml'         | Where config is stored
 config.credentials | '%drutiny_config_dir%/.credentials.yml'   | Where credentials are stored
-config.old_path    | '%drutiny_config_dir%/.drutiny_creds.yml' | The location for drutiny 2.x credentials.
 log.directory      | '%user_home_dir%/.drutiny/logs'           | Where the logs from drutiny are written too.
 log.name           | drutiny                                   | The namespace for the logs
 log.filepath       | '%log.directory%/%log.name%.log'          | The filepath of for the log file
