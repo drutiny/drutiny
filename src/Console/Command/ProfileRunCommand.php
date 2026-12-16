@@ -345,10 +345,10 @@ class ProfileRunCommand extends DrutinyBaseCommand
 
     /**
      * Get the exit code for a report based on its type and severity.
-     * 
+     *
      * Dependency failures are encoded as: DEPENDENCY_FAILURE_BASE + severity_weight
      * Regular assessment failures return the severity weight directly.
-     * 
+     *
      * @param Report $report The report to get exit code for
      * @return int The exit code
      */

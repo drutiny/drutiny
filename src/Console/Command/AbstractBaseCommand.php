@@ -18,7 +18,8 @@ abstract class AbstractBaseCommand extends Command
 {
     public function __construct(mixed ...$arguments)
     {
-        throw new LogicException(sprintf(<<<'MESSAGE'
+        throw new LogicException(sprintf(
+            <<<'MESSAGE'
             %s extends %s, which was removed in drutiny/drutiny 4.0. To migrate:
               1. Extend %s instead.
               2. Inject services through the constructor instead of typed properties or #[Autoload]. Use #[Autowire(service: 'service.id')] for services that are not autowirable by type, then call parent::__construct().

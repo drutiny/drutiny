@@ -66,8 +66,7 @@ class UpdateManager
         DrutinyPlugin $plugin,
         LoggerInterface $logger,
         Client $httpClient,
-    ): self
-    {
+    ): self {
         $composer_json = json_decode(file_get_contents(DRUTINY_LIB . '/composer.json'), true);
 
         return new static(

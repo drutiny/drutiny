@@ -80,7 +80,9 @@ class ModernCommandTest extends TestCase
         global $kernel;
         $originalKernel = $kernel ?? null;
         $kernel = new class {
-            public function refresh(): void {}
+            public function refresh(): void
+            {
+            }
         };
         try {
             $this->assertSame(Command::SUCCESS, $tester->execute($twigOnly ? ['--twig-only' => true] : []));
