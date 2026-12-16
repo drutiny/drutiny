@@ -34,9 +34,18 @@ class FilesystemStore implements StoreInterface
             $directory = $format->getWriteableDirectory();
         }
 
+        if ($directory !== '' && !is_dir($directory) && !@mkdir($directory, 0777, true) && !is_dir($directory)) {
+            throw new \RuntimeException("Unable to create report directory: $directory");
+        }
+
         $filepath = $directory . '/' . $render->name . '.' . $ext;
 
-        $stream = new StreamOutput(fopen($filepath, 'w'));
+        $handle = @fopen($filepath, 'w');
+        if ($handle === false) {
+            throw new \RuntimeException("Unable to open $filepath for writing.");
+        }
+
+        $stream = new StreamOutput($handle);
         $stream->write((string) $render);
       
         $this->logger->info("Written $filepath.");

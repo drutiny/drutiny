@@ -173,6 +173,24 @@ class ApplicationTest extends KernelTestCase
         $this->assertIsArray(json_decode($payload, true));
     }
 
+    public function testProfileRunCreatesMissingReportDir(): void
+    {
+        $reportDir = $this->testTmpDir . '/missing/nested';
+        $input = new ArrayInput([
+            'command' => 'profile:run',
+            'profile' => 'test',
+            'target' => 'none:none',
+            '--no-interaction' => null,
+            '--format' => ['json'],
+            '--report-dir' => $reportDir,
+        ]);
+
+        $code = $this->application->run($input, $this->output);
+
+        $this->assertSame(0, $code, $this->output->fetch());
+        $this->assertNotEmpty(glob($reportDir . '/*.json'));
+    }
+
   /**
    * @coverage Drutiny\Console\Command\ProfileListCommand
    */
