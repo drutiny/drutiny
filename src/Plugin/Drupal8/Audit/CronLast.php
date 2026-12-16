@@ -18,9 +18,7 @@ class CronLast extends Audit
     {
 
         try {
-            $last = $sandbox->drush([
-            'format' => 'json'
-            ])->stateGet('system.cron_last');
+            $last = $this->target->getService('drush')->stateGet('system.cron_last', ['format' => 'json'])->run(fn ($output) => json_decode($output, true));
             $last = is_array($last) ? $last['system.cron_last'] : $last;
         } catch (DrushFormatException $e) {
             return false;

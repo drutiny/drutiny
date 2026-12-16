@@ -33,7 +33,7 @@ class EntityReferenceAutocomplete extends Audit
 
     protected function requireEntityReference(Sandbox $sandbox)
     {
-        return $sandbox->drush()->moduleEnabled('entityreference');
+        return $this->target->getService('drush')->moduleEnabled('entityreference')->run(fn ($output) => explode(PHP_EOL, $output));
     }
 
   /**
@@ -47,7 +47,7 @@ class EntityReferenceAutocomplete extends Audit
     public function audit(Sandbox $sandbox)
     {
 
-        $errors = $sandbox->drush()->evaluate(function () {
+        $errors = $this->target->getService('drush')->evaluate(function () {
             $results = db_query("SELECT fc.field_name, fc.data as field_info, fci.data as field_instance_info
         FROM {field_config} fc
         JOIN {field_config_instance} fci ON fc.id = fci.field_id
@@ -101,7 +101,7 @@ class EntityReferenceAutocomplete extends Audit
                 }
             }
             return $errors;
-        });
+        })->run(fn ($output) => explode(PHP_EOL, $output));
 
         $sandbox->setParameter('errors', $errors);
         $sandbox->setParameter('errors_count', count($errors));

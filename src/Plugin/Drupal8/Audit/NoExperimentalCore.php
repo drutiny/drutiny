@@ -17,11 +17,7 @@ class NoExperimentalCore extends Audit
     public function audit(Sandbox $sandbox)
     {
 
-        $info = $sandbox->drush([
-        'format' => 'json',
-        'status' => 'Enabled',
-        'core',
-        ])->pmList();
+        $info = $this->target->getService('drush')->pmList(['format' => 'json', 'status' => 'Enabled', 'core' => true])->run(fn ($output) => json_decode($output, true));
 
         $info = array_filter($info, function ($package) {
             return strpos(strtolower($package['package']), 'experimental') !== false;

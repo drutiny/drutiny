@@ -16,7 +16,7 @@ class ViewsCache extends Audit
    */
     public function audit(Sandbox $sandbox)
     {
-        $views = $sandbox->drush()->evaluate(function () {
+        $views = $this->target->getService('drush')->evaluate(function () {
             $bad_views = [];
             foreach (views_get_all_views() as $view_name => $view) {
                 foreach ($view->display as $display_name => $display) {
@@ -31,7 +31,7 @@ class ViewsCache extends Audit
                 }
             }
             return $bad_views;
-        });
+        })->run(fn ($output) => explode(PHP_EOL, $output));
 
         if (empty($views)) {
             return true;

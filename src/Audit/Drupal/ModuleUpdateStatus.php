@@ -22,7 +22,7 @@ class ModuleUpdateStatus extends Audit
    */
     public function audit(Sandbox $sandbox)
     {
-        $output = $sandbox->drush()->pmUpdatestatus('--format=json');
+        $output = $this->target->getService('drush')->pmUpdatestatus('--format=json')->run(fn ($output) => json_decode($output, true));
         $lines = explode(PHP_EOL, $output);
         $lines = array_map('trim', $lines);
 

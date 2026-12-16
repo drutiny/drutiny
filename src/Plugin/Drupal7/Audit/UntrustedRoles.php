@@ -20,7 +20,7 @@ class UntrustedRoles extends Audit
 
     public function audit(Sandbox $sandbox)
     {
-        $rows = $sandbox->drush()->evaluate(function ($roles) {
+        $rows = $this->target->getService('drush')->evaluate(function ($roles) {
             $rows = [];
             $all_roles = user_roles();
             $untrusted_roles = array_intersect($all_roles, $roles);
@@ -52,7 +52,7 @@ class UntrustedRoles extends Audit
             return $rows;
         }, [
         'roles' => $sandbox->getParameter('untrusted_roles')
-        ]);
+        ])->run(fn ($output) => explode(PHP_EOL, $output));
 
         $sandbox->setParameter('rows', $rows);
 

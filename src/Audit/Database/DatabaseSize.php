@@ -43,8 +43,7 @@ class DatabaseSize extends Audit
    */
     public function audit(Sandbox $sandbox)
     {
-        $stat = $sandbox->drush(['format' => 'json'])
-        ->status();
+        $stat = $this->target->getService('drush')->status(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
 
         $name = $stat['db-name'];
         $sql = "SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 1) 'DB Size in MB'
@@ -52,7 +51,7 @@ class DatabaseSize extends Audit
             WHERE table_schema='{$name}'
             GROUP BY table_schema;";
 
-        $resultLines = $sandbox->drush()->sqlq($sql);
+        $resultLines = $this->target->getService('drush')->sqlq($sql)->run(fn ($output) => explode(PHP_EOL, $output));
         $resultLines = array_filter($resultLines, function ($line) {
             return $line !== 'DB Size in MB';
         });

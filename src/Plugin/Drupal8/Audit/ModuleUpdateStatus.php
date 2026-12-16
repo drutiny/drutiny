@@ -24,7 +24,7 @@ class ModuleUpdateStatus extends Audit
     public function audit(Sandbox $sandbox)
     {
         try {
-            $output = $sandbox->drush()->pmSecurity('--format=json');
+            $output = $this->target->getService('drush')->pmSecurity('--format=json')->run(fn ($output) => json_decode($output, true));
         } catch (DrushFormatException $e) {
             if (!$output = json_decode($e->getOutput(), true)) {
                 throw $e;

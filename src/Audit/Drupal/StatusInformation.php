@@ -23,7 +23,7 @@ class StatusInformation extends Audit
      */
     public function audit(Sandbox $sandbox)
     {
-        $stat = $sandbox->drush(['format' => 'json'])->status();
+        $stat = $this->target->getService('drush')->status(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
         $sandbox->setParameter('status', $stat);
 
         return Audit::NOTICE;

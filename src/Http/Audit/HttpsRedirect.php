@@ -12,7 +12,7 @@ class HttpsRedirect extends Http
    */
     public function audit(Sandbox $sandbox)
     {
-        $url = $sandbox->getParameter('url', $uri = $sandbox->getTarget()->uri());
+        $url = $sandbox->getParameter('url', $uri = $this->target->uri());
         $url = strtr($url, [
         'https://' => 'http://',
         ]);

@@ -27,7 +27,7 @@ class ModuleDisabled extends Audit
         $module = $sandbox->getParameter('module');
 
         try {
-            $info = $sandbox->drush(['format' => 'json'])->pmList();
+            $info = $this->target->getService('drush')->pmList(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
         } catch (DrushFormatException $e) {
             return strpos($e->getOutput(), $module . ' was not found.') !== false;
         }

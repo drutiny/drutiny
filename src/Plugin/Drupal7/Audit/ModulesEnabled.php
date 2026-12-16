@@ -30,7 +30,7 @@ class ModulesEnabled extends Audit
         $notEnabled = [];
         foreach ($modules as $moduleName) {
             try {
-                if (!$sandbox->drush()->moduleEnabled($moduleName)) {
+                if (!$this->target->getService('drush')->moduleEnabled($moduleName)->run(fn ($output) => explode(PHP_EOL, $output))) {
                     throw new \Exception($moduleName);
                 }
             } catch (\Exception $e) {

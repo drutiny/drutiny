@@ -16,9 +16,9 @@ class NoAdministrators extends Audit
    */
     public function audit(Sandbox $sandbox)
     {
-        $variable = $sandbox->drush(['format' => 'json'])->vget('user_admin_role');
+        $variable = $this->target->getService('drush')->vget('user_admin_role', ['format' => 'json'])->run(fn ($output) => json_decode($output, true));
         $admin_rid = (int) $variable['user_admin_role'];
-        $role_list = $sandbox->drush(['format' => 'json'])->roleList();
+        $role_list = $this->target->getService('drush')->roleList(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
 
         $roles = [];
         foreach ($role_list as $role) {
@@ -42,11 +42,10 @@ class NoAdministrators extends Audit
             return;
         }
 
-        $rows = $sandbox->drush()
-        ->sqlQuery("SELECT CONCAT(ur.uid, ',', u.name)
+        $rows = $this->target->getService('drush')->sqlQuery("SELECT CONCAT(ur.uid, ',', u.name)
       FROM {users_roles} ur
       LEFT JOIN {users} u ON ur.uid = u.uid
-      WHERE ur.uid > 1 AND ur.rid IN (" . implode(',', array_keys($roles)) . ");");
+      WHERE ur.uid > 1 AND ur.rid IN (" . implode(',', array_keys($roles)) . ");")->run(fn ($output) => explode(PHP_EOL, $output));
 
       // Remove blank rows.
         $rows = array_filter($rows);

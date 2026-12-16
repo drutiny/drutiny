@@ -26,7 +26,7 @@ class CronHasRun extends Audit
     {
 
         try {
-            $timestamp = $sandbox->drush(['format' => 'json'])->stateGet('system.cron_last');
+            $timestamp = $this->target->getService('drush')->stateGet('system.cron_last', ['format' => 'json'])->run(fn ($output) => json_decode($output, true));
             $timestamp = is_array($timestamp) ? $timestamp['system.cron_last'] : $timestamp;
         } catch (\Exception $e) {
             return false;

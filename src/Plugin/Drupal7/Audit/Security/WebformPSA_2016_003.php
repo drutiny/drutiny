@@ -24,7 +24,7 @@ class WebformPSA_2016_003 extends ModuleEnabled
 
       // Look for NFL uploads.
       // See https://www.drupal.org/forum/newsletters/security-public-service-announcements/2016-10-10/drupal-file-upload-by-anonymous
-        $output = $sandbox->drush()->sqlq("SELECT filename FROM {file_managed} WHERE UPPER(filename) LIKE '%NFL%' AND status = 0;");
+        $output = $this->target->getService('drush')->sqlq("SELECT filename FROM {file_managed} WHERE UPPER(filename) LIKE '%NFL%' AND status = 0;")->run(fn ($output) => explode(PHP_EOL, $output));
 
         if (empty($output)) {
             $number_of_silly_uploads = 0;

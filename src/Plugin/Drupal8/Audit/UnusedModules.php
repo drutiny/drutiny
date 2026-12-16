@@ -19,7 +19,7 @@ class UnusedModules extends Audit
     {
 
         try {
-            $list = $sandbox->drush(['format' => 'json', 'no-core'])->pmList();
+            $list = $this->target->getService('drush')->pmList(['format' => 'json', 'no-core' => true])->run(fn ($output) => json_decode($output, true));
         } catch (DrushFormatException $e) {
             return false;
         }

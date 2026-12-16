@@ -49,7 +49,7 @@ class SettingCompare extends AbstractComparison
         $key = $this->getParameter('key');
         $value = $this->getParameter('value');
 
-        $drush = $this->getTarget()->getService('drush');
+        $drush = $this->target->getService('drush');
         $settings = $drush->runtime(function () {
             return \Drupal\Core\Site\Settings::getAll();
         });
@@ -62,7 +62,7 @@ class SettingCompare extends AbstractComparison
 
         while ($k = array_shift($keys)) {
             if (!isset($settings[$k])) {
-                $sandbox->logger()->info("Could not find '$k' value in $key. No such setting exists.");
+                $this->logger->info("Could not find '$k' value in $key. No such setting exists.");
                 return false;
             }
             $settings = $settings[$k];

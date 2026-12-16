@@ -62,7 +62,7 @@ class CodeScan extends Audit
     public function audit(Sandbox $sandbox)
     {
         $directory = $this->getParameter('directory', '%root');
-        $stat = $sandbox->drush(['format' => 'json'])->status();
+        $stat = $this->target->getService('drush')->status(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
 
         // Backwards compatibility. %paths is no longer present since Drush 8.
         if (!isset($stat['%paths'])) {
@@ -106,7 +106,7 @@ class CodeScan extends Audit
 
 
         $command = implode(' ', $command);
-        $sandbox->logger()->info('[' . __CLASS__ . '] ' . $command);
+        $this->logger->info('[' . __CLASS__ . '] ' . $command);
         $output = $this->target->execute(Process::fromShellCommandline($command));
 
         if (empty($output)) {

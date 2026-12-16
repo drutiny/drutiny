@@ -19,9 +19,7 @@ class CronLast extends Audit
     {
 
         try {
-            $vars = $sandbox->drush([
-            'format' => 'json'
-            ])->variableGet();
+            $vars = $this->target->getService('drush')->variableGet(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
 
             if (!isset($vars['cron_last'])) {
                   return false;

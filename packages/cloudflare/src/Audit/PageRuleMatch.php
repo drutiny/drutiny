@@ -119,7 +119,7 @@ class PageRuleMatch extends ApiEnabledAudit {
       return ['id' => $key, 'value' => $value];
     }, array_keys($settings), array_values($settings)));
 
-    $sandbox->logger()->info(__CLASS__ . PHP_EOL . Yaml::dump(['parameters' => $this->getParameterTokens()], 6));
+    $this->logger->info(__CLASS__ . PHP_EOL . Yaml::dump(['parameters' => $this->getParameterTokens()], 6));
 
     return empty($invalid_actions);
   }

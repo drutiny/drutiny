@@ -50,7 +50,7 @@ class LargeDrupalFiles extends Audit
         $sandbox->setParameter('readable_max_size', $max_size / 1000 / 1000 . ' MB');
         $query = "SELECT fm.uri, fm.filesize, (SELECT COUNT(*) FROM file_usage fu WHERE fu.fid = fm.fid) as 'usage' FROM file_managed fm WHERE fm.filesize >= @size ORDER BY fm.filesize DESC";
         $query = strtr($query, ['@size' => $max_size]);
-        $output = $sandbox->drush()->sqlQuery($query);
+        $output = $this->target->getService('drush')->sqlQuery($query)->run(fn ($output) => explode(PHP_EOL, $output));
 
         if (empty($output)) {
             return true;

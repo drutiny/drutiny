@@ -12,7 +12,6 @@ class Sandbox
 {
     use ParameterTrait;
     use ReportingPeriodTrait;
-    use Drutiny2xBackwardCompatibilityTrait;
 
     protected $target;
     protected $audit;

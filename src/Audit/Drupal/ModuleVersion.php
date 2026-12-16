@@ -27,7 +27,7 @@ class ModuleVersion extends Audit
             throw new \Exception("Comparator method not available: $comparator_method");
         }
 
-        $info = $sandbox->drush(['format' => 'json'])->pmList();
+        $info = $this->target->getService('drush')->pmList(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
 
         if (!isset($info[$module])) {
             return Audit::NOT_APPLICABLE;
@@ -36,7 +36,7 @@ class ModuleVersion extends Audit
         $current_version = strtolower($info[$module]['version']);
         $sandbox->setParameter('current_version', $current_version);
 
-        $sandbox->logger()->info("$comparator_method($current_version, $version)");
+        $this->logger->info("$comparator_method($current_version, $version)");
 
         return call_user_func("Composer\Semver\Comparator::$comparator_method", $current_version, $version);
     }

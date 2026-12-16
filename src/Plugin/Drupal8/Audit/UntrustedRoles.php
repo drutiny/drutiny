@@ -22,7 +22,7 @@ class UntrustedRoles extends Audit
     public function audit(Sandbox $sandbox)
     {
         $roles = $this->getParameter('untrusted_roles');
-        $rows = $this->getTarget()->getService('drush')->runtime(function ($roles) {
+        $rows = $this->target->getService('drush')->runtime(function ($roles) {
           // Load all of Drupal's permissions so that we have access to the
           // "restrict access" property.
             $all_permissions = \Drupal::service('user.permissions')->getPermissions();

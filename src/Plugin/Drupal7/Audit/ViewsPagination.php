@@ -22,7 +22,7 @@ class ViewsPagination extends Audit
    */
     public function audit(Sandbox $sandbox)
     {
-        $views = $sandbox->drush()->evaluate(function ($limit) {
+        $views = $this->target->getService('drush')->evaluate(function ($limit) {
             $bad_views = [];
             foreach (views_get_all_views() as $view_name => $view) {
                 foreach ($view->display as $display_name => $display) {
@@ -32,7 +32,7 @@ class ViewsPagination extends Audit
                 }
             }
             return $bad_views;
-        }, ['limit' => $sandbox->getParameter('limit', 60)]);
+        }, ['limit' => $sandbox->getParameter('limit', 60)])->run(fn ($output) => explode(PHP_EOL, $output));
 
         if (empty($views)) {
             return true;

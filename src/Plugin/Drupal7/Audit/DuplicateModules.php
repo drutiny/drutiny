@@ -6,6 +6,7 @@ use Drutiny\Audit;
 use Drutiny\Policy\Dependency;
 use Drutiny\Sandbox\Sandbox;
 use Symfony\Component\Yaml\Yaml;
+use Symfony\Component\Process\Process;
 
 /**
  * Duplicate modules.
@@ -19,7 +20,7 @@ class DuplicateModules extends Audit
    */
     public function audit(Sandbox $sandbox)
     {
-        $config = $sandbox->drush(['format' => 'json'])->status();
+        $config = $this->target->getService('drush')->status(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
         $docroot = $config['root'];
 
         $command = <<<CMD
@@ -29,7 +30,7 @@ grep -oe '[^/]*\.module' | grep -Ev '^\.module' | cut -d'.' -f1 | sort |\
 uniq -c | sort -nr | awk '{print $2": "$1}'
 CMD;
 
-        $output = $sandbox->exec($command);
+        $output = $this->target->execute(Process::fromShellCommandline($command));
         $duplicateModules = array_filter(Yaml::parse($output), function ($count) {
             return $count > 1;
         });

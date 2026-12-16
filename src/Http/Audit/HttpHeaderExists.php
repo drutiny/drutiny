@@ -48,7 +48,7 @@ class HttpHeaderExists extends Http
             }
             return $has_header;
         } catch (RequestException $e) {
-            $sandbox->logger()->error($e->getMessage());
+            $this->logger->error($e->getMessage());
             $this->set('request_error', $e->getMessage());
         }
         return false;

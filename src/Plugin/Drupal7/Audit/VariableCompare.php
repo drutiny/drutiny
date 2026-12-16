@@ -57,7 +57,7 @@ class VariableCompare extends Audit
 
         if ($required_modules = $sandbox->getParameter('required_modules')) {
             $required_modules = is_array($required_modules) ? $required_modules : [$required_modules];
-            $info = $sandbox->drush(['format' => 'json'])->pmList();
+            $info = $this->target->getService('drush')->pmList(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
             $missing_modules = array_diff($required_modules, array_keys($info));
 
             if (!empty($missing_modules)) {
@@ -66,9 +66,7 @@ class VariableCompare extends Audit
         }
 
         try {
-            $vars = $sandbox->drush([
-            'format' => 'json'
-            ])->variableGet();
+            $vars = $this->target->getService('drush')->variableGet(['format' => 'json'])->run(fn ($output) => json_decode($output, true));
 
             if (!isset($vars[$key])) {
                 throw new DrushFormatException(__CLASS__ . ": $key is not a set variable.", '');
@@ -91,7 +89,7 @@ class VariableCompare extends Audit
         $sandbox->setParameter('reading', $reading);
 
         $comp_type = $sandbox->getParameter('comp_type', '==');
-        $sandbox->logger()->info('Comparative config values: ' . var_export([
+        $this->logger->info('Comparative config values: ' . var_export([
         'reading' => $reading,
         'value' => $value,
         'expression' => 'reading ' . $comp_type . ' value',

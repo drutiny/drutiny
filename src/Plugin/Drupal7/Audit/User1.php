@@ -39,7 +39,7 @@ class User1 extends Audit
     public function audit(Sandbox $sandbox)
     {
       // Get the details for user #1.
-        $user = $sandbox->drush(['format' => 'json'])->userInformation(1);
+        $user = $this->target->getService('drush')->userInformation(1, ['format' => 'json'])->run(fn ($output) => json_decode($output, true));
         $user = (object) array_pop($user);
 
         $errors = [];

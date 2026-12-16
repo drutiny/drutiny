@@ -63,8 +63,8 @@ class LocalCommandOutputAnalysis extends AbstractAnalysis
 
         // Transfer the files from target to local working dir.
         foreach ($this->getParameter('transfer', []) as $filename => $remote_filepath) {
-            $this->getLogger()->debug("Downloading $remote_filepath to $working_dir/$filename");
-            $this->getTarget()->downloadFile(
+            $this->logger->debug("Downloading $remote_filepath to $working_dir/$filename");
+            $this->target->downloadFile(
             // Remote location
                 $this->interpolate($remote_filepath),
                 // Local location
@@ -75,7 +75,7 @@ class LocalCommandOutputAnalysis extends AbstractAnalysis
         // Execute the commands
         $command_outputs = [];
         foreach ($this->getParameter('commands') as $variable_name => $command) {
-            $command_outputs[$variable_name] = $this->getTarget()
+            $command_outputs[$variable_name] = $this->target
             ->getService('local')
             ->run($this->interpolate($command));
 

@@ -511,26 +511,6 @@ abstract class Audit implements AuditInterface
         return $this->dataBag->get($name);
     }
 
-    /**
-     * Used to provide target to deprecated Sandbox object.
-     *
-     * @deprecated
-     */
-    public function getTarget(): TargetInterface
-    {
-        return $this->target;
-    }
-
-    /**
-     * Used to provide logger to deprecated Sandbox object.
-     *
-     * @deprecated
-     */
-    public function getLogger(): LoggerInterface
-    {
-        return $this->logger;
-    }
-
     public function getDefinition():InputDefinition
     {
         return $this->definition;

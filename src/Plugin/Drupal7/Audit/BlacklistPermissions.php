@@ -34,14 +34,14 @@ class BlacklistPermissions extends Audit
         }
 
       // We don't care about the 'administrator' role having access.
-        $variable = $sandbox->drush(['format' => 'json'])->variableGet('user_admin_role');
+        $variable = $this->target->getService('drush')->variableGet('user_admin_role', ['format' => 'json'])->run(fn ($output) => json_decode($output, true));
         $user_admin_role = $variable['user_admin_role'];
 
         try {
-            $output = $sandbox->drush()->sqlQuery('SELECT r.rid, r.name, rp.permission FROM role r INNER JOIN role_permission rp ON rp.rid = r.rid WHERE r.rid != ' . $user_admin_role . ' AND (' . implode(' OR ', $where) . ');');
+            $output = $this->target->getService('drush')->sqlQuery('SELECT r.rid, r.name, rp.permission FROM role r INNER JOIN role_permission rp ON rp.rid = r.rid WHERE r.rid != ' . $user_admin_role . ' AND (' . implode(' OR ', $where) . ');')->run(fn ($output) => explode(PHP_EOL, $output));
             $output = array_filter($output);
         } catch (\Exception $e) {
-            $sandbox->logger()->info(get_class($e) . ': ' . $e->getMessage());
+            $this->logger->info(get_class($e) . ': ' . $e->getMessage());
             return false;
         }
 
