@@ -2,17 +2,18 @@
 
 namespace Drutiny\Console\Command;
 
-use Drutiny\Attribute\Autoload;
 use Drutiny\LanguageManager;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
+ * Adds a --language option to policy and profile commands.
  *
+ * Using classes must inject LanguageManager $languageManager through their
+ * constructor and call initLanguage() at the start of execute().
  */
 trait LanguageCommandTrait
 {
-    #[Autoload(early: true)]
     protected LanguageManager $languageManager;
     
     /**

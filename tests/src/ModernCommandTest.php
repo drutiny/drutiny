@@ -3,12 +3,14 @@
 namespace DrutinyTests;
 
 use Drutiny\CacheFactory;
+use Drutiny\Console\Command\AbstractBaseCommand;
 use Drutiny\Console\Command\CacheClearCommand;
 use Drutiny\Console\Command\SelfUpdateCommand;
 use Drutiny\Console\UpdateManager;
 use Drutiny\Settings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use LogicException;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Console\Command\Command;
@@ -95,5 +97,18 @@ class ModernCommandTest extends TestCase
     {
         yield 'all caches' => [false];
         yield 'twig only' => [true];
+    }
+
+    public function testAbstractBaseCommandSubclassesFailWithMigrationInstructions(): void
+    {
+        try {
+            new class ($this->createStub(ContainerInterface::class)) extends AbstractBaseCommand {
+            };
+            $this->fail('AbstractBaseCommand subclasses must not be constructible.');
+        } catch (LogicException $e) {
+            $this->assertStringContainsString('extends ' . AbstractBaseCommand::class . ', which was removed in drutiny/drutiny 4.0', $e->getMessage());
+            $this->assertStringContainsString('Extend ' . Command::class . ' instead.', $e->getMessage());
+            $this->assertStringContainsString('Rename doExecute() to execute().', $e->getMessage());
+        }
     }
 }
