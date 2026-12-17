@@ -236,6 +236,13 @@ for the full migration inventory.
 
 ### Fixed
 
+- When a target was registered under a service ID that isn't its class
+  name, such as the bundled `target.pantheon`, `target:sources` failed with
+  `Class "target.pantheon" does not exist` and `Target.typeOf()`/`is_target()`
+  returned false for that target type. `TargetFactory::getTypes()` now
+  returns target classes, read from the new `target.registry.classes`
+  parameter. Every `TagCollectionPass` registry now also has a
+  `<parameter>.classes` parameter.
 - `profile:run` left policies out of the report when their dependencies
   decided the outcome without auditing them (for example, irrelevant or
   omitted policies), or when preparing their audit failed. Templates that

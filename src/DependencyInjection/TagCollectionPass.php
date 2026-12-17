@@ -27,9 +27,11 @@ class TagCollectionPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $registry = [];
+        $classes = [];
         foreach (array_keys($container->findTaggedServiceIds($this->tag)) as $id) {
             $key = null;
-            $reflection = new ReflectionClass($container->getDefinition($id)->getClass());
+            $class = $container->getParameterBag()->resolveValue($container->getDefinition($id)->getClass());
+            $reflection = new ReflectionClass($class);
             //$reflection = $container->getReflectionClass($id);
             $attributes = $reflection->getAttributes($this->keyableInterface, ReflectionAttribute::IS_INSTANCEOF);
             if (!empty($attributes)) {
@@ -37,10 +39,14 @@ class TagCollectionPass implements CompilerPassInterface
             }
             if (isset($key)) {
                 $registry[$key] = $id;
+                $classes[$key] = $class;
             } else {
                 $registry[] = $id;
+                $classes[] = $class;
             }
         }
         $container->setParameter($this->parameter, $registry);
+        // Service IDs are not always class names, so record the classes too.
+        $container->setParameter($this->parameter . '.classes', $classes);
     }
 }

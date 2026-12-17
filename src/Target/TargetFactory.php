@@ -12,12 +12,18 @@ class TargetFactory
 {
     protected array $targetMap;
 
+    /**
+     * Target classes keyed by target type.
+     */
+    protected array $targetClasses;
+
     public function __construct(
         protected ContainerInterface $container,
         protected TwigEvaluator $twigEvaluator,
         Settings $settings
     ) {
         $this->targetMap = $settings->get('target.registry');
+        $this->targetClasses = $settings->get('target.registry.classes');
     }
 
     /**
@@ -90,7 +96,7 @@ class TargetFactory
      */
     public function getTypes():array
     {
-        return $this->targetMap;
+        return $this->targetClasses;
     }
 
     /**
@@ -98,6 +104,6 @@ class TargetFactory
      */
     public function typeOf(TargetInterface $target, string $name = TargetInterface::class): bool
     {
-        return $target instanceof ($this->targetMap[$name] ?? $name);
+        return $target instanceof ($this->targetClasses[$name] ?? $name);
     }
 }

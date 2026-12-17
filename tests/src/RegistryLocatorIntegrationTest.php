@@ -3,6 +3,7 @@
 namespace DrutinyTests;
 
 use Drutiny\DomainSource;
+use Drutiny\Pantheon\PantheonTarget;
 use Drutiny\PolicyFactory;
 use Drutiny\ProfileFactory;
 use Drutiny\Profile\FormatDefinition;
@@ -54,9 +55,20 @@ class RegistryLocatorIntegrationTest extends KernelTestCase
 
         $targets = $this->container->get(TargetFactory::class);
         $targetRegistry = $this->container->getParameter('target.registry');
-        $this->assertSame($targetRegistry, $targets->getTypes());
+        $this->assertSame($this->container->getParameter('target.registry.classes'), $targets->getTypes());
         $this->assertSame($this->container->get($targetRegistry['none']), $targets->mock('none'));
         $this->assertSame('none:none', $targets->create('none:none')->getTargetName());
+    }
+
+    public function testTargetTypesResolveClassesOfServicesWithNonClassIds(): void
+    {
+        $targets = $this->container->get(TargetFactory::class);
+        $this->assertSame('target.pantheon', $this->container->getParameter('target.registry')['pantheon']);
+        $this->assertSame(PantheonTarget::class, $targets->getTypes()['pantheon']);
+
+        $this->assertTrue($targets->typeOf($targets->mock('pantheon'), 'pantheon'));
+        $this->assertFalse($targets->typeOf($targets->mock('none'), 'pantheon'));
+        $this->assertTrue($targets->typeOf($targets->mock('none'), 'none'));
     }
 
     #[DataProvider('sourceFactories')]

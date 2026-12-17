@@ -32,6 +32,8 @@
 #     Collects the IDs of services tagged <tag> into the container parameter
 #     <parameter>. Each ID is keyed by the name in the service class's keyable
 #     attribute (e.g. #[AsSource], #[AsStore], #[Name]) if it has one.
+#     The service classes are stored with the same keys in <parameter>.classes,
+#     because a service ID is not always its class name.
 #   RegistryLocatorPass(tag, parameter, consumer[, keyableInterface])
 #     Does the same, then injects a lazy ServiceLocator of those services as
 #     the $container argument of each consumer service (a factory). This lets

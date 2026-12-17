@@ -449,6 +449,14 @@ class ApplicationTest extends KernelTestCase
   /**
    * @coverage Drutiny\Console\Command\TargetMetadataCommand
    */
+    public function testTargetSourcesCommand()
+    {
+        $code = $this->application->run(new ArrayInput(['command' => 'target:sources']), $this->output);
+        $output = $this->output->fetch();
+        $this->assertEquals(0, $code, $output);
+        $this->assertMatchesRegularExpression('/pantheon\s+Drutiny\\\\Pantheon\\\\PantheonTarget/', $output);
+    }
+
     public function testTargetMetadataCommand()
     {
         $input = new ArrayInput([
