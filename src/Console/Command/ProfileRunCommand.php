@@ -30,6 +30,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Helper\Table;
@@ -229,7 +230,7 @@ class ProfileRunCommand extends DrutinyBaseCommand
         $profile = $this->prepareProfile($input, $this->progressBar);
         $uris = $this->loadUris($input);
 
-        $console = new SymfonyStyle($input, $output);
+        $console = new DrutinyStyle($input, $output);
 
         $exit_codes = [Command::SUCCESS];
 
@@ -443,7 +444,7 @@ class ProfileRunCommand extends DrutinyBaseCommand
 
         $results = $processManager->resolve();
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $io->table(
             headers: ['URI', 'Severity', 'Reports'],
             rows: array_map(function ($result) {

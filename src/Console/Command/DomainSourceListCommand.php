@@ -11,7 +11,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 
 /**
  * Run a profile and generate a report.
@@ -60,7 +60,7 @@ class DomainSourceListCommand extends Command
    */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $console = new SymfonyStyle($input, $output);
+        $console = new DrutinyStyle($input, $output);
         $target = $this->targetFactory->create($input->getArgument('target'));
 
         $domains = [];

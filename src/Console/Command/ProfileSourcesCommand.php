@@ -4,7 +4,7 @@ namespace Drutiny\Console\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -42,7 +42,7 @@ class ProfileSourcesCommand extends DrutinyBaseCommand
             $rows[] = [$source->name, get_class($this->profileFactory->getSource($source->name)), $source->weight];
         }
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $headers = ['Source', 'Class', 'Weight'];
         $io->table($headers, $rows);
 

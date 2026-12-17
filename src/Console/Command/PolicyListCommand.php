@@ -9,7 +9,7 @@ use Drutiny\Profile;
 use Drutiny\ProfileFactory;
 use Drutiny\Settings;
 use Symfony\Component\Console\Helper\ProgressBar;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -180,7 +180,7 @@ class PolicyListCommand extends DrutinyBaseCommand
                 break;
 
             default:
-                $io = new SymfonyStyle($input, $output);
+                $io = new DrutinyStyle($input, $output);
                 $headers = ['Title', 'Name', 'Source'];
                 if ($showProfileUsage) {
                     $headers[] = 'Profile Utilization';

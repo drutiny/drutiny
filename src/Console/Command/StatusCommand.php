@@ -6,7 +6,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\Event\RuntimeDependencyCheckEvent;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
@@ -26,7 +26,7 @@ class StatusCommand extends DrutinyBaseCommand
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new DrutinyStyle($input, $output);
 
         $headers = ['Criteria', 'Status', 'Value', 'Details'];
         $rows = [];

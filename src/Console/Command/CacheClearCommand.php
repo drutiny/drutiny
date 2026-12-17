@@ -9,7 +9,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 
 #[AsCommand(name: 'cache:clear', description: 'Clear the Drutiny cache')]
 class CacheClearCommand extends Command
@@ -53,7 +53,7 @@ class CacheClearCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $registry = $this->settings->get('cache.registry');
         $registry = $input->getOption('include-source-cache') ? array_merge($registry, $this->settings->get('source.cache.registry')) : $registry;
         $registry = $input->getOption('twig-only') ? [] : $registry;

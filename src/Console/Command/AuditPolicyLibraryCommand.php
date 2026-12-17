@@ -8,7 +8,7 @@ use Drutiny\PolicyFactory;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 
 #[AsCommand(name: 'policy:library:audit', description: 'Audit the policy library for compliance recommendations.', hidden: true)]
@@ -28,7 +28,7 @@ class AuditPolicyLibraryCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         foreach ($this->policyFactory->getPolicyList() as $definition) {
             $policy = $this->policyFactory->loadPolicyByName($definition['name']);

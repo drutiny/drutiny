@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -148,7 +148,7 @@ class PolicyAuditCommand extends DrutinyBaseCommand
             return Command::SUCCESS;
         }
 
-        $style = new SymfonyStyle($input, $output);
+        $style = new DrutinyStyle($input, $output);
         if ($response->state->isIrrelevant()) {
             $style->warning("Policy $name was evaluated as irrelevant for the target " . $target->getId());
             if (isset($response->tokens['exception'])) {

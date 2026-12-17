@@ -11,6 +11,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 class PluginCollectionCommand
@@ -68,7 +69,7 @@ class PluginCollectionCommand
      */
     public function list(InputInterface $input, OutputInterface $output)
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         $rows = [];
         foreach ($this->pluginCollection->getAll() as $key => $plugin) {
@@ -117,7 +118,7 @@ class PluginCollectionCommand
      */
     public function add(InputInterface $input, OutputInterface $output)
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $namespace = $input->getArgument($this->pluginCollection->getKeyField()->name);
 
         if (empty($namespace)) {
@@ -161,7 +162,7 @@ class PluginCollectionCommand
 
     public function delete(InputInterface $input, OutputInterface $output)
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $namespace = $input->getArgument($this->pluginCollection->getKeyField()->name);
 
         if (!$this->pluginCollection->has($namespace)) {

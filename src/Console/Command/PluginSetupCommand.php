@@ -12,6 +12,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Output\OutputInterface;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
@@ -43,7 +44,7 @@ class PluginSetupCommand extends Command
    */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $namespace = $input->getArgument('namespace');
         if (!$this->plugins->has($namespace)) {
             $io->error("No such plugin found: $namespace.");

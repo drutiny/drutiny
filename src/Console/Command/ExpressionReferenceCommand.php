@@ -11,6 +11,7 @@ use Symfony\Component\Console\Helper\TableSeparator;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
@@ -56,7 +57,7 @@ class ExpressionReferenceCommand extends DrutinyBaseCommand
         match ($input->getOption('format')) {
             'json' => $output->writeln(json_encode($reference, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
             'markdown' => $output->writeln(implode("\n\n", $this->markdown->render($reference))),
-            'table' => $this->table(new SymfonyStyle($input, $output), $reference),
+            'table' => $this->table(new DrutinyStyle($input, $output), $reference),
             default => throw new InvalidArgumentException('Unknown format: ' . $input->getOption('format')),
         };
         return 0;

@@ -11,7 +11,7 @@ use Drutiny\Settings;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 
 /**
@@ -56,7 +56,7 @@ class AuditListCommand extends DrutinyBaseCommand
             }))];
         }
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $io->title('Drutiny Audit Classes');
         $io->table(['Audit', 'Version', 'Policy utilisation'], $stats);
         return 0;

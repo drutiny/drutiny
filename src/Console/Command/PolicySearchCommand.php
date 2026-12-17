@@ -9,7 +9,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Drutiny\PolicyFactory;
 
 /**
@@ -71,7 +71,7 @@ class PolicySearchCommand extends Command
             return $x[0] == strtolower($a['name']) ? -1 : 1;
         });
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $io->table(['Title', 'Name', 'Source'], $rows);
 
         return 0;

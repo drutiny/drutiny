@@ -14,7 +14,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -142,7 +142,7 @@ class AuditRunCommand extends DrutinyBaseCommand
 
         $report = $this->reportFactory->create($profile, $target);
 
-        $style = new SymfonyStyle($input, $output);
+        $style = new DrutinyStyle($input, $output);
         if ($report->results[$policy->name]->state->isIrrelevant()) {
             $style->warning("Policy {$policy->name} was evaluated as irrelevant for the target " . $target->getId());
             if (isset($report->results[$policy->name]->tokens['exception'])) {
