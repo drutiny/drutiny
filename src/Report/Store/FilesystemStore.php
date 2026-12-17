@@ -50,6 +50,10 @@ class FilesystemStore implements StoreInterface
       
         $this->logger->info("Written $filepath.");
 
-        return new Uri('file://' . $filepath);
+        if (str_starts_with($filepath, getcwd())) {
+            $filepath = substr($filepath, strlen(getcwd()) + 1);
+        }
+
+        return new Uri($filepath);
     }
 }
