@@ -13,7 +13,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\Process\Process;
 
@@ -80,7 +80,7 @@ class UpdateManager
 
     public function checkForUpdates(InputInterface $input, OutputInterface $output, ?array $args = null):int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         if (!$this->plugin->isInstalled()) {
             Command::INVALID;

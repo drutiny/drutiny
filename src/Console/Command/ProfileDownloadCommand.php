@@ -8,7 +8,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Input\InputArgument;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 use Drutiny\Profile\ProfileSource;
 use Drutiny\ProfileFactory;
@@ -57,7 +57,7 @@ class ProfileDownloadCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->initLanguage($input);
-        $render = new SymfonyStyle($input, $output);
+        $render = new DrutinyStyle($input, $output);
 
         $profile = $this->profileFactory->loadProfileByName($input->getArgument('profile'));
         $export = $profile->export();

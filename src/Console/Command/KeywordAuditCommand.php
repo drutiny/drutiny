@@ -18,7 +18,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 
 /**
  *
@@ -93,7 +93,7 @@ class KeywordAuditCommand extends DrutinyBaseCommand
         $this->progressBar->start();
         $this->initLanguage($input);
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         // Validate and Setup the target.
         $target = $this->targetFactory->create($input->getArgument('target'), $input->getOption('uri'));

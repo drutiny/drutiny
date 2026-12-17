@@ -13,7 +13,7 @@ use LogicException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 use Twig\Environment;
 use SebastianBergmann\Diff\Differ;
@@ -66,7 +66,7 @@ class PolicyDiffCommand extends DrutinyBaseCommand
    */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         
         // Set global language used by policy/profile sources.
         $this->initLanguage($input);

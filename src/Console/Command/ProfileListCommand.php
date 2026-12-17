@@ -9,7 +9,7 @@ use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 
 /**
  *
@@ -48,7 +48,7 @@ class ProfileListCommand extends DrutinyBaseCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->initLanguage($input);
-        $render = new SymfonyStyle($input, $output);
+        $render = new DrutinyStyle($input, $output);
         $this->progressBar->start(1);
         $this->progressBar->setMessage("Pulling profiles from profile sources...");
         $profiles = $this->profileFactory->getProfileList();

@@ -16,7 +16,7 @@ use Drutiny\Settings;
 use InvalidArgumentException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
@@ -69,7 +69,7 @@ class ConfigGetCommand extends Command
             $rows[$key] = [$key, Yaml::dump($value)];
         }
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $io->title('Configuration');
         $io->text('The following configuration can be customised:');
         $io->table(['Key', 'Value (YAML formatted)'], $rows);

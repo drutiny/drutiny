@@ -14,7 +14,7 @@ use Drutiny\Report\Format\TerminalMarkdownRenderer;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Twig\Environment;
 
 /**
@@ -54,7 +54,7 @@ class PolicyInfoCommand extends DrutinyBaseCommand
    */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         
         // Set global language used by policy/profile sources.
         $this->initLanguage($input);

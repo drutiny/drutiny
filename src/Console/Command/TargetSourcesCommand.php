@@ -9,7 +9,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 use Drutiny\Target\TargetInterface;
 use Drutiny\Target\TargetSourceInterface;
@@ -39,7 +39,7 @@ class TargetSourcesCommand extends DrutinyBaseCommand
             $rows[] = [$type, $class, $reflection->implementsInterface(TargetSourceInterface::class) ? 'yes' : 'no'];
         }
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $io->table(['source', 'class', 'listable'], $rows);
 
         return 0;

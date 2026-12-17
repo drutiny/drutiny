@@ -7,7 +7,7 @@ use Drutiny\Attribute\AsSource;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
 use Drutiny\PolicySource\PolicySourceInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputArgument;
@@ -72,7 +72,7 @@ class PolicyPushCommand extends DrutinyBaseCommand
         $this->initLanguage($input);
         $remote = $this->getPushSource($input, $output);
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         if (!($remote instanceof PushablePolicySourceInterface)) {
             $io->error('Source does not support policy push');
@@ -108,7 +108,7 @@ class PolicyPushCommand extends DrutinyBaseCommand
      */
     protected function getPushSource(InputInterface $input, OutputInterface $output):PushablePolicySourceInterface
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         if ($source_name = $input->getArgument('source')) {
             return $this->policyFactory->getSource($input->getArgument('source'));
         }

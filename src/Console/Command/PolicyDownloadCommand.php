@@ -7,7 +7,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Input\InputArgument;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 use Drutiny\PolicyFactory;
 use Drutiny\Profile;
@@ -60,7 +60,7 @@ class PolicyDownloadCommand extends DrutinyBaseCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->initLanguage($input);
-        $render = new SymfonyStyle($input, $output);
+        $render = new DrutinyStyle($input, $output);
         $directory = (array) $this->settings->get('policy.library.fs');
         $directory = array_shift($directory);
 
@@ -135,7 +135,7 @@ class PolicyDownloadCommand extends DrutinyBaseCommand
         if (!empty($source)) {
             return $source;
         }
-        $render = new SymfonyStyle($input, $output);
+        $render = new DrutinyStyle($input, $output);
         
         $sources = [];
         foreach ($this->policyFactory->sources as $source) {

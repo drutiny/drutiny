@@ -5,7 +5,7 @@ namespace Drutiny\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Drutiny\LanguageManager;
 use Drutiny\PolicyFactory;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -44,7 +44,7 @@ class PolicySourcesCommand extends DrutinyBaseCommand
             $rows[] = [$source->name, get_class($driver), $source->weight, $pushable];
         }
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         $headers = ['Source', 'Class', 'Weight', 'Pushable'];
         $io->table($headers, $rows);
 

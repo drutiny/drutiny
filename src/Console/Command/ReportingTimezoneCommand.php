@@ -6,7 +6,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 
 /**
  *
@@ -33,7 +33,7 @@ class ReportingTimezoneCommand extends DrutinyBaseCommand
    */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         $mode = $input->getArgument('country_code') ? \DateTimeZone::PER_COUNTRY : \DateTimeZone::ALL;
 

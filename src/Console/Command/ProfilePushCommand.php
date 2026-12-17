@@ -4,7 +4,7 @@ namespace Drutiny\Console\Command;
 
 use Drutiny\Attribute\AsSource;
 use Drutiny\LanguageManager;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputArgument;
@@ -68,7 +68,7 @@ class ProfilePushCommand extends DrutinyBaseCommand
         $this->initLanguage($input);
         $remote = $this->getPushSource($input, $output);
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         if (!($remote instanceof PushableProfileSourceInterface)) {
             $io->error('Source does not support policy push');
@@ -104,7 +104,7 @@ class ProfilePushCommand extends DrutinyBaseCommand
      */
     protected function getPushSource(InputInterface $input, OutputInterface $output):PushableProfileSourceInterface
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
         if ($source_name = $input->getArgument('source')) {
             return $this->profileFactory->getSource($input->getArgument('source'));
         }

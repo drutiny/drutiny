@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Drutiny\Console\Style\DrutinyStyle;
 use Symfony\Component\Yaml\Yaml;
 use Drutiny\Target\TargetSourceInterface;
 
@@ -52,7 +52,7 @@ class TargetSourceListCommand extends DrutinyBaseCommand
             throw new InvalidTargetException('Target source does not support listing available targets: ' . $source);
         }
 
-        $io = new SymfonyStyle($input, $output);
+        $io = new DrutinyStyle($input, $output);
 
         $rows = [];
 
