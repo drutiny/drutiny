@@ -10,6 +10,24 @@
 
     <rule ref="PSR2"/>
 
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="180"/>
+        </properties>
+        <!-- Recorded CLI responses are kept verbatim on one line. -->
+        <exclude-pattern>tests/src/Prophecies/*</exclude-pattern>
+    </rule>
+
+    <!-- Tests may declare small fixture classes alongside the test case. -->
+    <rule ref="PSR1.Classes.ClassDeclaration.MultipleClasses">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+
+    <!-- Bootstrap file autoloaded by Composer: sets runtime state and declares helpers. -->
+    <rule ref="PSR1.Files.SideEffects.FoundWithSymbols">
+        <exclude-pattern>src/functions.php</exclude-pattern>
+    </rule>
+
     <file>bin/</file>
     <file>src/</file>
     <file>tests/</file>

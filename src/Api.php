@@ -8,7 +8,7 @@ use Psr\Log\LoggerInterface;
 
 class Api
 {
-    const BaseUrl = 'https://drutiny.github.io/api/v2/en/';
+    const BASE_URL = 'https://drutiny.github.io/api/v2/en/';
     protected $httpFactory;
     protected $logger;
 
@@ -24,7 +24,7 @@ class Api
     public function getClient()
     {
         return $this->httpFactory->create([
-        'base_uri' => self::BaseUrl,
+        'base_uri' => self::BASE_URL,
         'headers' => [
         'User-Agent' => 'drutiny/2.2.x',
         'Accept' => 'application/json',

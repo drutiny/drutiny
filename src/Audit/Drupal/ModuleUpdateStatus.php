@@ -65,9 +65,8 @@ class ModuleUpdateStatus extends Audit
       // Pure failure if all issues are security ones.
         if (count($sec_updates) === count($issues)) {
             return false;
-        }
-      // Security updates and normal updates available.
-        elseif (count($sec_updates)) {
+        } elseif (count($sec_updates)) {
+            // Security updates and normal updates available.
             return Audit::WARNING_FAIL;
         }
 

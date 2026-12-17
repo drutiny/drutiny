@@ -47,6 +47,11 @@ Removed | Use instead
 `$sandbox->drush()`, `exec()`, `logger()`, `getTarget()` | `$this->target->getService('drush')`, `$this->target->execute()`, `$this->logger`, `$this->target`
 `getReportingPeriodStart()`, `getReportingPeriodEnd()` | The `reportingPeriodStart` and `reportingPeriodEnd` properties.
 `Target::run()` | `execute(Process::fromShellCommandline($command), $processor)`
+`WebformPSA_2016_003` audit class (deprecated) | No replacement.
+`SecurityAudit::audit_dependencies()` | `auditDependencies()`
+`FileListAnalysis::str_replace_once()` | `strReplaceOnce()`
+`ReportingPeriodTrait::_getReportingPeriodIntervals()` | `getReportingPeriodIntervals()`
+`Api::BaseUrl` | `Api::BASE_URL`
 
 ## Report templates
 

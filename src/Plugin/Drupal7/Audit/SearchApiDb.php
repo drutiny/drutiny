@@ -27,7 +27,13 @@ class SearchApiDb extends Audit
         }
 
       // Find out if there are active indexes using the db service class.
-        $output = $this->target->getService('drush')->sqlQuery("SELECT COUNT(i.machine_name) as count FROM {search_api_index} i LEFT JOIN {search_api_server} s ON i.server = s.machine_name WHERE i.status > 0 AND s.class = 'search_api_db_service';")->run(fn ($output) => explode(PHP_EOL, $output));
+        $output = $this->target->getService('drush')
+            ->sqlQuery(
+                "SELECT COUNT(i.machine_name) as count FROM {search_api_index} i "
+                . "LEFT JOIN {search_api_server} s ON i.server = s.machine_name "
+                . "WHERE i.status > 0 AND s.class = 'search_api_db_service';"
+            )
+            ->run(fn ($output) => explode(PHP_EOL, $output));
         if (empty($output)) {
             $number_of_db_indexes = 0;
         } elseif (count($output) === 1) {

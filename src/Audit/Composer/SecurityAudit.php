@@ -42,14 +42,15 @@ use Drutiny\Attribute\AuditDoc;
     default: 'report',
 )]
 #[AuditDoc(
-    description: 'Runs `composer audit --format=json --locked` on the target and exposes the advisories, abandoned packages and severity counts. Used by the bundled `Composer:SecurityAudit` policy.',
+    description: 'Runs `composer audit --format=json --locked` on the target and exposes the advisories, '
+        . 'abandoned packages and severity counts. Used by the bundled `Composer:SecurityAudit` policy.',
     group: 'Composer',
     tokens: ['abandoned', 'abandoned_count', 'advisories', 'advisories_by_package', 'advisory_count', 'error', 'severity_counts'],
 )]
 class SecurityAudit extends AbstractAnalysis
 {
     #[DataProvider]
-    protected function audit_dependencies(): void
+    protected function auditDependencies(): void
     {
         $dir = $this->getParameter('directory', '.');
         $bin = $this->getParameter('composer_bin', 'composer');

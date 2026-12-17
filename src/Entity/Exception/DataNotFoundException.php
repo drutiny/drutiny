@@ -25,8 +25,14 @@ class DataNotFoundException extends \InvalidArgumentException implements NotFoun
      * @param string[]    $alternatives         Some data name alternatives
      * @param string|null $nonNestedAlternative The alternative data name when the user expected dot notation for nested data
      */
-    public function __construct(string $key, string $sourceId = null, string $sourceKey = null, \Throwable $previous = null, array $alternatives = [], string $nonNestedAlternative = null)
-    {
+    public function __construct(
+        string $key,
+        string $sourceId = null,
+        string $sourceKey = null,
+        \Throwable $previous = null,
+        array $alternatives = [],
+        string $nonNestedAlternative = null
+    ) {
         $this->key = $key;
         $this->sourceId = $sourceId;
         $this->sourceKey = $sourceKey;

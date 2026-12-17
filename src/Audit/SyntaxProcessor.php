@@ -146,7 +146,7 @@ class SyntaxProcessor
      */
     public function interpolate(string $string, array $contexts = []): string
     {
-        return $this->_interpolate($string, $contexts);
+        return $this->interpolateVars($string, $contexts);
     }
 
     public function setTimezone(DateTimeZone $timezone):void
@@ -157,11 +157,11 @@ class SyntaxProcessor
     /**
      * Helper function for the public interpolate function.
      */
-    private function _interpolate(string $string, iterable $vars, $key_prefix = ''): string
+    private function interpolateVars(string $string, iterable $vars, $key_prefix = ''): string
     {
         foreach ($vars as $key => $value) {
             if (is_iterable($value)) {
-                $string = $this->_interpolate($string, $value, $key.'.');
+                $string = $this->interpolateVars($string, $value, $key.'.');
             }
 
             $token = '{'.$key_prefix.$key.'}';

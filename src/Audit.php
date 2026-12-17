@@ -96,7 +96,9 @@ abstract class Audit implements AuditInterface
                 <<<'MESSAGE'
                 %s reads $this->container, which was removed from %s in drutiny/drutiny 4.0. To migrate:
                   1. For services used in #[DataProvider] or gather() methods, declare them as typed method arguments.
-                  2. For other services, declare #[UseService(id: 'service.id', method: 'setterName')] on the audit class and store the service in the setter. Traits cannot carry the attribute, so declare it on each class using the trait.
+                  2. For other services, declare #[UseService(id: 'service.id', method: 'setterName')] on the audit class
+                     and store the service in the setter. Traits cannot carry the attribute, so declare it on each class
+                     using the trait.
                   3. Keep the audit class in an extension Audit directory so its services are collected when the container is compiled.
                 MESSAGE,
                 static::class,
@@ -320,7 +322,10 @@ abstract class Audit implements AuditInterface
             ]), 'audit');
         }
         $total_execution_time = $this->dateTime->diff(new DateTime());
-        $this->logger->info($total_execution_time->format('Execution completed for policy "' . $this->policy->name . '" in %m month(s) %d day(s) %H hour(s) %i minute(s) %s second(s)'));
+        $this->logger->info($total_execution_time->format(
+            'Execution completed for policy "' . $this->policy->name . '" in '
+            . '%m month(s) %d day(s) %H hour(s) %i minute(s) %s second(s)'
+        ));
         return $response;
     }
 
@@ -337,9 +342,8 @@ abstract class Audit implements AuditInterface
                 if (($processed_key = $this->syntaxProcessor->processParameterName($key)) != $key) {
                     $value = $this->syntaxProcessor->processParameter($key, $value, $this->getContexts());
                     $key = $processed_key;
-                }
-                // Otherwise fallback to standard twig evaluation.
-                else {
+                } else {
+                    // Otherwise fallback to standard twig evaluation.
                     $this->logger->debug(__CLASS__ . ':build_parameters('.$key.'): ' . $value);
                     $value = $this->evaluate($value, 'twig');
                 }

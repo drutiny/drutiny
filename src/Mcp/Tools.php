@@ -103,7 +103,12 @@ class Tools
                     'policy_name' => $string('The policy name.'),
                     'target' => $target,
                     'uri' => $uri,
-                    'parameters' => ['type' => 'object', 'additionalProperties' => true, 'description' => 'Optional parameter overrides, merged into the policy parameters. Keyed parameters such as variables are merged too, so you only need to give the keys you change.'],
+                    'parameters' => [
+                        'type' => 'object',
+                        'additionalProperties' => true,
+                        'description' => 'Optional parameter overrides, merged into the policy parameters. '
+                            . 'Keyed parameters such as variables are merged too, so you only need to give the keys you change.',
+                    ],
                 ] + $reporting,
                 ['policy_name', 'target'],
                 true,
@@ -143,10 +148,15 @@ class Tools
                 true,
             ],
             'runtimePolicyAudit' => [
-                'Audit an ad-hoc policy definition against a target without saving it. Use to develop and test policies before creating them. Use auditInfo for the parameters of the audit class and expressionReference for the functions available in expressions.',
+                'Audit an ad-hoc policy definition against a target without saving it. '
+                    . 'Use to develop and test policies before creating them. Use auditInfo for the parameters of the audit class '
+                    . 'and expressionReference for the functions available in expressions.',
                 [
                     'audit_uri' => $string('The audit class resource URI, e.g. "audit://Drutiny/Audit/AbstractAnalysis". Sets the policy class.'),
-                    'policy_definition' => $policyDefinition + ['description' => 'A policy definition (see ' . Resources::POLICY_SCHEMA . '). name, title, description and uuid are optional.'],
+                    'policy_definition' => $policyDefinition + [
+                        'description' => 'A policy definition (see ' . Resources::POLICY_SCHEMA . '). '
+                            . 'name, title, description and uuid are optional.',
+                    ],
                     'target' => $target,
                     'uri' => $uri,
                 ] + $reporting,
@@ -154,10 +164,16 @@ class Tools
                 true,
             ],
             'getAuditResponseTokens' => [
-                'Get the raw tokens (audit data) of an audit result by its response_id. Audit results omit tokens to stay small; use this when the rendered message is not enough. Tokens are kept for ' . $this->responseCache->getTtl() . ' seconds after the audit.',
+                'Get the raw tokens (audit data) of an audit result by its response_id. '
+                    . 'Audit results omit tokens to stay small; use this when the rendered message is not enough. '
+                    . 'Tokens are kept for ' . $this->responseCache->getTtl() . ' seconds after the audit.',
                 [
                     'response_id' => $string('The response_id from an audit result.'),
-                    'tokens' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Optional token names to return (see token_keys in the audit result). Defaults to all tokens.'],
+                    'tokens' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
+                        'description' => 'Optional token names to return (see token_keys in the audit result). Defaults to all tokens.',
+                    ],
                 ],
                 ['response_id'],
                 true,
@@ -169,7 +185,9 @@ class Tools
                 true,
             ],
             'auditInfo' => [
-                'Get the documentation of an audit class: what it does, the parameters it accepts, the tokens it sets for expressions and messages, and the policies that use it. The same as the audit:// resource.',
+                'Get the documentation of an audit class: what it does, the parameters it accepts, '
+                    . 'the tokens it sets for expressions and messages, and the policies that use it. '
+                    . 'The same as the audit:// resource.',
                 ['audit_class' => $string('The audit class name, e.g. "Drutiny\\Audit\\Drupal\\ModuleAnalysis".')],
                 ['audit_class'],
                 true,

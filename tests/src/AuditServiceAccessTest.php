@@ -164,7 +164,10 @@ class AuditServiceAccessTest extends KernelTestCase
             $audit->audit(new Sandbox($audit));
             $this->fail('Reading $this->container must fail.');
         } catch (\LogicException $e) {
-            $this->assertStringContainsString(LegacyContainerAuditFixture::class . ' reads $this->container, which was removed from ' . Audit::class . ' in drutiny/drutiny 4.0.', $e->getMessage());
+            $this->assertStringContainsString(
+                LegacyContainerAuditFixture::class . ' reads $this->container, which was removed from ' . Audit::class . ' in drutiny/drutiny 4.0.',
+                $e->getMessage()
+            );
             $this->assertStringContainsString('#[UseService(', $e->getMessage());
         }
     }
@@ -193,7 +196,10 @@ class AuditServiceAccessTest extends KernelTestCase
         $audit = $this->container->get(AuditFactory::class)->mock(UnavailableDataProviderAuditFixture::class);
 
         $this->expectException(AuditValidationException::class);
-        $this->expectExceptionMessage(UnavailableDataProviderAuditFixture::class . "::provide() requires '" . UnregisteredTargetServiceDependency::class . "', which is not available to audits.");
+        $this->expectExceptionMessage(
+            UnavailableDataProviderAuditFixture::class . "::provide() requires '"
+            . UnregisteredTargetServiceDependency::class . "', which is not available to audits."
+        );
         $audit->getGatheredData([], new Sandbox($audit));
     }
 

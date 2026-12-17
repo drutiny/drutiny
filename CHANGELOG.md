@@ -88,6 +88,14 @@ for the full migration inventory.
     `$this->logger`, `$this->target->execute()` and `$this->target`.
   - `getReportingPeriodStart()` and `getReportingPeriodEnd()`; use the
     `reportingPeriodStart` and `reportingPeriodEnd` properties.
+- The deprecated Drupal 7 audit
+  `Drutiny\Plugin\Drupal7\Audit\Security\WebformPSA_2016_003` is removed.
+- Renamed to follow PSR-1 naming:
+  - `SecurityAudit::audit_dependencies()` is now `auditDependencies()`.
+  - `FileListAnalysis::str_replace_once()` is now `strReplaceOnce()`.
+  - `ReportingPeriodTrait::_getReportingPeriodIntervals()` is now
+    `getReportingPeriodIntervals()`.
+  - `Api::BaseUrl` is now `Api::BASE_URL`.
 
 #### Console
 

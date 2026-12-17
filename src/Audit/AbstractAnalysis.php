@@ -25,7 +25,13 @@ use Drutiny\Attribute\AuditDoc;
  */
 #[Parameter(name: 'expression', type: Type::STRING, description: 'Twig syntax to evaluate audit data into an outcome.', default: 'true')]
 #[Parameter(name: 'variables', type: Type::HASH, description: 'A keyed array of expressions to set variables before evaluating the passing expression.', default: [])]
-#[Parameter(name: 'syntax', type: Type::STRING, enums: ['twig', 'expression_language'], default: 'expression_language', description: 'Which syntax to use. Options: twig or expression_language.')]
+#[Parameter(
+    name: 'syntax',
+    type: Type::STRING,
+    enums: ['twig', 'expression_language'],
+    default: 'expression_language',
+    description: 'Which syntax to use. Options: twig or expression_language.'
+)]
 #[Parameter(name: 'not_applicable', type: Type::STRING, default: 'false', description: 'An expression that if returns true, will render the policy as not applicable.')]
 #[Parameter(name: 'fail_on_error', type: Type::BOOLEAN, default: false, description: 'Set to true if you want an error during data gathering to result in a failure.')]
 #[Parameter(name: 'omitIf', type: Type::STRING, description: 'Omit policy if twig expression returns true after data is gathered but before the variables parameter is rendered.')]
@@ -54,7 +60,8 @@ use Drutiny\Attribute\AuditDoc;
 #[Version('2.1', compatibilty: '^2.0')]
 #[UseService(id: 'audit.service_locator', method: 'setAuditServices')]
 #[AuditDoc(
-    description: 'The base analysis class. Gathers nothing itself: policies use `variables`, `failIf`, `expression` and the other parameters below to evaluate target properties and other tokens. Most audits extend it.',
+    description: 'The base analysis class. Gathers nothing itself: policies use `variables`, `failIf`, `expression` '
+        . 'and the other parameters below to evaluate target properties and other tokens. Most audits extend it.',
     group: 'Analysis and utilities',
     tokens: ['exception', 'exception_type'],
 )]
@@ -142,7 +149,11 @@ class AbstractAnalysis extends Audit
     {
         $services = $this->auditServices ?? throw ServiceNotInjectedException::create($this, 'audit.service_locator', 'setAuditServices');
         if (!$services->has($type)) {
-            throw new AuditValidationException(static::class . "::$method() requires '$type', which is not available to audits. Data provider argument types are collected when the container is compiled from audit classes in extension Audit directories: ensure the service exists and the audit class is in an Audit directory, then rebuild the container.");
+            throw new AuditValidationException(
+                static::class . "::$method() requires '$type', which is not available to audits. "
+                . "Data provider argument types are collected when the container is compiled from audit classes in extension "
+                . "Audit directories: ensure the service exists and the audit class is in an Audit directory, then rebuild the container."
+            );
         }
         return $services->get($type);
     }
@@ -173,14 +184,18 @@ class AbstractAnalysis extends Audit
                         name: DynamicParameterType::fromParameterName($key)->stripParameterName($key),
                         value: $this->syntaxProcessor->processParameter($key, $value, $this->getContexts())
                     );
-                }
-              // Otherwise use fallback method of processing with twig.
-                else {
+                } else {
+                    // Otherwise use fallback method of processing with twig.
                     $this->set($key, $this->evaluate($value, 'twig'));
                 }
             } catch (RuntimeError $e) {
                 $keys = array_keys($this->getContexts());
-                throw new \Exception(get_class($this) . ": Failed to create variable: $key. Encountered Twig runtime error: " . $e->getMessage() . "\n Available keys: " . implode(', ', $keys), 0, $e);
+                throw new \Exception(
+                    get_class($this) . ": Failed to create variable: $key. Encountered Twig runtime error: " . $e->getMessage()
+                    . "\n Available keys: " . implode(', ', $keys),
+                    0,
+                    $e
+                );
             }
         }
     }
@@ -219,7 +234,12 @@ class AbstractAnalysis extends Audit
                 return State::IRRELEVANT->value;
             }
         } catch (RuntimeError $e) {
-            throw new InvalidArgumentException("Could not determine outcome of 'omitIf' statement due to a Twig Runtime error. Note: variables from the `variables` parameter have not been evaluated yet.", 0, $e);
+            throw new InvalidArgumentException(
+                "Could not determine outcome of 'omitIf' statement due to a Twig Runtime error. "
+                . "Note: variables from the `variables` parameter have not been evaluated yet.",
+                0,
+                $e
+            );
         }
 
         $this->processVariables();

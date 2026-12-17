@@ -30,7 +30,8 @@ class SettingsTest extends TestCase
 
         $this->assertSame('value', $settings->get('name'));
         $this->assertSame([
-            'Since drutiny/drutiny 4.0: Passing a "Symfony\Component\DependencyInjection\Container" to "Drutiny\Settings::__construct()" is deprecated; pass a "Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface" instead.',
+            'Since drutiny/drutiny 4.0: Passing a "Symfony\Component\DependencyInjection\Container" to "Drutiny\Settings::__construct()" '
+                . 'is deprecated; pass a "Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface" instead.',
         ], $deprecations);
     }
 

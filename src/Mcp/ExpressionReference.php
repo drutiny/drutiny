@@ -63,9 +63,11 @@ class ExpressionReference
             'syntax' => 'Expressions (expression, failIf, variables, depends, ...) are Twig expressions without {{ }}. '
                 . 'Messages (success, failure, warning, remediation) are Twig templates.',
             'variables' => [
-                'target' => "The target. Read properties with target['php_version'] or target['drush.drupal-version']; use targetInfo to list them. Not available in expression function definitions.",
+                'target' => "The target. Read properties with target['php_version'] or target['drush.drupal-version']; "
+                    . "use targetInfo to list them. Not available in expression function definitions.",
                 'parameters and tokens' => 'Audit parameters and the tokens the audit sets are variables, e.g. variables you define in the variables parameter.',
-                'namespaces' => 'Expression functions below are grouped by namespace, e.g. Drupal.moduleIsEnabled(\'views\'). Functions without arguments are used like properties.',
+                'namespaces' => 'Expression functions below are grouped by namespace, e.g. Drupal.moduleIsEnabled(\'views\'). '
+                    . 'Functions without arguments are used like properties.',
             ],
             'expression_functions' => array_merge([], ...array_values($expressionFunctions)),
             'drutiny_filters' => $this->helpers(HelperType::FILTER, $included),

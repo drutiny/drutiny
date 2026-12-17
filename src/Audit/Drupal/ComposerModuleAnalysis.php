@@ -27,7 +27,8 @@ class ComposerModuleAnalysis extends AbstractAnalysis
     {
 
         try {
-            $composer_lock = $this->target->execute(Process::fromShellCommandline('cat $DRUSH_ROOT/../composer.lock || cat $DRUSH_ROOT/composer.lock || echo "[]"'), function ($output) {
+            $command = Process::fromShellCommandline('cat $DRUSH_ROOT/../composer.lock || cat $DRUSH_ROOT/composer.lock || echo "[]"');
+            $composer_lock = $this->target->execute($command, function ($output) {
                 return json_decode($output, true);
             });
         } catch (ProcessFailedException $e) {
@@ -35,7 +36,8 @@ class ComposerModuleAnalysis extends AbstractAnalysis
         }
 
         try {
-            $composer_json = $this->target->execute(Process::fromShellCommandline('cat $DRUSH_ROOT/../composer.json || cat $DRUSH_ROOT/composer.json || echo "[]"'), function ($output) {
+            $command = Process::fromShellCommandline('cat $DRUSH_ROOT/../composer.json || cat $DRUSH_ROOT/composer.json || echo "[]"');
+            $composer_json = $this->target->execute($command, function ($output) {
                 return json_decode($output, true);
             });
         } catch (ProcessFailedException $e) {

@@ -29,7 +29,11 @@ class DockerTransport implements TransportInterface
      */
     public function send(Process $command, ?callable $processor = null)
     {
-        $cmd = sprintf("docker exec -t %s sh -c 'echo %s | base64 --decode | sh'", $this->container, base64_encode(ProcessUtility::replacePlaceholders($command)->getCommandLine()));
+        $cmd = sprintf(
+            "docker exec -t %s sh -c 'echo %s | base64 --decode | sh'",
+            $this->container,
+            base64_encode(ProcessUtility::replacePlaceholders($command)->getCommandLine())
+        );
         return $this->localCommand->run(Process::fromShellCommandline($cmd), $processor);
     }
 }

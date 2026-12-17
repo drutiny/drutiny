@@ -23,9 +23,8 @@ class TshTransport extends SshTransport
     {
         try {
             return $this->sendAndProcess($command, $processor);
-        }
-      // Look for teleport issue where an ambiguous host was detected.
-        catch (ProcessFailedException $e) {
+        } catch (ProcessFailedException $e) {
+            // Look for teleport issue where an ambiguous host was detected.
             $err = $e->getProcess()->getErrorOutput();
             if (strpos($err, self::ERROR_AMBIGUOUS_HOST_MSG) === false) {
                 throw $e;

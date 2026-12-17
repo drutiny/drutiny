@@ -191,9 +191,8 @@ abstract class Target implements \ArrayAccess, TargetInterface
         foreach ($this->getPropertyList() as $key) {
             try {
                 $value = $this->getProperty($key);
-            }
-            // TODO: Fix bug that generates a DataNotFoundException from a listed property.
-            catch (DataNotFoundException $e) {
+            } catch (DataNotFoundException $e) {
+                // TODO: Fix bug that generates a DataNotFoundException from a listed property.
                 $this->logger->warning("$key wasn't a valid property: ".$e->getMessage());
             }
 

@@ -18,7 +18,8 @@ use Drutiny\Attribute\AuditDoc;
 )]
 #[UseService(id: 'audit.runtime_services', method: 'setRuntimeServices')]
 #[AuditDoc(
-    description: 'Loads services tagged `audit.runtime` into tokens so policies can call them. See [The service container](https://github.com/drutiny/drutiny/blob/main/docs/Develop/Extending/Container.md#service-tags).',
+    description: 'Loads services tagged `audit.runtime` into tokens so policies can call them. See [The service container]'
+        . '(https://github.com/drutiny/drutiny/blob/main/docs/Develop/Extending/Container.md#service-tags).',
     group: 'Analysis and utilities',
 )]
 class RuntimeAnalysis extends AbstractAnalysis

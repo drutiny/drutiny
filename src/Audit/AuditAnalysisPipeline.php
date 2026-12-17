@@ -43,7 +43,7 @@ class AuditAnalysisPipeline extends AbstractAnalysis
                     throw new InvalidArgumentException("Pipeline $name must be an array hash.");
                 }
                 $pipeline['name'] ??= $name;
-                $pipeline = new _Pipeline(...$pipeline);
+                $pipeline = new PipelineStage(...$pipeline);
                 
                 $audit = $factory->mock($pipeline->class, $this->target);
                 $audit->setReportingPeriod($this->reportingPeriodStart, $this->reportingPeriodEnd);
@@ -65,23 +65,6 @@ class AuditAnalysisPipeline extends AbstractAnalysis
                 $tokens = $audit->dataBag->all();
                 throw new AuditException("Failed to evaluate pipeline: $name ({$pipeline->class}).\n" . $e->getMessage() . "\nTokens: " . print_r($tokens, 1), State::ERROR, $e);
             }
-        }
-    }
-}
-
-class _Pipeline
-{
-    public function __construct(
-        public readonly string $name,
-        public readonly string $class,
-        public readonly array $parameters = [],
-        public readonly string $continueIf = 'true'
-    ) {
-        if (!class_exists($class)) {
-            throw new InvalidArgumentException("$class does not exist.");
-        }
-        if (!is_a($class, AbstractAnalysis::class, true)) {
-            throw new InvalidArgumentException("{$class} does not extend AbstractAnalysis. Cannot use this class.");
         }
     }
 }

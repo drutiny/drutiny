@@ -25,7 +25,8 @@ class ComposerAnalysis extends AbstractAnalysis
     {
 
         try {
-            $composer_info = $this->target->execute(Process::fromShellCommandline('cat $DRUSH_ROOT/../composer.lock || cat $DRUSH_ROOT/composer.lock || echo "[]"'), function ($output) {
+            $command = Process::fromShellCommandline('cat $DRUSH_ROOT/../composer.lock || cat $DRUSH_ROOT/composer.lock || echo "[]"');
+            $composer_info = $this->target->execute($command, function ($output) {
                 return json_decode($output, true);
             });
         } catch (ProcessFailedException $e) {

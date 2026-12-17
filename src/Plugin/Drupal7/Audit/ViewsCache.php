@@ -51,7 +51,8 @@ class ViewsCache extends Audit
       // $errors = [];
       //
       // // View settings are set per display so we need to query the views display table.
-      // $views = $this->context->drush->sqlQuery("SELECT vd.vid, vd.display_title, vd.display_options, vv.name, vv.human_name FROM {views_display} vd JOIN {views_view} vv ON vv.vid = vd.vid");
+      // $views = $this->context->drush->sqlQuery("SELECT vd.vid, vd.display_title, vd.display_options, "
+      //   . "vv.name, vv.human_name FROM {views_display} vd JOIN {views_view} vv ON vv.vid = vd.vid");
       //
       // foreach ($views as $view) {
       //   list($display_id, $display_name, $display_options, $view_machine_name, $view_name) = explode("\t", $view);

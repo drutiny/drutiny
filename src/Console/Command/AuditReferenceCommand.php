@@ -29,10 +29,34 @@ class AuditReferenceCommand extends DrutinyBaseCommand
     {
         $this
             ->addOption('format', 'f', InputOption::VALUE_REQUIRED, 'Output format: markdown or json.', 'markdown')
-            ->addOption('origin', null, InputOption::VALUE_REQUIRED, 'Only include audit classes from files in this directory (excluding its vendor and tests directories), e.g. "." for an extension\'s own classes.')
-            ->addOption('update', null, InputOption::VALUE_REQUIRED, 'Update the generated regions of this Markdown file instead of printing the reference. Regions: ' . implode(', ', AuditReferenceMarkdown::REGIONS) . '.')
-            ->addOption('pages', null, InputOption::VALUE_REQUIRED, 'Write a page for each group of audit classes to this directory. The audit-index region of the --update file links to them.')
-            ->addOption('nav', null, InputOption::VALUE_REQUIRED, 'Update the "# BEGIN GENERATED: ' . AuditReferenceMarkdown::NAV_REGION . '" region of this mkdocs.yml with the --pages pages.');
+            ->addOption(
+                'origin',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Only include audit classes from files in this directory (excluding its vendor and tests directories), '
+                    . 'e.g. "." for an extension\'s own classes.'
+            )
+            ->addOption(
+                'update',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Update the generated regions of this Markdown file instead of printing the reference. '
+                    . 'Regions: ' . implode(', ', AuditReferenceMarkdown::REGIONS) . '.'
+            )
+            ->addOption(
+                'pages',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Write a page for each group of audit classes to this directory. '
+                    . 'The audit-index region of the --update file links to them.'
+            )
+            ->addOption(
+                'nav',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Update the "# BEGIN GENERATED: ' . AuditReferenceMarkdown::NAV_REGION . '" region '
+                    . 'of this mkdocs.yml with the --pages pages.'
+            );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

@@ -110,7 +110,6 @@ Class | Description
 [ModulesEnabled](Reference/drupal-7.md#drutiny-plugin-drupal7-audit-modulesenabled) | Generic modules are enabled check. *Deprecated.*
 [NoAdministrators](Reference/drupal-7.md#drutiny-plugin-drupal7-audit-noadministrators) | Checks that no users other than user 1 have the administrator role.
 [SearchApiDb](Reference/drupal-7.md#drutiny-plugin-drupal7-audit-searchapidb) | Search API Database.
-[WebformPSA_2016_003](Reference/drupal-7.md#drutiny-plugin-drupal7-audit-security-webformpsa-2016-003) | Looks for temporary files uploaded through the Webform vulnerability described in Drupal PSA-2016-003. *Deprecated.*
 [SettingAnalysis](Reference/drupal-7.md#drutiny-plugin-drupal7-audit-settinganalysis) | Retrieve all Drupal settings. Settings can be set in settings.php in the $settings array.
 [UntrustedRoles](Reference/drupal-7.md#drutiny-plugin-drupal7-audit-untrustedroles) | Check untrusted roles for administrative permissions.
 [User1](Reference/drupal-7.md#drutiny-plugin-drupal7-audit-user1) | User #1 Locked Down. *Deprecated.*

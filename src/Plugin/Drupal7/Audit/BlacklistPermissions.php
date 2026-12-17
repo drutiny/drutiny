@@ -44,7 +44,13 @@ class BlacklistPermissions extends Audit
         $user_admin_role = $variable['user_admin_role'];
 
         try {
-            $output = $this->target->getService('drush')->sqlQuery('SELECT r.rid, r.name, rp.permission FROM role r INNER JOIN role_permission rp ON rp.rid = r.rid WHERE r.rid != ' . $user_admin_role . ' AND (' . implode(' OR ', $where) . ');')->run(fn ($output) => explode(PHP_EOL, $output));
+            $output = $this->target->getService('drush')
+                ->sqlQuery(
+                    'SELECT r.rid, r.name, rp.permission FROM role r '
+                    . 'INNER JOIN role_permission rp ON rp.rid = r.rid '
+                    . 'WHERE r.rid != ' . $user_admin_role . ' AND (' . implode(' OR ', $where) . ');'
+                )
+                ->run(fn ($output) => explode(PHP_EOL, $output));
             $output = array_filter($output);
         } catch (\Exception $e) {
             $this->logger->info(get_class($e) . ': ' . $e->getMessage());

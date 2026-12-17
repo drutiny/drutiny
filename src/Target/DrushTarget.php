@@ -152,7 +152,10 @@ class DrushTarget extends Target implements
         });
 
         if (empty($aliases)) {
-            $this->logger->error("Drush failed to return any aliases. Please ensure your local drush is up to date, has aliases available and returns a valid json response for `drush site:alias --format=json`.");
+            $this->logger->error(
+                "Drush failed to return any aliases. Please ensure your local drush is up to date, has aliases available "
+                . "and returns a valid json response for `drush site:alias --format=json`."
+            );
             return [];
         }
 

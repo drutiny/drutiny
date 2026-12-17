@@ -103,7 +103,9 @@ class ProfileRunCommand extends DrutinyBaseCommand
             'exit-on-severity',
             'x',
             InputOption::VALUE_OPTIONAL,
-            'Send exit codes to the console for failures with severity >= threshold. Provide severity weight (1=LOW, 2=NORMAL, 4=HIGH, 8=CRITICAL, 32=DEPENDENCY_FAILURES). Without this option, always returns exit code 0.',
+            'Send exit codes to the console for failures with severity >= threshold. '
+                . 'Provide severity weight (1=LOW, 2=NORMAL, 4=HIGH, 8=CRITICAL, 32=DEPENDENCY_FAILURES). '
+                . 'Without this option, always returns exit code 0.',
             false
         )
         ->addOption(

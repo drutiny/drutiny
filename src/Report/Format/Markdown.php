@@ -88,14 +88,12 @@ class Markdown extends HTML
                 } else {
                     continue;
                 }
-            }
-            // The line underneath the table headers
-            elseif (($table['start'] + 1) == $idx) {
+            } elseif (($table['start'] + 1) == $idx) {
+                // The line underneath the table headers
                 $table['rows'][$idx] = [];
                 continue;
-            }
-            // End table
-            elseif (strpos($line, ' | ') === false) {
+            } elseif (strpos($line, ' | ') === false) {
+                // End table
                 // Only process if there were data cells to process. Just a header isn't a table.
                 if (count($table['rows']) > 2) {
                     foreach ($table['rows'] as $line_idx => $row) {

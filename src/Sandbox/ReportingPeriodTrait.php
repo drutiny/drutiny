@@ -76,7 +76,7 @@ trait ReportingPeriodTrait
     /**
      * Get sensible intervals to use for duration grainularity.
      */
-    protected function _getReportingPeriodIntervals():array
+    protected function getReportingPeriodIntervals():array
     {
         return [
         30, // 30 seconds
@@ -113,9 +113,9 @@ trait ReportingPeriodTrait
 
         $steps = array_map(function ($interval) use ($duration) {
             return (int) ceil($duration / $interval);
-        }, $this->_getReportingPeriodIntervals());
+        }, $this->getReportingPeriodIntervals());
 
-        $steps = array_combine($this->_getReportingPeriodIntervals(), $steps);
+        $steps = array_combine($this->getReportingPeriodIntervals(), $steps);
 
         $steps = array_filter($steps, function ($step) {
           // Filter intervals to those resulting in 51 to 100 steps.

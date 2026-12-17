@@ -24,7 +24,8 @@ use Drutiny\Attribute\AuditDoc;
 )]
 #[Parameter(
     name: 'types',
-    description: 'File type as per file system. Allowed values are b for block special, c for character special, d for directory, f for regular file, l for symbolic link, p for FIFO and s for socket files.',
+    description: 'File type as per file system. Allowed values are b for block special, c for character special, '
+        . 'd for directory, f for regular file, l for symbolic link, p for FIFO and s for socket files.',
     default: ['f'],
     type: Type::ARRAY
 )]

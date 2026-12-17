@@ -124,7 +124,8 @@ class McpPolicyStore
             $source = $this->policyFactory->getPolicyList(true)[$name]['source'] ?? null;
             throw new InvalidArgumentException($source === null
                 ? "Policy '$name' does not exist."
-                : "Policy '$name' is provided by the '$source' source. Only policies created with policyCreate (the mcp source) can be modified. Use policyCreate to create a new policy instead.");
+                : "Policy '$name' is provided by the '$source' source. Only policies created with policyCreate "
+                    . "(the mcp source) can be modified. Use policyCreate to create a new policy instead.");
         }
         $filepath = $list[$name]['uri'];
         if (!is_file($filepath) || !is_writable($filepath)) {
@@ -187,7 +188,10 @@ class McpPolicyStore
     {
         $list = $this->policyFactory->getSourcePolicyList(self::SOURCE);
         if (!isset($list[$name])) {
-            throw new RuntimeException("Policy '$name' was written but the mcp source did not load it. Check the policy language matches '{$this->languageManager->getCurrentLanguage()}'.");
+            throw new RuntimeException(
+                "Policy '$name' was written but the mcp source did not load it. "
+                . "Check the policy language matches '{$this->languageManager->getCurrentLanguage()}'."
+            );
         }
         return $this->policyFactory->getSource(self::SOURCE)->load($list[$name]);
     }

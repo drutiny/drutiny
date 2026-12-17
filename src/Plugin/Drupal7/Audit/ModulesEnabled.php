@@ -46,9 +46,8 @@ class ModulesEnabled extends Audit
         if (!empty($notEnabled)) {
             $sandbox->setParameter('notEnabled', $notEnabled);
             return false;
-        }
-      // Seems like the best way to comma separate things.
-        else {
+        } else {
+            // Seems like the best way to comma separate things.
             $sandbox->setParameter('enabled', '`' . implode('`, `', $modules) . '`');
         }
 

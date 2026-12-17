@@ -12,7 +12,14 @@ class Settings
     public function __construct(Container|ParameterBagInterface $parameters)
     {
         if ($parameters instanceof Container) {
-            trigger_deprecation('drutiny/drutiny', '4.0', 'Passing a "%s" to "%s::__construct()" is deprecated; pass a "%s" instead.', Container::class, self::class, ParameterBagInterface::class);
+            trigger_deprecation(
+                'drutiny/drutiny',
+                '4.0',
+                'Passing a "%s" to "%s::__construct()" is deprecated; pass a "%s" instead.',
+                Container::class,
+                self::class,
+                ParameterBagInterface::class
+            );
             $parameters = $parameters->getParameterBag();
         }
         $this->parameterBag = $parameters;

@@ -64,7 +64,11 @@ class Parameter
             return;
         }
         if (!$this->type->is($value)) {
-            throw new InvalidArgumentException(sprintf("Value for parameter '{$this->name}' is type %s. Must be of type %s.", Type::fromVariable($value)->value, $this->type->value));
+            throw new InvalidArgumentException(sprintf(
+                "Value for parameter '{$this->name}' is type %s. Must be of type %s.",
+                Type::fromVariable($value)->value,
+                $this->type->value
+            ));
         }
         if (isset($this->enums) && !in_array($value, $this->enums)) {
             throw new InvalidArgumentException(sprintf("Invalid value passed to parameter '{$this->name}'. Allowed values: %s", implode(', ', $this->enums)));

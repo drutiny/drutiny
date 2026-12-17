@@ -54,7 +54,9 @@ class ConfigCheck extends AbstractComparison
         $key = $this->getParameter('key');
         $value = $this->getParameter('value');
 
-        $config = $this->target->getService('drush')->configGet($collection, $key, ['format' => 'json', 'include-overridden' => true])->run(fn ($output) => json_decode($output, true));
+        $config = $this->target->getService('drush')
+            ->configGet($collection, $key, ['format' => 'json', 'include-overridden' => true])
+            ->run(fn ($output) => json_decode($output, true));
         $reading = $config[$collection . ':' . $key];
 
         $this->set('reading', $reading);

@@ -30,8 +30,20 @@ class ExpressionReferenceCommand extends DrutinyBaseCommand
     {
         $this
             ->addOption('format', 'f', InputOption::VALUE_REQUIRED, 'Output format: table, json or markdown.', 'table')
-            ->addOption('origin', null, InputOption::VALUE_REQUIRED, 'Only include definitions from files in this directory (excluding its vendor directory), e.g. "." for an extension\'s own definitions.')
-            ->addOption('update', null, InputOption::VALUE_REQUIRED, 'Update the generated regions of this Markdown file instead of printing the reference. Regions: ' . implode(', ', ReferenceMarkdown::REGIONS) . '.');
+            ->addOption(
+                'origin',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Only include definitions from files in this directory (excluding its vendor directory), '
+                    . 'e.g. "." for an extension\'s own definitions.'
+            )
+            ->addOption(
+                'update',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Update the generated regions of this Markdown file instead of printing the reference. '
+                    . 'Regions: ' . implode(', ', ReferenceMarkdown::REGIONS) . '.'
+            );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

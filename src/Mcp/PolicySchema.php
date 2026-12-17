@@ -74,7 +74,12 @@ class PolicySchema
                 'type' => 'object',
                 'properties' => [
                     'expression' => ['type' => 'string', 'default' => 'true', 'description' => 'An expression that must evaluate to true for the policy to be audited.'],
-                    'on_fail' => ['type' => 'string', 'enum' => ['fail', 'omit', 'error', 'report_only'], 'default' => 'fail', 'description' => 'How to report the policy when the dependency fails.'],
+                    'on_fail' => [
+                        'type' => 'string',
+                        'enum' => ['fail', 'omit', 'error', 'report_only'],
+                        'default' => 'fail',
+                        'description' => 'How to report the policy when the dependency fails.',
+                    ],
                     'syntax' => ['type' => 'string', 'enum' => ['twig', 'expression_language'], 'default' => 'expression_language'],
                     'description' => ['type' => 'string', 'default' => ''],
                 ],

@@ -113,7 +113,7 @@ class FileListAnalysis extends AbstractAnalysis
             $row = [];
             for ($i = 0; $i < 9; $i++) {
                 $row[$columns[$i]] = strtok($file, ' ');
-                $file = $this->str_replace_once($row[$columns[$i]], '', $file);
+                $file = $this->strReplaceOnce($row[$columns[$i]], '', $file);
             }
             $results[] = $row;
         }
@@ -136,7 +136,7 @@ class FileListAnalysis extends AbstractAnalysis
   /**
    * Helper function to replace first occurrence from string.
    */
-    public function str_replace_once($str_pattern, $str_replacement, $string)
+    public function strReplaceOnce($str_pattern, $str_replacement, $string)
     {
         if (strpos($string, $str_pattern) !== false) {
             return substr_replace($string, $str_replacement, strpos($string, $str_pattern), strlen($str_pattern));

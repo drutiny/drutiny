@@ -75,7 +75,9 @@ class PluginArgumentsPass implements CompilerPassInterface
             $container->setDefinition($pluginAttributeServiceId = 'attribute.' . $pluginAttribute->name, $pluginAttributeDefinition);
             
             // Create a new service matching the plugin requirements.
-            $serviceDefinition = $pluginAttribute->collectionKey === null ? clone $container->getDefinition($pluginAttribute->class) : clone $container->getDefinition(PluginCollection::class);
+            $serviceDefinition = $pluginAttribute->collectionKey === null
+                ? clone $container->getDefinition($pluginAttribute->class)
+                : clone $container->getDefinition(PluginCollection::class);
             $serviceDefinition->setArgument('$pluginConfig', new Reference($configServiceId));
             $serviceDefinition->setArgument('$pluginCredentials', new Reference($credentialServiceId));
             $serviceDefinition->setArgument('$pluginState', new Reference($stateServiceId));

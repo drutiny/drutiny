@@ -108,7 +108,11 @@ class AuditFactory
     private function getService(string $id, string $audit_class): mixed
     {
         if (!$this->container->has($id)) {
-            throw new AuditValidationException("$audit_class requires the '$id' service, which is not available to audits. Services for audits are collected when the container is compiled from audit classes in extension Audit directories: ensure the service exists and the audit class is in an Audit directory, then rebuild the container.");
+            throw new AuditValidationException(
+                "$audit_class requires the '$id' service, which is not available to audits. "
+                . "Services for audits are collected when the container is compiled from audit classes in extension "
+                . "Audit directories: ensure the service exists and the audit class is in an Audit directory, then rebuild the container."
+            );
         }
         return $this->container->get($id);
     }

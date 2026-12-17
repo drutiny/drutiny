@@ -114,24 +114,6 @@ Search API Database.
 
     calls Drush commands that the `drush` service doesn't support, so it currently errors.
 
-## WebformPSA_2016_003 { #drutiny-plugin-drupal7-audit-security-webformpsa-2016-003 }
-
-`Drutiny\Plugin\Drupal7\Audit\Security\WebformPSA_2016_003`
-
-Looks for temporary files uploaded through the Webform vulnerability described in Drupal PSA-2016-003.
-
-!!! warning "Deprecated"
-
-    Prefer an analysis class with a policy expression.
-
-- **Extends:** [`ModuleEnabled`](drupal.md#drutiny-audit-drupal-moduleenabled)
-
-**Parameters**
-
-Parameter | Type | Default | Description
---------- | ---- | ------- | -----------
-`module` |  |  | The module to check is enabled.
-
 ## SettingAnalysis { #drutiny-plugin-drupal7-audit-settinganalysis }
 
 `Drutiny\Plugin\Drupal7\Audit\SettingAnalysis`

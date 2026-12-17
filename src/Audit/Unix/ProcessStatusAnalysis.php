@@ -24,7 +24,8 @@ class ProcessStatusAnalysis extends AbstractAnalysis
         // #     1860   1909  cancerchat01 D     0.0 php               Apr 24 iterate_dir
         // #     15522  15576 cancerchat01 D     0.0 php               Apr 23 iterate_dir
         // #     20446  20496 cancerchat01 D     0.0 php             16:05:01 iterate_dir
-        $this->set('procs', $this->target->execute(Process::fromShellCommandline('ps -eo lstart,pid,user:20,stat,pcpu=CPU,wchan:32,comm'), function (string $output, CacheItemInterface $cache) {
+        $command = Process::fromShellCommandline('ps -eo lstart,pid,user:20,stat,pcpu=CPU,wchan:32,comm');
+        $this->set('procs', $this->target->execute($command, function (string $output, CacheItemInterface $cache) {
             $cache->expiresAfter(0);
             $lines = explode(PHP_EOL, $output);
 
