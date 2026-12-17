@@ -160,8 +160,10 @@ class ReportFactory
                 }
                 return $response;
             }, $procs);
-        })->then(function (array $result_sets) {
-            return call_user_func_array('array_merge', array_values($result_sets));
+        })->then(function (array $result_sets) use ($errors, $early_results) {
+            // Include policies resolved without auditing (by dependencies or
+            // failed preparation), as auditPolicies() does.
+            return array_merge($errors, $early_results, ...array_values($result_sets));
         });
 
         return $processManager;

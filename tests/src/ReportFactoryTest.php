@@ -4,6 +4,7 @@ namespace DrutinyTests;
 
 use DateTime;
 use Drutiny\AuditResponse\State;
+use Drutiny\Console\ProcessManager;
 use Drutiny\Helper\Json;
 use Drutiny\Profile;
 use Drutiny\ProfileFactory;
@@ -42,6 +43,29 @@ class ReportFactoryTest extends KernelTestCase
         $this->assertEquals(State::NOTICE, $report->results['Test:Notice']->state, "Test:Notice policy issued a notice.");
         $this->assertEquals(State::NOT_APPLICABLE, $report->results['Test:NA']->state, "Test:NA policy was not applicable.");
         // echo json_encode(Json::extract($report), JSON_PRETTY_PRINT);die;
+    }
+
+    public function testPromiseIncludesResultsResolvedByDependencies()
+    {
+        $profile = $this->container->get(ProfileFactory::class)->create([
+            'title' => 'Dependency resolved results',
+            'name' => 'dependency_resolved_results',
+            'uuid' => 'dependency_resolved_results',
+            'source' => 'phpunit',
+            'description' => 'Policies whose dependencies decide the outcome without auditing.',
+            'policies' => [
+                'Test:Irrelevant' => ['name' => 'Test:Irrelevant'],
+            ],
+        ]);
+        $profile->setReportingPeriod(new DateTime('-1 day'), new DateTime());
+
+        $processManager = $this->getReportFactory()->promise($profile, $this->loadMockTarget());
+        $this->assertInstanceOf(ProcessManager::class, $processManager);
+
+        $report = $processManager->resolve();
+        $this->assertInstanceOf(Report::class, $report);
+        $this->assertArrayHasKey('Test:Irrelevant', $report->results);
+        $this->assertEquals(State::IRRELEVANT, $report->results['Test:Irrelevant']->state);
     }
 
     public function testBadReportCreation()

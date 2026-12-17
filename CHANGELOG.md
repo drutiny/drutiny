@@ -236,6 +236,11 @@ for the full migration inventory.
 
 ### Fixed
 
+- `profile:run` left policies out of the report when their dependencies
+  decided the outcome without auditing them (for example, irrelevant or
+  omitted policies), or when preparing their audit failed. Templates that
+  read those results with `assessment.getPolicyResult()` failed with a
+  `NoAuditResponseFoundException`.
 - Audit classes that call `setDeprecated()` in `configure()` were not reported
   as deprecated: `audit:list` didn't mark them and audits didn't log a
   deprecation warning.
